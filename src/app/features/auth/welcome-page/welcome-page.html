@@ -1,0 +1,44 @@
+<div class="flex flex-col items-center w-full max-w-4xl mx-auto space-y-12 animate-fade-in">
+
+  <!-- Header / Welcome Section -->
+  <header class="text-center space-y-2">
+    <h1 class="text-2xl md:text-4xl font-semibold text-slate-900 tracking-tight">
+      Welcome to <span class="text-orange-400">Wazi</span>
+    </h1>
+    <p class="text-md text-slate-600 max-w-md font-medium mx-auto">
+      Choose how you would like to get started with your journey today.
+    </p>
+  </header>
+
+  <!-- Options Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full px-4">
+
+    <div *ngFor="let item of WELCOME_DESCRIPTION" (click)="onCardClick(item.hrefCtx.url)"
+      class="group relative bg-white rounded-3xl p-8   flex flex-col items-center  cursor-pointer overflow-hidden">
+
+      <div class="relative z-10 space-y-6 flex flex-col h-full">
+        <!-- Icon Container -->
+        <lucide-icon [name]="item.iconName" class="w-15 h-15 text-slate-700  stroke-[1.2]"></lucide-icon>
+
+        <div class="flex-grow space-y-1">
+          <h2 class="text-[1.8rem] font-bold text-slate-900 ">
+            {{ item.title }}
+          </h2>
+          <p class="text-slate-500 text-base font-medium leading-relaxed group-hover:text-slate-700 transition-colors">
+            {{ item.description }}
+          </p>
+        </div>
+
+        <a
+          class="inline-flex items-center text-blue-500 font-semibold mt-4  group-hover:underline transition-all duration-300">
+          {{ item.hrefCtx.title }}
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd"
+              d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"
+              clip-rule="evenodd" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>

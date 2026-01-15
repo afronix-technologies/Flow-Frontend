@@ -1,0 +1,23 @@
+<ui-card>
+  <div class="space-y-6">
+    <div class="space-y-2">
+      <h2 class="text-xl font-bold text-slate-900">Tell us about yourself</h2>
+      <p class="text-sm text-slate-500">
+        We'll personalize your experience based on your role.
+      </p>
+    </div>
+
+    <form (ngSubmit)="onContinue()" class="space-y-4">
+      <ui-input label="Job Title" placeholder="e.g. Project Manager" [(ngModel)]="role" name="role"></ui-input>
+
+      <ui-input label="Phone Number (Optional)" placeholder="+1 (555) 000-0000" [(ngModel)]="phone"
+        name="phone"></ui-input>
+
+      <div class="pt-4 flex justify-end">
+        <ui-button type="submit" variant="primary" [loading]="loading">
+          Continue
+        </ui-button>
+      </div>
+    </form>
+  </div>
+</ui-card>

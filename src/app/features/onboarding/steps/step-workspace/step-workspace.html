@@ -1,0 +1,30 @@
+<ui-card>
+  <div class="space-y-6">
+    <div class="space-y-2">
+      <h2 class="text-xl font-bold text-slate-900">Create your workspace</h2>
+      <p class="text-sm text-slate-500">
+        This is where your team will collaborate. You can change this later.
+      </p>
+    </div>
+
+    <form (ngSubmit)="onContinue()" class="space-y-4">
+      <ui-input label="Workspace Name" placeholder="e.g. Acme Corp" [(ngModel)]="workspaceName"
+        name="workspaceName"></ui-input>
+
+      <div>
+        <ui-input label="Workspace URL" placeholder="acme" [(ngModel)]="workspaceUrl" name="workspaceUrl"
+          hint="Your workspace will be available at afronix.com/workspace/acme"></ui-input>
+      </div>
+
+      <div class="pt-4 flex justify-between">
+        <ui-button type="button" variant="ghost" (click)="router.navigate(['/onboarding/personal-info'])">
+          Back
+        </ui-button>
+
+        <ui-button type="submit" variant="primary" [loading]="loading" [disabled]="!workspaceName">
+          Continue
+        </ui-button>
+      </div>
+    </form>
+  </div>
+</ui-card>

@@ -1,3 +1,74 @@
 /* You can add global styles to this file, and also import other style files */
 
-@import "tailwindcss";
+@import 'tailwindcss';
+
+@layer base {
+  @font-face {
+    font-family: 'Serotiva';
+    src: url('/fonts/Serotiva-Regular-BF6639850925daa.otf') format('opentype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Serotiva';
+    src: url('/fonts/Serotiva-Medium-BF663985091d8db.otf') format('opentype');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Serotiva';
+    src: url('/fonts/Serotiva-SemiBold-BF663985088d9b0.otf') format('opentype');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Serotiva';
+    src: url('/fonts/Serotiva-Bold-BF663985088f8d7.otf') format('opentype');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Serotiva';
+    src: url('/fonts/Serotiva-ExtraBold-BF663985087ea92.otf') format('opentype');
+    font-weight: 800;
+    font-style: normal;
+    font-display: swap;
+  }
+}
+
+@theme {
+  --font-sans: 'Serotiva', system-ui, sans-serif;
+  --color-brand-primary: #2563eb;
+  --color-brand-secondary: #4f46e5;
+  --color-brand-accent: #14b8a6;
+}
+
+/* Base Styles */
+:root {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900;
+}
+
+/* Custom Utilities for Premium UI */
+@layer utilities {
+  .glass-panel {
+    @apply bg-white/70 backdrop-blur-md border border-white/20;
+  }
+
+  .premium-shadow {
+    box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 0 3px rgba(0, 0, 0, 0.02);
+  }
+
+  .input-transition {
+    @apply transition-all duration-200 ease-in-out;
+  }
+}

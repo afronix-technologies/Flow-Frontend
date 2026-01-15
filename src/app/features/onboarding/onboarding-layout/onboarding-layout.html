@@ -1,0 +1,31 @@
+<div class="min-h-screen bg-slate-50 flex flex-col">
+  <!-- Header / Navigation -->
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex items-center justify-between">
+        <!-- Logo placeholder -->
+        <div class="flex items-center gap-2">
+          <div class="h-8 w-8 bg-blue-600 rounded-lg"></div>
+          <span class="font-bold text-slate-900 text-lg">Afronix</span>
+        </div>
+
+        <button class="text-sm font-medium text-slate-500 hover:text-slate-900">
+          Save & Exit
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-grow flex flex-col items-center justify-start pt-12 px-4 sm:px-6 lg:px-8 pb-12">
+    <div class="w-full max-w-lg space-y-8">
+      <!-- Stepper -->
+      <div *ngIf="showStepper" class="w-full mb-8">
+        <ui-stepper [currentStep]="currentStep" [totalSteps]="totalSteps">
+        </ui-stepper>
+      </div>
+
+      <!-- Step Content -->
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+</div>

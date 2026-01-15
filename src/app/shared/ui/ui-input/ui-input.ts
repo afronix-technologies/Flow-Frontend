@@ -1,0 +1,60 @@
+import { Component, Input, forwardRef } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR, FormsModule } from '@angular/forms';
+import { LucideAngularModule } from 'lucide-angular';
+
+@Component({
+  selector: 'ui-input',
+  standalone: true,
+  imports: [CommonModule, FormsModule, LucideAngularModule],
+  templateUrl: './ui-input.html',
+  styleUrls: ['./ui-input.css'],
+  providers: [
+    {
+      provide: NG_VALUE_ACCESSOR,
+      useExisting: forwardRef(() => UiInput),
+      multi: true,
+    },
+  ],
+})
+export class UiInput implements ControlValueAccessor {
+  @Input() label: string = '';
+  @Input() placeholder: string = '';
+  @Input() type: string = 'text';
+  @Input() id: string = `input-${Math.random().toString(36).substr(2, 9)}`;
+  @Input() error: string = '';
+  @Input() hint: string = '';
+  @Input() hintIcon: string = ''; // Icon name for hint (must be registered in parent route/app)
+
+  value: string = '';
+  disabled: boolean = false;
+
+  onChange: any = () => {};
+  onTouched: any = () => {};
+
+  writeValue(value: string): void {
+    this.value = value;
+  }
+
+  registerOnChange(fn: any): void {
+    this.onChange = fn;
+  }
+
+  registerOnTouched(fn: any): void {
+    this.onTouched = fn;
+  }
+
+  setDisabledState(isDisabled: boolean): void {
+    this.disabled = isDisabled;
+  }
+
+  onInput(event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+    this.value = value;
+    this.onChange(value);
+  }
+
+  onBlur(): void {
+    this.onTouched();
+  }
+}

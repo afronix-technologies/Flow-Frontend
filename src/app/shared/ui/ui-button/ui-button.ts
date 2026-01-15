@@ -1,0 +1,45 @@
+import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+export type ButtonSize = 'sm' | 'md' | 'lg';
+
+@Component({
+  selector: 'ui-button',
+  standalone: true,
+  imports: [CommonModule],
+  templateUrl: './ui-button.html',
+  styleUrls: ['./ui-button.css'],
+})
+export class UiButton {
+  @Input() variant: ButtonVariant = 'primary';
+  @Input() size: ButtonSize = 'md';
+  @Input() type: 'button' | 'submit' | 'reset' = 'button';
+  @Input() disabled: boolean = false;
+  @Input() loading: boolean = false;
+  @Input() fullWidth: boolean = false;
+
+  get classes(): string {
+    const baseClasses =
+      'inline-flex mt-4 items-center justify-center rounded-lg font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed';
+
+    const sizeClasses = {
+      sm: 'px-3 py-1.5 text-xs',
+      md: 'px-4 py-2 text-sm',
+      lg: 'px-6 py-2 text-base',
+    };
+
+    const variantClasses = {
+      primary: 'bg-blue-600 text-white hover:bg-blue-700 shadow-sm focus:ring-blue-500',
+      secondary: 'bg-blue-50 text-blue-700 hover:bg-blue-100 focus:ring-blue-500',
+      outline:
+        'border border-slate-300 bg-transparent text-slate-700 hover:bg-slate-50 focus:ring-slate-400',
+      ghost: 'bg-transparent text-slate-600 hover:bg-slate-100 focus:ring-slate-400',
+      danger: 'bg-red-600 text-white hover:bg-red-700 focus:ring-red-500',
+    };
+
+    return `${baseClasses} ${sizeClasses[this.size]} ${variantClasses[this.variant]} ${
+      this.fullWidth ? 'w-full' : ''
+    }`;
+  }
+}

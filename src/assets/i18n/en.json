@@ -1,0 +1,70 @@
+{
+  "AUTH": {
+    "LOGIN": {
+      "TITLE": "Welcome back",
+      "SUBTITLE": "Enter your details to sign in to your workspace",
+      "EMAIL_LABEL": "Email address",
+      "PASSWORD_LABEL": "Password",
+      "FORGOT_PASSWORD": "Forgot password?",
+      "SUBMIT": "Sign in",
+      "NO_ACCOUNT": "Don't have an account?",
+      "SIGN_UP": "Sign up",
+      "OR_CONTINUE": "Or continue with"
+    },
+    "SIGNUP": {
+      "TITLE": "Create shareable account",
+      "SUBTITLE": "Start your 30-day free trial. No credit card required.",
+      "NAME_LABEL": "Full Name",
+      "EMAIL_LABEL": "Email address",
+      "PASSWORD_LABEL": "Password",
+      "PASSWORD_HINT": "Must be at least 8 characters",
+      "SUBMIT": "Create account",
+      "TERMS": "By clicking \"Create account\" you agree to our Terms of Service and Privacy Policy.",
+      "HAS_ACCOUNT": "Already have an account?",
+      "SIGN_IN": "Sign in",
+      "OR_REGISTER": "Or register with email"
+    },
+    "WELCOME_PAGE": {
+      "TITLE": "Welcome to",
+      "APP_NAME": "Wazi",
+      "DESCRIPTION": "Choose how you would like to get started with your journey today.",
+      "SETUP_COMPANY": {
+        "TITLE": "Setting up my Company",
+        "DESCRIPTION": "I want to create a new workspace, manage my team, set budget, and track project progress across the whole organization",
+        "ACTION": "Join with Invitation code"
+      },
+      "JOIN_ORG": {
+        "TITLE": "Joining an Organization",
+        "DESCRIPTION": "I have an invite code or magic link from my employer and wants to start tracking individual time and tasks",
+        "ACTION": "Login now"
+      }
+    }
+  },
+  "ONBOARDING": {
+    "WELCOME": {
+      "TITLE": "Welcome to Afronix Wazi!",
+      "SUBTITLE": "We're excited to help you manage your time effectively. Let's get your workspace set up in just a few steps.",
+      "GET_STARTED": "Get Started"
+    },
+    "PERSONAL_INFO": {
+      "TITLE": "Tell us about yourself",
+      "SUBTITLE": "We'll personalize your experience based on your role.",
+      "ROLE_LABEL": "Job Title",
+      "PHONE_LABEL": "Phone Number (Optional)",
+      "CONTINUE": "Continue"
+    },
+    "WORKSPACE": {
+      "TITLE": "Create your workspace",
+      "SUBTITLE": "This is where your team will collaborate. You can change this later.",
+      "NAME_LABEL": "Workspace Name",
+      "URL_LABEL": "Workspace URL",
+      "URL_HINT": "Your workspace will be available at afronix.com/workspace/{{url}}",
+      "BACK": "Back",
+      "CONTINUE": "Continue"
+    }
+  },
+  "COMMON": {
+    "LOADING": "Loading...",
+    "ERROR": "Something went wrong"
+  }
+}
