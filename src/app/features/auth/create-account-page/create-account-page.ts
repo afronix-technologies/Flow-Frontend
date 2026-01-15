@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { UiButton } from '../../../shared/ui/ui-button/ui-button';
 import { UiInput } from '../../../shared/ui/ui-input/ui-input';
 import { UiAuthHeader } from '../../../shared/ui/ui-auth-header/ui-auth-header';
+import { ToastService } from '../../../shared/ui/ui-toast/toast';
 
 @Component({
   selector: 'app-create-account-page',
@@ -18,7 +19,7 @@ export class CreateAccountPage {
 
   emailError = '';
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, private toastService: ToastService) {}
 
   validateEmail() {
     const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/;
@@ -38,6 +39,12 @@ export class CreateAccountPage {
     if (this.email && this.companyName && !this.emailError) {
       console.log('Continuing with:', { email: this.email, companyName: this.companyName });
       this.router.navigate(['/onboarding/personal-info']);
+    } else {
+      if (this.emailError) {
+        this.toastService.error(this.emailError);
+      } else if (!this.email || !this.companyName) {
+        this.toastService.error('Please fill in all required fields');
+      }
     }
   }
 
