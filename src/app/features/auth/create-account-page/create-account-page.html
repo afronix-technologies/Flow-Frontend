@@ -1,28 +1,24 @@
 <div class="flex flex-col min-h-full">
   <!-- Back Button -->
-  <div class="p-4">
+  <div class="p-4 animate-smooth-fade">
     <ui-button variant="outline" size="sm" (click)="goBack()">
       ← Back
     </ui-button>
   </div>
 
   <!-- Main Content -->
-  <div class="flex-grow flex bg-slate-50 items-center justify-center px-4">
-    <div class="w-full max-w-md space-y-8 bg-white p-3 rounded-lg">
-      <!-- Header -->
-      <header class="text-center space-y-2 max-w-sm mx-auto">
-        <h1 class="text-xl md:text-2xl font-semibold text-slate-900">
-          Let's help you create an account
-        </h1>
-        <p class="text-[.85rem] font-medium text-slate-500">
-          Provide your business details to get started with Wazi's powerful time tracking features
-        </p>
-      </header>
+  <div class="flex-grow flex bg-slate-50 items-center justify-center px-4 animate-slide-up">
+    <div class="w-full max-w-md space-y-8 bg-white p-3 py-5 rounded-lg">
+
+      <ui-auth-header title="Let's help you create an account"
+        subtitle="Provide your business details to get started with Flow's powerful time tracking features"></ui-auth-header>
 
       <!-- Form -->
       <form (ngSubmit)="onContinue()" class="space-y-8 ">
         <ui-input label="Email Address" type="email" placeholder="email@domain.com"
-          hint="We recommend using work email address" hintIcon="info" [(ngModel)]="email" name="email"></ui-input>
+          hint="We recommend using work email address" hintIcon="info" [(ngModel)]="email" name="email"
+          [error]="emailError" (focusout)="validateEmail()" (ngModelChange)="emailError ? validateEmail() : null">
+        </ui-input>
 
         <ui-input label="Company Name" type="text" placeholder="e.g. Acme Corp" [(ngModel)]="companyName"
           name="companyName"></ui-input>
@@ -36,10 +32,10 @@
 
       <!-- Terms & Privacy -->
       <p class="text-center text-xs text-slate-400">
-        By signing up, you agree to Wazi's
+        By signing up, you agree to Flow's
         <a href="#" class="text-blue-500 underline hover:text-blue-600">Terms of Service</a>
         and acknowledge the
-        <a href="#" class="text-blue-500 underline hover:text-blue-600">Wazi Privacy Statement</a>.
+        <a href="#" class="text-blue-500 underline hover:text-blue-600">Flow Privacy Statement</a>.
       </p>
     </div>
   </div>
@@ -47,6 +43,6 @@
   <!-- Footer -->
   <footer class="py-6 text-center">
     <p class="text-xs text-slate-400">Terms & Privacy</p>
-    <p class="text-xs text-slate-400">{{ currentYear }} Wazi Time Tracking. All Rights Reserved</p>
+    <p class="text-xs text-slate-400">{{ currentYear }} Flow Time Tracking. All Rights Reserved</p>
   </footer>
 </div>

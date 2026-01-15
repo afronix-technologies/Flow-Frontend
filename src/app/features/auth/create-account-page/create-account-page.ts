@@ -4,27 +4,40 @@ import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { UiButton } from '../../../shared/ui/ui-button/ui-button';
 import { UiInput } from '../../../shared/ui/ui-input/ui-input';
+import { UiAuthHeader } from '../../../shared/ui/ui-auth-header/ui-auth-header';
 
 @Component({
   selector: 'app-create-account-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, UiButton, UiInput],
+  imports: [CommonModule, FormsModule, UiButton, UiInput, UiAuthHeader],
   templateUrl: './create-account-page.html',
 })
 export class CreateAccountPage {
   email = '';
   companyName = '';
 
+  emailError = '';
+
   constructor(private router: Router) {}
+
+  validateEmail() {
+    const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/;
+    if (this.email && !emailPattern.test(this.email)) {
+      this.emailError = 'Please enter a valid email address';
+    } else {
+      this.emailError = '';
+    }
+  }
 
   goBack() {
     this.router.navigate(['/auth/welcome']);
   }
 
   onContinue() {
-    if (this.email && this.companyName) {
+    this.validateEmail(); // Ensure validation runs on submit
+    if (this.email && this.companyName && !this.emailError) {
       console.log('Continuing with:', { email: this.email, companyName: this.companyName });
-      // TODO: Navigate to next step or call API
+      this.router.navigate(['/onboarding/personal-info']);
     }
   }
 

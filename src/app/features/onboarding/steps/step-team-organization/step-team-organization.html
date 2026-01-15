@@ -1,0 +1,82 @@
+<div class="flex flex-col min-h-full">
+  <!-- Back Button -->
+  <div class="p-4 animate-smooth-fade">
+    <ui-button variant="outline" size="sm" (click)="goBack()">
+      ← Back
+    </ui-button>
+  </div>
+
+  <!-- Main Content -->
+  <div class="flex-grow flex items-center justify-center px-4 animate-slide-up">
+    <div class="w-full max-w-lg space-y-8 bg-white p-3 rounded-lg">
+      <!-- Header -->
+      <header class=" space-y-2 max-w-md">
+        <h1 class="text-xl md:text-2xl font-bold text-slate-900">
+          How is your team organized?
+        </h1>
+        <p class="text-[.85rem] font-medium text-slate-500">
+          Define the departments or groups within Flow to help categorize time tracking, budgets, and reporting
+        </p>
+      </header>
+
+      <!-- Form -->
+      <div class="space-y-6">
+        <!-- Input with Add Button -->
+        <div class="space-y-1.5">
+          <!-- Label matching design "Your Role *" but implies Department -->
+          <label class="text-sm font-medium text-slate-700">Department Name *</label>
+          <div class="flex gap-2 items-start">
+            <div class="flex-grow">
+              <ui-input placeholder="e.g. Engineering, Marketing, Hr" [(ngModel)]="departmentName"
+                (keyup.enter)="addDepartment()"></ui-input>
+            </div>
+            <button (click)="addDepartment()" type="button"
+              class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors flex-shrink-0">
+              <lucide-icon name="plus" class="w-5 h-5"></lucide-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Chips -->
+        <div class="space-y-2">
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">ACTIVE GROUP/DEPARTMENTS</p>
+          <div class="flex flex-wrap gap-2">
+            <ui-chip *ngFor="let dept of departments" [removable]="true" (remove)="removeDepartment(dept)">
+              {{ dept }}
+            </ui-chip>
+          </div>
+        </div>
+
+        <ui-button (click)="onContinue()" variant="primary" size="lg" [fullWidth]="true" [loading]="loading">
+          Continue
+        </ui-button>
+
+        <div class="flex items-start gap-2 text-orange-400 text-xs">
+          <lucide-icon name="alert-circle" class="w-4 h-4 mt-0.5 flex-shrink-0"></lucide-icon>
+          <span>You can always edit, merge, or delete departments later in your workspace settings</span>
+        </div>
+      </div>
+
+      <!-- Footer Icons - Inline here -->
+      <div class="flex items-center justify-center gap-6 text-sm font-medium text-slate-500 pt-8">
+        <div class="flex items-center gap-2">
+          <lucide-icon name="file-text" class="w-5 h-5 text-slate-400"></lucide-icon>
+          Reporting
+        </div>
+        <div class="flex items-center gap-2">
+          <lucide-icon name="users" class="w-5 h-5 text-slate-400"></lucide-icon>
+          Collaboration
+        </div>
+        <div class="flex items-center gap-2">
+          <lucide-icon name="timer" class="w-5 h-5 text-slate-400"></lucide-icon>
+          Time Management
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="py-6 text-center">
+    <p class="text-xs text-slate-400">{{ currentYear }} Flow Time Tracking. All Right Reserved</p>
+  </footer>
+</div>

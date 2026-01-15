@@ -1,0 +1,94 @@
+<div class="relative flex flex-col min-h-full overflow-hidden">
+
+  <!-- Background Decorations (Floating Icons) -->
+  <div class="absolute inset-0 pointer-events-none z-0">
+    <lucide-icon name="briefcase"
+      class="absolute top-20 left-10 w-12 h-12 text-blue-500/20 transform -rotate-12 select-none animate-float-active"></lucide-icon>
+    <lucide-icon name="lamp"
+      class="absolute top-40 right-20 w-10 h-10 text-slate-400/20 transform rotate-12 select-none animate-float-active-delayed"></lucide-icon>
+    <!-- Add more if needed matching JoinTeamPage -->
+  </div>
+
+  <!-- Back Button -->
+  <div class="relative z-10 p-4 animate-smooth-fade">
+    <ui-button variant="outline" size="sm" (click)="goBack()">
+      ← Back
+    </ui-button>
+  </div>
+
+  <!-- Main Content -->
+  <div class="relative z-10 flex-grow flex flex-col items-center justify-center px-4 py-8 animate-slide-up">
+    <div class="w-full max-w-5xl space-y-12"> <!-- Wider container for 3 cards -->
+      <!-- Header -->
+      <header class="text-center space-y-3 max-w-2xl mx-auto">
+        <div class="inline-flex mb-2">
+          <lucide-icon name="briefcase" class="w-8 h-8 text-blue-500 transform -rotate-12"></lucide-icon>
+        </div>
+        <h1 class="text-2xl md:text-3xl font-bold text-slate-900">
+          Choose your starting template
+        </h1>
+        <p class="text-slate-500 font-medium leading-relaxed">
+          Pick a layout that best fits your team's workflow. You can always customize this later from your workspace
+          settings
+        </p>
+      </header>
+
+      <!-- Templates Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div *ngFor="let template of templates; let i = index" (click)="selectTemplate(template.id)"
+          class="group relative flex flex-col rounded-2xl border-2 transition-all duration-300 cursor-pointer overflow-hidden bg-white hover:shadow-lg"
+          [class.border-slate-100]="selectedTemplateId !== template.id"
+          [class.border-blue-500]="selectedTemplateId === template.id"
+          [class.ring-4]="selectedTemplateId === template.id"
+          [class.ring-blue-500/10]="selectedTemplateId === template.id" [style.animation-delay]="i * 100 + 'ms'"
+          [@cardAnimation]>
+
+          <!-- Recommended Badge -->
+          <div *ngIf="template.recommended" class="absolute top-4 left-4 z-10">
+            <span
+              class="bg-orange-500 text-white text-[10px] font-bold px-3 py-1.5 rounded uppercase tracking-wider">Recommended</span>
+          </div>
+
+          <!-- Card Preview / Wireframe Placeholder -->
+          <div
+            class="h-40 bg-slate-50 border-b border-slate-100 p-4 relative overflow-hidden group-hover:bg-slate-100/50 transition-colors">
+            <!-- Simple Wireframe Mockup -->
+            <div class="w-full h-full bg-slate-200/50 rounded-lg opacity-50 flex items-center justify-center">
+              <lucide-icon [name]="template.iconName" class="w-12 h-12 text-slate-300"></lucide-icon>
+            </div>
+          </div>
+
+          <!-- Content -->
+          <div class="p-6 flex-grow flex flex-col gap-3">
+            <h3 class="font-bold text-slate-900 text-lg">
+              {{ template.title }}
+            </h3>
+            <p class="text-sm text-slate-500 leading-relaxed">
+              {{ template.description }}
+            </p>
+          </div>
+
+          <!-- Checkmark for selected state (Optional, not in design but good UX) -->
+          <div *ngIf="false" class="absolute top-4 right-4 bg-blue-500 text-white rounded-full p-1">
+            <lucide-icon name="check" class="w-4 h-4"></lucide-icon>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-center pt-8">
+        <div class="w-full max-w-md">
+          <ui-button (click)="onContinue()" variant="primary" size="lg" [fullWidth]="true" [loading]="loading">
+            Continue
+          </ui-button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="relative z-10 py-8 text-center space-y-8">
+    <!-- Copyright -->
+    <p class="text-xs text-slate-400">{{ currentYear }} Flow Time Tracking. All Right Reserved</p>
+  </footer>
+</div>

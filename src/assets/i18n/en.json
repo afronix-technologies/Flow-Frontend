@@ -26,7 +26,7 @@
     },
     "WELCOME_PAGE": {
       "TITLE": "Welcome to",
-      "APP_NAME": "Wazi",
+      "APP_NAME": "Flow",
       "DESCRIPTION": "Choose how you would like to get started with your journey today.",
       "SETUP_COMPANY": {
         "TITLE": "Setting up my Company",
@@ -42,7 +42,7 @@
   },
   "ONBOARDING": {
     "WELCOME": {
-      "TITLE": "Welcome to Afronix Wazi!",
+      "TITLE": "Welcome to Afronix Flow!",
       "SUBTITLE": "We're excited to help you manage your time effectively. Let's get your workspace set up in just a few steps.",
       "GET_STARTED": "Get Started"
     },

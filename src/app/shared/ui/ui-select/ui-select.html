@@ -5,7 +5,7 @@
 
   <div class="relative">
     <button type="button" (click)="toggleDropdown()" [disabled]="disabled"
-      class="flex w-full items-center justify-between rounded-lg border bg-white px-3 py-2 text-sm transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+      class="flex w-full cursor-pointer items-center justify-between rounded-lg border bg-white px-3 py-2 text-sm transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
       [class.border-slate-300]="!error && !isOpen" [class.border-blue-500]="isOpen && !error"
       [class.border-red-500]="!!error" [class.text-slate-400]="!value" [class.text-slate-900]="!!value"
       [class.opacity-50]="disabled" [class.cursor-not-allowed]="disabled">
@@ -25,7 +25,7 @@
       </div>
 
       <button type="button" *ngFor="let option of options" (click)="selectOption(option)"
-        class="w-full px-3 py-2 text-left text-sm hover:bg-slate-50 transition-colors"
+        class="w-full px-3 py-2 cursor-pointer text-left text-sm hover:bg-slate-50 transition-colors"
         [class.bg-blue-50]="option.value === value" [class.text-blue-700]="option.value === value"
         [class.text-slate-700]="option.value !== value">
         {{ option.label }}
@@ -33,6 +33,6 @@
     </div>
   </div>
 
-  <p *ngIf="hint && !error" class="text-xs text-slate-500">{{ hint }}</p>
+  <p *ngIf="hint && !error" class="text-xs mt-4 text-slate-500">{{ hint }}</p>
   <p *ngIf="error" class="text-xs text-red-600 animate-pulse">{{ error }}</p>
 </div>

@@ -21,7 +21,7 @@ export class UiButton {
 
   get classes(): string {
     const baseClasses =
-      'inline-flex mt-4 items-center justify-center rounded-lg font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed';
+      'inline-flex mt-4 mt-4 items-center justify-center rounded-lg cursor-pointer font-medium text-[0.85rem] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed';
 
     const sizeClasses = {
       sm: 'px-3 py-1.5 text-xs',

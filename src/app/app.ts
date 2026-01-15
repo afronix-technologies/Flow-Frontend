@@ -4,7 +4,7 @@ import { UiToast } from './shared/ui/ui-toast/ui-toast';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, UiToast],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
