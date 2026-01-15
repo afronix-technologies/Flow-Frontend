@@ -8,21 +8,17 @@
 
   <!-- Main Content -->
   <div class="flex-grow flex items-center justify-center px-4 animate-slide-up">
-    <div class="w-full max-w-lg space-y-8 bg-white p-3 rounded-lg">
+    <div class="w-full max-w-lg space-y-8 bg-white p-3 py-6 rounded-lg">
+      <ui-stepper [currentStep]="2" [totalSteps]="4"></ui-stepper>
+
       <!-- Header -->
-      <header class=" space-y-2 max-w-md">
-        <h1 class="text-xl md:text-2xl font-bold text-slate-900">
-          How is your team organized?
-        </h1>
-        <p class="text-[.85rem] font-medium text-slate-500">
-          Define the departments or groups within Flow to help categorize time tracking, budgets, and reporting
-        </p>
-      </header>
+      <ui-auth-header align="left" title="How is your team organized?"
+        subtitle="Define the departments or groups within Flow to help categorize time tracking, budgets, and reporting"></ui-auth-header>
 
       <!-- Form -->
-      <div class="space-y-6">
+      <div class="space-y-6 mt-4">
         <!-- Input with Add Button -->
-        <div class="space-y-1.5">
+        <div>
           <!-- Label matching design "Your Role *" but implies Department -->
           <label class="text-sm font-medium text-slate-700">Department Name *</label>
           <div class="flex gap-2 items-start">
@@ -31,7 +27,7 @@
                 (keyup.enter)="addDepartment()"></ui-input>
             </div>
             <button (click)="addDepartment()" type="button"
-              class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors flex-shrink-0">
+              class="flex h-10 w-10 mt-4 items-center justify-center rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors flex-shrink-0 cursor-pointer">
               <lucide-icon name="plus" class="w-5 h-5"></lucide-icon>
             </button>
           </div>
@@ -51,7 +47,7 @@
           Continue
         </ui-button>
 
-        <div class="flex items-start gap-2 text-orange-400 text-xs">
+        <div class="flex mt-2 items-center gap-2 text-orange-400 text-xs">
           <lucide-icon name="alert-circle" class="w-4 h-4 mt-0.5 flex-shrink-0"></lucide-icon>
           <span>You can always edit, merge, or delete departments later in your workspace settings</span>
         </div>

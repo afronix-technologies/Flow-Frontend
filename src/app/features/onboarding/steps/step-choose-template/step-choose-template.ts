@@ -13,10 +13,14 @@ interface TemplateOption {
   iconName: string; // Placeholder for custom SVGs in design, using Lucide for now or custom assets
 }
 
+import { Title, Meta } from '@angular/platform-browser';
+
+import { UiStepper } from '../../../../shared/ui/ui-stepper/ui-stepper';
+
 @Component({
   selector: 'app-step-choose-template',
   standalone: true,
-  imports: [CommonModule, UiButton, LucideAngularModule],
+  imports: [CommonModule, UiButton, LucideAngularModule, UiStepper],
   templateUrl: './step-choose-template.html',
   animations: [
     trigger('cardAnimation', [
@@ -56,7 +60,14 @@ export class StepChooseTemplate {
     },
   ];
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, private titleService: Title, private metaService: Meta) {
+    this.titleService.setTitle('Choose Template - Flow');
+    this.metaService.updateTag({
+      name: 'description',
+      content:
+        'Select a starting template for your workspace. Choose from Basic, Project Management, or Payroll & HR.',
+    });
+  }
 
   goBack() {
     this.router.navigate(['/onboarding/team-organization']);
@@ -69,8 +80,7 @@ export class StepChooseTemplate {
   onContinue() {
     this.loading = true;
     setTimeout(() => {
-      // End of onboarding flow - go to dashboard or similar
-      this.router.navigate(['/dashboard']); // Or wherever
+      this.router.navigate(['/onboarding/setup-team']);
     }, 500);
   }
 

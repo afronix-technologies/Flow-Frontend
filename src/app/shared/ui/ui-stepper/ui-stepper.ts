@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -6,16 +6,14 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   imports: [CommonModule],
   templateUrl: './ui-stepper.html',
-  styleUrls: ['./ui-stepper.css'],
 })
-export class UiStepper implements OnChanges {
+export class UiStepper {
   @Input() currentStep: number = 1;
   @Input() totalSteps: number = 4;
 
-  progressPercentage: number = 0;
-
-  ngOnChanges(): void {
-    // Calculate progress (e.g., step 1 of 4 = 25%)
-    this.progressPercentage = (this.currentStep / this.totalSteps) * 100;
+  get steps(): number[] {
+    return Array(this.totalSteps)
+      .fill(0)
+      .map((x, i) => i + 1);
   }
 }

@@ -7,6 +7,8 @@ import { UiInput } from '../../../shared/ui/ui-input/ui-input';
 import { UiAuthHeader } from '../../../shared/ui/ui-auth-header/ui-auth-header';
 import { ToastService } from '../../../shared/ui/ui-toast/toast';
 
+import { Title, Meta } from '@angular/platform-browser';
+
 @Component({
   selector: 'app-create-account-page',
   standalone: true,
@@ -19,7 +21,19 @@ export class CreateAccountPage {
 
   emailError = '';
 
-  constructor(private router: Router, private toastService: ToastService) {}
+  constructor(
+    private router: Router,
+    private toastService: ToastService,
+    private titleService: Title,
+    private metaService: Meta
+  ) {
+    this.titleService.setTitle('Create your Flow account - Flow');
+    this.metaService.updateTag({
+      name: 'description',
+      content:
+        'Sign up for Flow to start tracking time, managing teams, and boosting productivity.',
+    });
+  }
 
   validateEmail() {
     const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/;

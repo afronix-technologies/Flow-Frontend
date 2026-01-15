@@ -1,0 +1,44 @@
+<div class="flex flex-col min-h-full relative overflow-hidden">
+
+  <!-- Success Content -->
+  <div *ngIf="!isPreparing" class="flex-grow flex items-center justify-center px-4 animate-slide-up">
+    <div class="w-full max-w-md text-center space-y-8 bg-white p-8 rounded-2xl shadow-sm border border-slate-100">
+
+      <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+        <lucide-icon name="check" class="w-10 h-10 text-green-600 stroke-[3]"></lucide-icon>
+      </div>
+
+      <div class="space-y-4">
+        <h1 class="text-3xl font-bold text-slate-900">You're all set!</h1>
+        <p class="text-slate-500 text-lg">
+          Your workspace is ready. Let's start tracking time and boosting productivity.
+        </p>
+      </div>
+
+      <div class="pt-4">
+        <ui-button (click)="onGoToDashboard()" variant="primary" size="lg" [fullWidth]="true">
+          Go to Dashboard
+        </ui-button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Preparing Dashboard Overlay -->
+  <div *ngIf="isPreparing"
+    class="fixed inset-0 z-50 bg-slate-50 flex flex-col items-center justify-center animate-smooth-fade">
+
+    <div class="relative w-24 h-24 mb-8">
+      <div class="absolute inset-0 border-4 border-slate-200 rounded-full"></div>
+      <div class="absolute inset-0 border-4 border-blue-600 rounded-full border-t-transparent animate-spin"></div>
+      <div class="absolute inset-0 flex items-center justify-center">
+        <lucide-icon name="refresh-cw" class="w-8 h-8 text-blue-600 animate-pulse"></lucide-icon>
+      </div>
+    </div>
+
+    <h2 class="text-xl font-bold text-slate-900 mb-2">Preparing your dashboard</h2>
+    <p class="text-slate-500 animate-pulse">Setting up your widgets and reports...</p>
+
+  </div>
+
+</div>

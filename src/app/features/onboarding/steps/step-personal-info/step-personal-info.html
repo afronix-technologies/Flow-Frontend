@@ -9,6 +9,9 @@
   <!-- Main Content -->
   <div class="flex-grow flex items-center justify-center px-4 animate-slide-up">
     <div class="w-full max-w-lg space-y-8">
+
+      <ui-stepper [currentStep]="1" [totalSteps]="4"></ui-stepper>
+
       <!-- Header -->
       <ui-auth-header align="left" title="Tell us about yourself"
         subtitle="Help us personalize your Flow experience by providing a few details"></ui-auth-header>

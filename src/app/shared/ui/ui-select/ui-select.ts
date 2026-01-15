@@ -8,7 +8,7 @@ import {
   HostListener,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR, FormsModule } from '@angular/forms';
 import { fadeAnimation } from '../../animations/fade.animation';
 
 export interface SelectOption {
@@ -19,7 +19,7 @@ export interface SelectOption {
 @Component({
   selector: 'ui-select',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './ui-select.html',
   styleUrls: ['./ui-select.css'],
   providers: [
@@ -44,6 +44,8 @@ export class UiSelect implements ControlValueAccessor {
   value: any = null;
   isOpen: boolean = false;
 
+  searchTerm: string = '';
+
   // To handle outside click
   constructor(private elementRef: ElementRef) {}
 
@@ -60,10 +62,18 @@ export class UiSelect implements ControlValueAccessor {
     return selected ? selected.label : '';
   }
 
+  get filteredOptions(): SelectOption[] {
+    if (!this.searchTerm) return this.options;
+    return this.options.filter((opt) =>
+      opt.label.toLowerCase().includes(this.searchTerm.toLowerCase())
+    );
+  }
+
   toggleDropdown() {
     if (this.disabled) return;
     this.isOpen = !this.isOpen;
     if (this.isOpen) {
+      this.searchTerm = ''; // Reset search on open
       this.onTouched();
     }
   }

@@ -20,11 +20,18 @@
     <!-- Dropdown Menu -->
     <div *ngIf="isOpen" @fade
       class="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-lg border border-slate-200 bg-white shadow-lg premium-shadow">
-      <div *ngIf="options.length === 0" class="px-3 py-2 text-sm text-slate-500">
-        No options available
+
+      <!-- Search Input -->
+      <div class="sticky top-0 p-2 bg-white border-b border-slate-100">
+        <input type="text" [(ngModel)]="searchTerm" placeholder="Search..." (click)="$event.stopPropagation()"
+          class="w-full px-2 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500">
       </div>
 
-      <button type="button" *ngFor="let option of options" (click)="selectOption(option)"
+      <div *ngIf="filteredOptions.length === 0" class="px-3 py-2 text-sm text-slate-500">
+        No options found
+      </div>
+
+      <button type="button" *ngFor="let option of filteredOptions" (click)="selectOption(option)"
         class="w-full px-3 py-2 cursor-pointer text-left text-sm hover:bg-slate-50 transition-colors"
         [class.bg-blue-50]="option.value === value" [class.text-blue-700]="option.value === value"
         [class.text-slate-700]="option.value !== value">
