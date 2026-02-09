@@ -1,0 +1,58 @@
+
+[1m[46m RUN [49m[22m [36mv4.0.17 [39m[90mc:/Users/JohnOssai/afronix-wazi[39m
+
+ [31m❯[39m src/app/features/auth/create-account-page/create-account-page.spec.ts [2m([22m[2m12 tests[22m[2m | [22m[31m12 failed[39m[2m)[22m[32m 130[2mms[22m[39m
+[31m     [31m×[31m should create[39m[32m 31[2mms[22m[39m
+[31m       [31m×[31m should initialize with empty form[39m[32m 6[2mms[22m[39m
+[31m       [31m×[31m should validate step 1 correctly[39m[32m 7[2mms[22m[39m
+[31m       [31m×[31m should show errors when clicking continue with invalid data[39m[32m 11[2mms[22m[39m
+[31m       [31m×[31m should navigate to step 2 when data is valid[39m[32m 3[2mms[22m[39m
+[31m       [31m×[31m should validate password strength[39m[32m 2[2mms[22m[39m
+[31m       [31m×[31m should validate password match[39m[32m 4[2mms[22m[39m
+[31m       [31m×[31m should succeed step 2 validation with valid data[39m[32m 2[2mms[22m[39m
+[31m       [31m×[31m should call register on submit[39m[32m 4[2mms[22m[39m
+[31m       [31m×[31m should navigate on success[39m[32m 4[2mms[22m[39m
+[31m       [31m×[31m should handle array errors[39m[32m 23[2mms[22m[39m
+[31m       [31m×[31m should handle string errors[39m[32m 3[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 12 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/app/features/auth/create-account-page/create-account-page.spec.ts[2m > [22mCreateAccountPage[2m > [22mshould create
+[41m[1m FAIL [22m[49m src/app/features/auth/create-account-page/create-account-page.spec.ts[2m > [22mCreateAccountPage[2m > [22mStep 1: Account Information[2m > [22mshould initialize with empty form
+[41m[1m FAIL [22m[49m src/app/features/auth/create-account-page/create-account-page.spec.ts[2m > [22mCreateAccountPage[2m > [22mStep 1: Account Information[2m > [22mshould validate step 1 correctly
+[41m[1m FAIL [22m[49m src/app/features/auth/create-account-page/create-account-page.spec.ts[2m > [22mCreateAccountPage[2m > [22mStep 1: Account Information[2m > [22mshould show errors when clicking continue with invalid data
+[41m[1m FAIL [22m[49m src/app/features/auth/create-account-page/create-account-page.spec.ts[2m > [22mCreateAccountPage[2m > [22mStep 1: Account Information[2m > [22mshould navigate to step 2 when data is valid
+[41m[1m FAIL [22m[49m src/app/features/auth/create-account-page/create-account-page.spec.ts[2m > [22mCreateAccountPage[2m > [22mStep 2: Password[2m > [22mshould validate password strength
+[41m[1m FAIL [22m[49m src/app/features/auth/create-account-page/create-account-page.spec.ts[2m > [22mCreateAccountPage[2m > [22mStep 2: Password[2m > [22mshould validate password match
+[41m[1m FAIL [22m[49m src/app/features/auth/create-account-page/create-account-page.spec.ts[2m > [22mCreateAccountPage[2m > [22mStep 2: Password[2m > [22mshould succeed step 2 validation with valid data
+[41m[1m FAIL [22m[49m src/app/features/auth/create-account-page/create-account-page.spec.ts[2m > [22mCreateAccountPage[2m > [22mSubmission[2m > [22mshould call register on submit
+[41m[1m FAIL [22m[49m src/app/features/auth/create-account-page/create-account-page.spec.ts[2m > [22mCreateAccountPage[2m > [22mSubmission[2m > [22mshould navigate on success
+[41m[1m FAIL [22m[49m src/app/features/auth/create-account-page/create-account-page.spec.ts[2m > [22mCreateAccountPage[2m > [22mSubmission[2m > [22mshould handle array errors
+[41m[1m FAIL [22m[49m src/app/features/auth/create-account-page/create-account-page.spec.ts[2m > [22mCreateAccountPage[2m > [22mSubmission[2m > [22mshould handle string errors
+[31m[1mError[22m: Component 'CreateAccountPage' is not resolved:
+ - templateUrl: ./create-account-page.html
+Did you run and wait for 'resolveComponentResources()'?[39m
+[90m [2m❯[22m Function.get node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:[2m17807:17[22m[39m
+[90m [2m❯[22m getComponentDef node_modules/@angular/core/fesm2022/testing.mjs:[2m1154:16[22m[39m
+[90m [2m❯[22m isStandaloneComponent node_modules/@angular/core/fesm2022/testing.mjs:[2m1150:15[22m[39m
+[90m [2m❯[22m queueTypesFromModulesArrayRecur node_modules/@angular/core/fesm2022/testing.mjs:[2m925:20[22m[39m
+[90m [2m❯[22m TestBedCompiler.queueTypesFromModulesArray node_modules/@angular/core/fesm2022/testing.mjs:[2m943:5[22m[39m
+[90m [2m❯[22m TestBedCompiler.configureTestingModule node_modules/@angular/core/fesm2022/testing.mjs:[2m567:12[22m[39m
+[90m [2m❯[22m TestBedImpl.configureTestingModule node_modules/@angular/core/fesm2022/testing.mjs:[2m1402:19[22m[39m
+[90m [2m❯[22m Function.configureTestingModule node_modules/@angular/core/fesm2022/testing.mjs:[2m1273:33[22m[39m
+[36m [2m❯[22m src/app/features/auth/create-account-page/create-account-page.spec.ts:[2m38:19[22m[39m
+    [90m 36| [39m    metaSpy [33m=[39m [34mcreateSpyObj[39m([32m'Meta'[39m[33m,[39m [[32m'updateTag'[39m])[33m;[39m
+    [90m 37| [39m
+    [90m 38| [39m    [35mawait[39m [33mTestBed[39m[33m.[39m[34mconfigureTestingModule[39m({
+    [90m   | [39m                  [31m^[39m
+    [90m 39| [39m      imports[33m:[39m [
+    [90m 40| [39m        [33mCreateAccountPage[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/12]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m12 failed[39m[22m[90m (12)[39m
+[2m   Start at [22m 09:07:33
+[2m   Duration [22m 26.68s[2m (transform 3.97s, setup 6.02s, import 4.88s, tests 130ms, environment 13.18s)[22m
+

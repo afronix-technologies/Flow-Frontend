@@ -13,6 +13,12 @@ import {
   Headset,
   ShieldCheck,
   Lock,
+  Mail,
+  Check,
+  RefreshCw,
+  Eye,
+  EyeOff,
+  X,
 } from 'lucide-angular';
 import { AuthLayout } from './auth-layout/auth-layout';
 import { LoginPage } from './login-page/login-page';
@@ -36,7 +42,9 @@ export const AUTH_ROUTES: Routes = [
         path: 'create-account',
         loadComponent: () =>
           import('./create-account-page/create-account-page').then((m) => m.CreateAccountPage),
-        providers: [importProvidersFrom(LucideAngularModule.pick({ Building2, Info }))],
+        providers: [
+          importProvidersFrom(LucideAngularModule.pick({ Building2, Info, Eye, EyeOff, Check, X })),
+        ],
       },
       {
         path: 'join-team',
@@ -51,8 +59,32 @@ export const AUTH_ROUTES: Routes = [
               Headset,
               ShieldCheck,
               Lock,
-            })
+            }),
           ),
+        ],
+      },
+      {
+        path: 'accept-invite',
+        loadComponent: () =>
+          import('./accept-invite-page/accept-invite-page').then((m) => m.AcceptInvitePage),
+        providers: [
+          importProvidersFrom(
+            LucideAngularModule.pick({
+              Mail,
+              Check,
+              X,
+              Eye,
+              EyeOff,
+            }),
+          ),
+        ],
+      },
+      {
+        path: 'verify-email',
+        loadComponent: () =>
+          import('./verify-email-page/verify-email-page').then((m) => m.VerifyEmailPage),
+        providers: [
+          importProvidersFrom(LucideAngularModule.pick({ Mail, Check, RefreshCw, ShieldCheck })),
         ],
       },
       { path: '', redirectTo: 'welcome', pathMatch: 'full' },

@@ -43,7 +43,7 @@ export class StepTeamOrganization {
     private router: Router,
     private toastService: ToastService,
     private titleService: Title,
-    private metaService: Meta
+    private metaService: Meta,
   ) {
     this.titleService.setTitle('Team Organization - Flow');
     this.metaService.updateTag({
@@ -79,6 +79,10 @@ export class StepTeamOrganization {
     setTimeout(() => {
       this.router.navigate(['/onboarding/choose-template']);
     }, 500);
+  }
+
+  onSkip() {
+    this.router.navigate(['/onboarding/choose-template']);
   }
 
   get currentYear(): number {

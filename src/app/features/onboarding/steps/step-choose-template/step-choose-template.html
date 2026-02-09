@@ -26,11 +26,10 @@
           <lucide-icon name="briefcase" class="w-8 h-8 text-blue-500 transform -rotate-12"></lucide-icon>
         </div>
         <h1 class="text-2xl md:text-2xl font-bold text-slate-900">
-          Choose your starting template
+          Pick your workspace template
         </h1>
         <p class="text-slate-500 text-[0.85rem] font-medium leading-relaxed">
-          Pick a layout that best fits your team's workflow. You can always customize this later from your workspace
-          settings
+          Choose a layout that fits your workflow. You can customize it anytime in settings
         </p>
       </header>
 
@@ -147,10 +146,15 @@
       </div>
 
       <div class="flex justify-center pt-8">
-        <div class="w-full max-w-md">
+        <div class="w-full max-w-md space-y-3">
           <ui-button (click)="onContinue()" variant="primary" size="lg" [fullWidth]="true" [loading]="loading">
             Continue
           </ui-button>
+
+          <button type="button" (click)="onSkip()"
+            class="w-full text-center text-sm font-medium text-slate-500 hover:text-slate-700 py-2 transition-colors cursor-pointer">
+            Skip for now
+          </button>
         </div>
       </div>
 
@@ -160,6 +164,6 @@
   <!-- Footer -->
   <footer class="relative z-10 py-8 text-center space-y-8">
     <!-- Copyright -->
-    <p class="text-xs text-slate-400">{{ currentYear }} Flow Time Tracking. All Right Reserved</p>
+    <p class="text-xs text-slate-400">{{ currentYear }} Flow Time Tracking. All Rights Reserved</p>
   </footer>
 </div>

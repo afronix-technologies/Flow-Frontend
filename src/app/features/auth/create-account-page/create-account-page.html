@@ -8,41 +8,235 @@
 
   <!-- Main Content -->
   <div class="flex-grow flex bg-slate-50 items-center justify-center px-4 animate-slide-up">
-    <div class="w-full max-w-md space-y-8 bg-white p-3 py-5 rounded-lg">
+    <div class="w-full max-w-md space-y-8 bg-white p-6 py-8 rounded-lg">
 
-      <ui-auth-header title="Let's help you create an account"
-        subtitle="Provide your business details to get started with Flow's powerful time tracking features"></ui-auth-header>
+      <!-- Dynamic Header -->
+      <ui-auth-header [title]="stepTitle" [subtitle]="stepSubtitle">
+      </ui-auth-header>
 
-      <!-- Form -->
-      <form (ngSubmit)="onContinue()" class="space-y-8 ">
+      <!-- Social Login Options -->
+      <div class="space-y-3 mt-6">
+        <ui-social-button provider="google" (onClick)="loginWithGoogle()">
+        </ui-social-button>
+
+        <ui-social-button marginTop="mt-4" provider="microsoft" (onClick)="loginWithMicrosoft()">
+        </ui-social-button>
+
+        <!-- Divider -->
+        <div class="relative my-6">
+          <div class="absolute inset-0 flex items-center">
+            <div class="w-full border-t border-slate-200"></div>
+          </div>
+          <div class="relative flex justify-center text-xs uppercase">
+            <span class="bg-white px-2 text-slate-500">Or continue with email</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step Indicator -->
+      <div class="flex items-center justify-center gap-2 mt-8 mb-8">
+        <div *ngFor="let stepNum of steps" class="flex items-center">
+          <button type="button" (click)="goToStep(stepNum)" [disabled]="stepNum > currentStep"
+            class="flex items-center justify-center w-8 h-8 rounded-full text-sm font-medium transition-all duration-300"
+            [class.bg-blue-500]="stepNum === currentStep" [class.text-white]="stepNum === currentStep"
+            [class.bg-green-500]="stepNum < currentStep" [class.text-white]="stepNum < currentStep"
+            [class.bg-slate-200]="stepNum > currentStep" [class.text-slate-400]="stepNum > currentStep"
+            [class.cursor-pointer]="stepNum <= currentStep" [class.hover:scale-110]="stepNum <= currentStep">
+            <lucide-icon *ngIf="stepNum < currentStep" name="check" class="w-4 h-4"></lucide-icon>
+            <span *ngIf="stepNum >= currentStep">{{ stepNum }}</span>
+          </button>
+          <div *ngIf="stepNum < 3" class="w-12 h-0.5 mx-1 transition-all duration-300"
+            [class.bg-green-500]="stepNum < currentStep" [class.bg-slate-200]="stepNum >= currentStep">
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 1: Account Information -->
+      <form *ngIf="currentStep === 1" (ngSubmit)="nextStep()" class="space-y-4 animate-smooth-fade">
+        <div class="grid grid-cols-2 gap-4">
+          <ui-input label="First Name" type="text" placeholder="e.g. John" [(ngModel)]="firstName" name="firstName"
+            [required]="true">
+          </ui-input>
+          <ui-input label="Last Name" type="text" placeholder="e.g. Doe" [(ngModel)]="lastName" name="lastName"
+            [required]="true">
+          </ui-input>
+        </div>
+
         <ui-input label="Email Address" type="email" placeholder="email@domain.com"
-          hint="We recommend using work email address" hintIcon="info" [(ngModel)]="email" name="email"
+          hint="Use your work email for team collaboration" hintIcon="info" [(ngModel)]="email" name="email"
           [error]="emailError" (focusout)="validateEmail()" (ngModelChange)="emailError ? validateEmail() : null">
         </ui-input>
 
         <ui-input label="Company Name" type="text" placeholder="e.g. Acme Corp" [(ngModel)]="companyName"
-          name="companyName"></ui-input>
+          name="companyName">
+        </ui-input>
 
-        <ui-button type="submit" class='mt-8' variant="primary" size="lg" [fullWidth]="true"
-          [disabled]="!email || !companyName">
+        <ui-button type="submit" class="mt-6" variant="primary" size="lg" [fullWidth]="true"
+          [disabled]="!isStep1Valid()">
           Continue
         </ui-button>
       </form>
 
+      <!-- Step 2: Password Setup -->
+      <form *ngIf="currentStep === 2" (ngSubmit)="nextStep()" class="space-y-4 animate-smooth-fade">
+        <!-- Password Field -->
+        <div class="flex flex-col gap-1.5">
+          <label class="text-sm font-medium text-slate-700">Password *</label>
+          <div class="relative">
+            <input [type]="showPassword ? 'text' : 'password'" placeholder="Create a strong password"
+              [(ngModel)]="password" name="password" (input)="validatePassword()" (focusout)="validatePassword()"
+              class="flex h-10 w-full rounded-lg bg-slate-100 border border-slate-200 px-3 py-2 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 disabled:cursor-not-allowed disabled:opacity-50 transition-all duration-200 pr-10"
+              [class.border-red-500]="!!passwordError" [class.focus:ring-red-500]="!!passwordError"
+              [class.focus:border-red-500]="!!passwordError" />
+            <button type="button" (click)="showPassword = !showPassword"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors">
+              <lucide-icon [name]="showPassword ? 'eye-off' : 'eye'" class="w-4 h-4"></lucide-icon>
+            </button>
+          </div>
 
-      <!-- Terms & Privacy -->
-      <p class="text-center text-xs text-slate-400">
-        By signing up, you agree to Flow's
-        <a href="#" class="text-blue-500 underline hover:text-blue-600">Terms of Service</a>
-        and acknowledge the
-        <a href="#" class="text-blue-500 underline hover:text-blue-600">Flow Privacy Statement</a>.
-      </p>
+          <!-- Password Strength Indicator -->
+          <div *ngIf="password && !passwordError" class="flex items-center gap-2 mt-1">
+            <div class="flex-1 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full transition-all duration-300" [class.w-1/3]="passwordStrength === 'weak'"
+                [class.w-2/3]="passwordStrength === 'medium'" [class.w-full]="passwordStrength === 'strong'"
+                [class.bg-red-500]="passwordStrength === 'weak'" [class.bg-orange-500]="passwordStrength === 'medium'"
+                [class.bg-green-500]="passwordStrength === 'strong'">
+              </div>
+            </div>
+            <span class="text-xs font-medium capitalize" [class.text-red-600]="passwordStrength === 'weak'"
+              [class.text-orange-600]="passwordStrength === 'medium'"
+              [class.text-green-600]="passwordStrength === 'strong'">
+              {{ passwordStrength }}
+            </span>
+          </div>
+
+          <!-- Password Requirements (Compact) -->
+          <div *ngIf="password" class="mt-2 grid grid-cols-2 gap-1">
+            <div class="flex items-center gap-1 text-xs" [class.text-green-600]="passwordRequirements.minLength"
+              [class.text-slate-500]="!passwordRequirements.minLength">
+              <lucide-icon [name]="passwordRequirements.minLength ? 'check' : 'x'" class="w-3 h-3"></lucide-icon>
+              <span>8+ characters</span>
+            </div>
+            <div class="flex items-center gap-1 text-xs" [class.text-green-600]="passwordRequirements.hasUppercase"
+              [class.text-slate-500]="!passwordRequirements.hasUppercase">
+              <lucide-icon [name]="passwordRequirements.hasUppercase ? 'check' : 'x'" class="w-3 h-3"></lucide-icon>
+              <span>Uppercase</span>
+            </div>
+            <div class="flex items-center gap-1 text-xs" [class.text-green-600]="passwordRequirements.hasLowercase"
+              [class.text-slate-500]="!passwordRequirements.hasLowercase">
+              <lucide-icon [name]="passwordRequirements.hasLowercase ? 'check' : 'x'" class="w-3 h-3"></lucide-icon>
+              <span>Lowercase</span>
+            </div>
+            <div class="flex items-center gap-1 text-xs" [class.text-green-600]="passwordRequirements.hasNumber"
+              [class.text-slate-500]="!passwordRequirements.hasNumber">
+              <lucide-icon [name]="passwordRequirements.hasNumber ? 'check' : 'x'" class="w-3 h-3"></lucide-icon>
+              <span>Number</span>
+            </div>
+            <div class="flex items-center gap-1 text-xs col-span-2"
+              [class.text-green-600]="passwordRequirements.hasSpecial"
+              [class.text-slate-500]="!passwordRequirements.hasSpecial">
+              <lucide-icon [name]="passwordRequirements.hasSpecial ? 'check' : 'x'" class="w-3 h-3"></lucide-icon>
+              <span>Special character</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Confirm Password Field -->
+        <div class="flex flex-col gap-1.5">
+          <label class="text-sm font-medium text-slate-700">Confirm Password *</label>
+          <div class="relative">
+            <input [type]="showConfirmPassword ? 'text' : 'password'" placeholder="Re-enter your password"
+              [(ngModel)]="confirmPassword" name="confirmPassword" (input)="validateConfirmPassword()"
+              (focusout)="validateConfirmPassword()"
+              class="flex h-10 w-full rounded-lg bg-slate-100 border border-slate-200 px-3 py-2 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 disabled:cursor-not-allowed disabled:opacity-50 transition-all duration-200 pr-10"
+              [class.border-red-500]="!!confirmPasswordError" [class.focus:ring-red-500]="!!confirmPasswordError"
+              [class.focus:border-red-500]="!!confirmPasswordError" />
+            <button type="button" (click)="showConfirmPassword = !showConfirmPassword"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors">
+              <lucide-icon [name]="showConfirmPassword ? 'eye-off' : 'eye'" class="w-4 h-4"></lucide-icon>
+            </button>
+          </div>
+          <p *ngIf="confirmPasswordError" class="text-xs text-red-600 animate-pulse">{{ confirmPasswordError }}</p>
+        </div>
+
+        <ui-button type="submit" class="mt-6" variant="primary" size="lg" [fullWidth]="true"
+          [disabled]="!isStep2Valid()">
+          Continue
+        </ui-button>
+      </form>
+
+      <!-- Step 3: Review & Confirm -->
+      <div *ngIf="currentStep === 3" class="space-y-6 animate-smooth-fade">
+        <!-- Review Card -->
+        <div class="bg-slate-50 rounded-lg p-4 space-y-3">
+          <div class="flex items-start justify-between">
+            <div class="flex-1">
+              <p class="text-xs text-slate-500 mb-1">Full Name</p>
+              <p class="text-sm font-medium text-slate-900">{{ firstName }} {{ lastName }}</p>
+            </div>
+            <button type="button" (click)="goToStep(1)" class="text-blue-500 hover:text-blue-600 text-xs font-medium">
+              Edit
+            </button>
+          </div>src_a1dece8b._.js?id=%255Bproject%255D%252Fsrc%252Fservices%252Fdoctors.service.ts+%255Bapp-client%255D+%2528ecmascript%2529:402
+          Error updating auth info
+
+          <div class="border-t border-slate-200"></div>
+          <div class="flex items-start justify-between">
+            <div class="flex-1">
+              <p class="text-xs text-slate-500 mb-1">Email Address</p>
+              <p class="text-sm font-medium text-slate-900">{{ email }}</p>
+            </div>
+            <button type="button" (click)="goToStep(1)" class="text-blue-500 hover:text-blue-600 text-xs font-medium">
+              Edit
+            </button>
+          </div>
+
+          <div class="border-t border-slate-200"></div>
+
+          <div class="flex items-start justify-between">
+            <div class="flex-1">
+              <p class="text-xs text-slate-500 mb-1">Company Name</p>
+              <p class="text-sm font-medium text-slate-900">{{ companyName }}</p>
+            </div>
+            <button type="button" (click)="goToStep(1)" class="text-blue-500 hover:text-blue-600 text-xs font-medium">
+              Edit
+            </button>
+          </div>
+
+          <div class="border-t border-slate-200"></div>
+
+          <div class="flex items-start justify-between">
+            <div class="flex-1">
+              <p class="text-xs text-slate-500 mb-1">Password</p>
+              <p class="text-sm font-medium text-slate-900">••••••••</p>
+            </div>
+            <button type="button" (click)="goToStep(2)" class="text-blue-500 hover:text-blue-600 text-xs font-medium">
+              Edit
+            </button>
+          </div>
+        </div>
+
+        <!-- Terms & Privacy -->
+        <div class="bg-blue-50 border border-blue-100 rounded-lg p-3">
+          <p class="text-xs text-slate-600 leading-relaxed">
+            By creating an account, you agree to Flow's
+            <a href="#" class="text-blue-600 underline hover:text-blue-700">Terms of Service</a>
+            and acknowledge the
+            <a href="#" class="text-blue-600 underline hover:text-blue-700">Privacy Statement</a>.
+          </p>
+        </div>
+
+        <ui-button type="button" (click)="nextStep()" class="mt-4" variant="primary" size="lg" [fullWidth]="true"
+          [loading]="loading">
+          Create Account
+        </ui-button>
+      </div>
+
     </div>
   </div>
 
   <!-- Footer -->
   <footer class="py-6 text-center">
-    <p class="text-xs text-slate-400">Terms & Privacy</p>
     <p class="text-xs text-slate-400">{{ currentYear }} Flow Time Tracking. All Rights Reserved</p>
   </footer>
 </div>

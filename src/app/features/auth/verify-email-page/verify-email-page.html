@@ -1,0 +1,61 @@
+<div class="flex flex-col min-h-full">
+  <!-- Back Button -->
+  <div class="p-4 animate-smooth-fade">
+    <ui-button variant="outline" size="sm" (click)="goBack()">
+      ← Back
+    </ui-button>
+  </div>
+
+  <!-- Main Content -->
+  <div class="grow flex bg-slate-50 items-center justify-center px-4 animate-slide-up">
+    <div class="w-full max-w-md space-y-8 bg-white p-3 py-5 rounded-lg">
+
+      <ui-auth-header title="Verify your email address"
+        subtitle="We've sent a 6-digit verification code to {{ email }}. Enter it below to continue."></ui-auth-header>
+
+      <!-- Verification Code Input -->
+      <form (ngSubmit)="onVerify()" class="space-y-8">
+        <div class="flex flex-col gap-1.5">
+          <label class="text-sm font-medium text-slate-700">Verification Code</label>
+          <div class="flex gap-2 justify-center">
+            <input *ngFor="let digit of codeDigits; let i = index" #codeInput type="text" maxlength="1"
+              [(ngModel)]="codeDigits[i]" [name]="'digit-' + i" (input)="onDigitInput($event, i)"
+              (keydown)="onKeyDown($event, i)" (paste)="onPaste($event)"
+              class="w-12 h-12 text-center text-xl font-bold rounded-lg bg-slate-100 border-2 border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200"
+              [class.border-red-500]="!!error" [class.border-green-500]="isVerified" />
+          </div>
+          <p *ngIf="error" class="text-xs text-red-600 text-center mt-2 animate-pulse">{{ error }}</p>
+        </div>
+
+        <!-- Resend Code -->
+        <div class="text-center space-y-2">
+          <p class="text-sm text-slate-500">Didn't receive the code?</p>
+          <button type="button" (click)="onResendCode()" [disabled]="resendCooldown > 0"
+            class="text-sm font-medium transition-colors" [class.text-blue-600]="resendCooldown === 0"
+            [class.hover:text-blue-700]="resendCooldown === 0" [class.cursor-pointer]="resendCooldown === 0"
+            [class.text-slate-400]="resendCooldown > 0" [class.cursor-not-allowed]="resendCooldown > 0">
+            <span *ngIf="resendCooldown === 0">Resend code</span>
+            <span *ngIf="resendCooldown > 0">Resend in {{ resendCooldown }}s</span>
+          </button>
+        </div>
+
+        <ui-button type="submit" class='mt-8' variant="primary" size="lg" [fullWidth]="true"
+          [disabled]="!isCodeComplete()" [loading]="loading">
+          Verify & Continue
+        </ui-button>
+      </form>
+
+      <!-- Security Note -->
+      <div class="flex items-center justify-center gap-2 text-xs text-slate-400">
+        <lucide-icon name="shield-check" class="w-4 h-4"></lucide-icon>
+        <span>Your information is encrypted and secure</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="py-6 text-center">
+    <p class="text-xs text-slate-400">Terms & Privacy</p>
+    <p class="text-xs text-slate-400">{{ currentYear }} Flow Time Tracking. All Rights Reserved</p>
+  </footer>
+</div>

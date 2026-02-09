@@ -1,13 +1,12 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet, Router, NavigationEnd } from '@angular/router';
-import { UiStepper } from '../../../shared/ui/ui-stepper/ui-stepper';
 import { filter } from 'rxjs/operators';
 
 @Component({
   selector: 'app-onboarding-layout',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, UiStepper],
+  imports: [CommonModule, RouterOutlet],
   templateUrl: './onboarding-layout.html',
   styleUrls: ['./onboarding-layout.css'],
 })

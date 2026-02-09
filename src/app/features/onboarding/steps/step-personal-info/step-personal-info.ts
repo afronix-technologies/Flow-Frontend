@@ -42,7 +42,11 @@ export class StepPersonalInfo {
     { label: 'Other', value: 'other' },
   ];
 
-  constructor(private router: Router, private titleService: Title, private metaService: Meta) {
+  constructor(
+    private router: Router,
+    private titleService: Title,
+    private metaService: Meta,
+  ) {
     this.titleService.setTitle('Tell us about yourself - Flow');
     this.metaService.updateTag({
       name: 'description',
@@ -62,6 +66,10 @@ export class StepPersonalInfo {
     setTimeout(() => {
       this.router.navigate(['/onboarding/team-organization']);
     }, 500);
+  }
+
+  onSkip() {
+    this.router.navigate(['/onboarding/team-organization']);
   }
 
   get currentYear(): number {

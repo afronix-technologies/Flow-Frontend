@@ -11,6 +11,11 @@ export const routes: Routes = [
       import('./features/onboarding/onboarding.routes').then((m) => m.ONBOARDING_ROUTES),
   },
   {
+    path: 'dashboard',
+    loadChildren: () =>
+      import('./features/dashboard/dashboard.routes').then((m) => m.DASHBOARD_ROUTES),
+  },
+  {
     path: '',
     redirectTo: 'auth/login',
     pathMatch: 'full',

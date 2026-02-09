@@ -60,7 +60,11 @@ export class StepChooseTemplate {
     },
   ];
 
-  constructor(private router: Router, private titleService: Title, private metaService: Meta) {
+  constructor(
+    private router: Router,
+    private titleService: Title,
+    private metaService: Meta,
+  ) {
     this.titleService.setTitle('Choose Template - Flow');
     this.metaService.updateTag({
       name: 'description',
@@ -82,6 +86,10 @@ export class StepChooseTemplate {
     setTimeout(() => {
       this.router.navigate(['/onboarding/setup-team']);
     }, 500);
+  }
+
+  onSkip() {
+    this.router.navigate(['/onboarding/setup-team']);
   }
 
   get currentYear(): number {

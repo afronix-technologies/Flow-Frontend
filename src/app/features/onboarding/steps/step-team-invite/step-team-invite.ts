@@ -33,7 +33,7 @@ export class StepTeamInvite {
     private router: Router,
     private titleService: Title,
     private metaService: Meta,
-    private toastService: ToastService
+    private toastService: ToastService,
   ) {
     this.titleService.setTitle('Invite Team - Flow');
     this.metaService.updateTag({
@@ -70,5 +70,9 @@ export class StepTeamInvite {
 
   onSkip() {
     this.router.navigate(['/onboarding/all-set']);
+  }
+
+  get currentYear(): number {
+    return new Date().getFullYear();
   }
 }

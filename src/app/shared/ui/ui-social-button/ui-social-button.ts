@@ -11,6 +11,7 @@ import { CommonModule } from '@angular/common';
 export class UiSocialButton {
   @Input() provider: 'google' | 'microsoft' | 'github' = 'google';
   @Output() onClick = new EventEmitter<void>();
+  @Input() marginTop: string = '';
 
   get iconUrl(): string {
     // Using simple inline SVGs in template based on provider would be cleaner
