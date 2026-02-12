@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ToastService, Toast } from './toast';
 import { slideInRightAnimation } from '../../animations/slide.animation';
@@ -10,9 +10,10 @@ import { slideInRightAnimation } from '../../animations/slide.animation';
   templateUrl: './ui-toast.html',
   styleUrls: ['./ui-toast.css'],
   animations: [slideInRightAnimation],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiToast {
-  constructor(public toastService: ToastService) {}
+  toastService = inject(ToastService);
 
   remove(id: string) {
     this.toastService.remove(id);

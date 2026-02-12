@@ -1,7 +1,8 @@
-<button [type]="type" [className]="classes" [disabled]="disabled || loading">
+<button [type]="type()" [className]="classes" [disabled]="disabled() || loading()">
   <!-- Loader always takes precedence if loading, or maybe alongside? Usually replaces icon or text. -->
   <!-- Let's replace the Icon if loading, but keep text if possible, or simple spinner on left -->
-  <span *ngIf="loading" class="animate-spin" [class.order-first]="true">
+  @if (loading()) {
+  <span class="animate-spin" [class.order-first]="true">
     <svg class="h-4 w-4 text-current" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
       <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
       <path class="opacity-75" fill="currentColor"
@@ -9,6 +10,7 @@
       </path>
     </svg>
   </span>
+  }
 
   <!-- Left Content/Icon (If not loading) -->
   <ng-content select="[slot=start]"></ng-content>

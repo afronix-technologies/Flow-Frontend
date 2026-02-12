@@ -1,15 +1,17 @@
 <div class="relative flex flex-col gap-1.5">
-  <label *ngIf="label" class="text-sm font-medium text-slate-700">
-    {{ label }}
+  @if (label()) {
+  <label class="text-sm font-medium text-slate-700">
+    {{ label() }}
   </label>
+  }
 
   <div class="relative">
     <button type="button" (click)="toggleDropdown()" [disabled]="disabled"
       class="flex w-full cursor-pointer items-center justify-between rounded-lg border bg-white px-3 py-2 text-sm transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-      [class.border-slate-300]="!error && !isOpen" [class.border-blue-500]="isOpen && !error"
-      [class.border-red-500]="!!error" [class.text-slate-400]="!value" [class.text-slate-900]="!!value"
+      [class.border-slate-300]="!error() && !isOpen" [class.border-blue-500]="isOpen && !error()"
+      [class.border-red-500]="!!error()" [class.text-slate-400]="!value" [class.text-slate-900]="!!value"
       [class.opacity-50]="disabled" [class.cursor-not-allowed]="disabled">
-      <span class="truncate">{{ value ? selectedLabel : placeholder }}</span>
+      <span class="truncate">{{ value ? selectedLabel : placeholder() }}</span>
 
       <svg class="h-4 w-4 text-slate-500 transition-transform duration-200" [class.rotate-180]="isOpen"
         xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -17,8 +19,8 @@
       </svg>
     </button>
 
-    <!-- Dropdown Menu -->
-    <div *ngIf="isOpen" @fade
+    @if (isOpen) {
+    <div @fade
       class="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-lg border border-slate-200 bg-white shadow-lg premium-shadow">
 
       <!-- Search Input -->
@@ -27,19 +29,28 @@
           class="w-full px-2 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500">
       </div>
 
-      <div *ngIf="filteredOptions.length === 0" class="px-3 py-2 text-sm text-slate-500">
+      @if (filteredOptions.length === 0) {
+      <div class="px-3 py-2 text-sm text-slate-500">
         No options found
       </div>
+      }
 
-      <button type="button" *ngFor="let option of filteredOptions" (click)="selectOption(option)"
+      @for (option of filteredOptions; track option.value) {
+      <button type="button" (click)="selectOption(option)"
         class="w-full px-3 py-2 cursor-pointer text-left text-sm hover:bg-slate-50 transition-colors"
         [class.bg-blue-50]="option.value === value" [class.text-blue-700]="option.value === value"
         [class.text-slate-700]="option.value !== value">
         {{ option.label }}
       </button>
+      }
     </div>
+    }
   </div>
 
-  <p *ngIf="hint && !error" class="text-xs mt-4 text-slate-500">{{ hint }}</p>
-  <p *ngIf="error" class="text-xs text-red-600 animate-pulse">{{ error }}</p>
+  @if (hint() && !error()) {
+  <p class="text-xs mt-4 text-slate-500">{{ hint() }}</p>
+  }
+  @if (error()) {
+  <p class="text-xs text-red-600 animate-pulse">{{ error() }}</p>
+  }
 </div>

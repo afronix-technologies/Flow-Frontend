@@ -6,6 +6,11 @@ import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
+import { providePrimeNG } from 'primeng/config';
+import Aura from '@primeng/themes/aura';
+import { LucideAngularModule } from 'lucide-angular';
+import { APP_ICONS } from './shared/icons/lucide.config';
+import { importProvidersFrom } from '@angular/core';
 
 import { routes } from './app.routes';
 
@@ -23,5 +28,11 @@ export const appConfig: ApplicationConfig = {
       prefix: '/assets/i18n/',
       suffix: '.json',
     }),
+    providePrimeNG({
+      theme: {
+        preset: Aura,
+      },
+    }),
+    importProvidersFrom(LucideAngularModule.pick(APP_ICONS)),
   ],
 };

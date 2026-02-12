@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, Router, ActivatedRoute } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
@@ -20,6 +20,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
   imports: [CommonModule, LucideAngularModule, TranslateModule],
   providers: [],
   templateUrl: './welcome-page.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WelcomePage {
   // Paths to the images in the public/images/contexts directory
@@ -49,7 +50,8 @@ export class WelcomePage {
     },
   ];
 
-  constructor(private router: Router, private route: ActivatedRoute) {}
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
   onCardClick(url: string) {
     console.log(url, 'clicked url');

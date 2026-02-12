@@ -6,6 +6,10 @@ import {
   forwardRef,
   ElementRef,
   HostListener,
+  ChangeDetectionStrategy,
+  inject,
+  input,
+  output,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, FormsModule } from '@angular/forms';
@@ -30,16 +34,17 @@ export interface SelectOption {
     },
   ],
   animations: [fadeAnimation],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiSelect implements ControlValueAccessor {
-  @Input() label: string = '';
-  @Input() placeholder: string = 'Select an option';
-  @Input() options: SelectOption[] = [];
-  @Input() error: string = '';
-  @Input() hint: string = '';
-  @Input() disabled: boolean = false;
+  label = input<string>('');
+  placeholder = input<string>('Select an option');
+  options = input<SelectOption[]>([]);
+  error = input<string>('');
+  hint = input<string>('');
+  @Input() disabled: boolean = false; // Must stay as @Input for CVA setDisabledState
 
-  @Output() selectionChange = new EventEmitter<any>();
+  selectionChange = output<any>();
 
   value: any = null;
   isOpen: boolean = false;
@@ -47,7 +52,7 @@ export class UiSelect implements ControlValueAccessor {
   searchTerm: string = '';
 
   // To handle outside click
-  constructor(private elementRef: ElementRef) {}
+  private elementRef = inject(ElementRef);
 
   @HostListener('document:click', ['$event'])
   onClickOutside(event: Event) {
@@ -58,14 +63,14 @@ export class UiSelect implements ControlValueAccessor {
   }
 
   get selectedLabel(): string {
-    const selected = this.options.find((opt) => opt.value === this.value);
+    const selected = this.options().find((opt) => opt.value === this.value);
     return selected ? selected.label : '';
   }
 
   get filteredOptions(): SelectOption[] {
-    if (!this.searchTerm) return this.options;
-    return this.options.filter((opt) =>
-      opt.label.toLowerCase().includes(this.searchTerm.toLowerCase())
+    if (!this.searchTerm) return this.options();
+    return this.options().filter((opt) =>
+      opt.label.toLowerCase().includes(this.searchTerm.toLowerCase()),
     );
   }
 

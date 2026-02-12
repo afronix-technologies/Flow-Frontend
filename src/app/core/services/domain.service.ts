@@ -1,4 +1,4 @@
-import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
+import { Injectable, PLATFORM_ID, inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { environment } from '../../../environments/environment';
 
@@ -6,7 +6,7 @@ import { environment } from '../../../environments/environment';
   providedIn: 'root',
 })
 export class DomainService {
-  constructor(@Inject(PLATFORM_ID) private platformId: Object) {}
+  private platformId = inject(PLATFORM_ID);
 
   /**
    * Returns the current window location if in browser, otherwise empty string.
@@ -27,6 +27,10 @@ export class DomainService {
     if (!isPlatformBrowser(this.platformId)) {
       return false;
     }
+    // console.log('--- DEBUG DomainService ---');
+    // console.log('Current Host:', window.location.host);
+    // console.log('App Domain Config:', environment.appDomain);
+    // console.log('Is different?', window.location.host !== environment.appDomain);
     return window.location.host !== environment.appDomain;
   }
 

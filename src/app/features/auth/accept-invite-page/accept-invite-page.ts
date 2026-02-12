@@ -1,7 +1,20 @@
-import { Component } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  inject,
+  signal,
+  computed,
+  OnInit,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute } from '@angular/router';
-import { FormsModule } from '@angular/forms';
+import {
+  ReactiveFormsModule,
+  FormBuilder,
+  Validators,
+  AbstractControl,
+  ValidationErrors,
+} from '@angular/forms';
 import { UiInput } from '@shared/ui/ui-input/ui-input';
 import { UiButton } from '@shared/ui/ui-button/ui-button';
 import { UiAuthHeader } from '@shared/ui/ui-auth-header/ui-auth-header';
@@ -9,145 +22,151 @@ import { ToastService } from '@shared/ui/ui-toast/toast';
 import { LucideAngularModule } from 'lucide-angular';
 import { Title, Meta } from '@angular/platform-browser';
 
+// Custom validator for password requirements
+function passwordRequirementsValidator(control: AbstractControl): ValidationErrors | null {
+  const value = control.value;
+  if (!value) return null;
+
+  const requirements = {
+    minLength: value.length >= 8,
+    hasUppercase: /[A-Z]/.test(value),
+    hasLowercase: /[a-z]/.test(value),
+    hasNumber: /\d/.test(value),
+    hasSpecial: /[!@#$%^&*(),.?":{}|<>]/.test(value),
+  };
+
+  const allMet = Object.values(requirements).every(Boolean);
+  return allMet ? null : { requirements };
+}
+
+// Custom validator for password match
+function passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
+  const password = control.get('password');
+  const confirmPassword = control.get('confirmPassword');
+
+  if (!password || !confirmPassword) return null;
+
+  return password.value === confirmPassword.value ? null : { passwordMismatch: true };
+}
+
 @Component({
   selector: 'app-accept-invite-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, UiInput, UiButton, UiAuthHeader, LucideAngularModule],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    UiInput,
+    UiButton,
+    UiAuthHeader,
+    LucideAngularModule,
+  ],
   templateUrl: './accept-invite-page.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AcceptInvitePage {
-  firstName = '';
-  lastName = '';
-  password = '';
-  confirmPassword = '';
+export class AcceptInvitePage implements OnInit {
+  // Reactive form
+  private fb = inject(FormBuilder);
+  form = this.fb.nonNullable.group(
+    {
+      firstName: ['', [Validators.required]],
+      lastName: ['', [Validators.required]],
+      password: ['', [Validators.required, passwordRequirementsValidator]],
+      confirmPassword: ['', [Validators.required]],
+    },
+    { validators: passwordMatchValidator },
+  );
 
-  // Validation errors
-  passwordError = '';
-  confirmPasswordError = '';
+  // UI state as signals
+  loading = signal(false);
+  token = signal('');
+  email = signal('');
 
-  loading = false;
-  token = '';
-  email = '';
+  // Password requirements computed from form value
+  passwordRequirements = computed(() => {
+    const password = this.form.get('password')?.value || '';
+    return {
+      minLength: password.length >= 8,
+      hasUppercase: /[A-Z]/.test(password),
+      hasLowercase: /[a-z]/.test(password),
+      hasNumber: /\d/.test(password),
+      hasSpecial: /[!@#$%^&*(),.?":{}|<>]/.test(password),
+    };
+  });
 
-  // Password validation
-  passwordStrength: 'weak' | 'medium' | 'strong' = 'weak';
-  passwordRequirements = {
-    minLength: false,
-    hasUppercase: false,
-    hasLowercase: false,
-    hasNumber: false,
-    hasSpecial: false,
-  };
+  // Password strength computed from requirements
+  passwordStrength = computed(() => {
+    const reqs = this.passwordRequirements();
+    const requirementsMet = Object.values(reqs).filter(Boolean).length;
 
-  constructor(
-    private router: Router,
-    private route: ActivatedRoute,
-    private toastService: ToastService,
-    private titleService: Title,
-    private metaService: Meta,
-  ) {
+    if (requirementsMet <= 2) return 'weak';
+    if (requirementsMet <= 4) return 'medium';
+    return 'strong';
+  });
+
+  // Computed error messages
+  passwordError = computed(() => {
+    const control = this.form.get('password');
+    if (!control?.touched) return '';
+    if (control.hasError('required')) return 'Password is required';
+    if (control.hasError('requirements')) return 'Password must meet all requirements';
+    return '';
+  });
+
+  confirmPasswordError = computed(() => {
+    const control = this.form.get('confirmPassword');
+    if (!control?.touched) return '';
+    if (control.hasError('required')) return 'Please confirm your password';
+    if (this.form.hasError('passwordMismatch')) return 'Passwords do not match';
+    return '';
+  });
+
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private toastService = inject(ToastService);
+  private titleService = inject(Title);
+  private metaService = inject(Meta);
+
+  constructor() {
     this.titleService.setTitle('Join Team - Flow');
     this.metaService.updateTag({
       name: 'description',
       content: 'Accept your invitation to join a Flow team.',
     });
+  }
 
+  ngOnInit() {
+    // Get token and email from query params
     this.route.queryParams.subscribe((params) => {
-      this.token = params['token'] || '';
-      this.email = params['email'] || '';
+      this.token.set(params['token'] || '');
+      this.email.set(params['email'] || '');
     });
   }
 
-  // Validation methods
-  validatePassword() {
-    if (!this.password) {
-      this.passwordError = '';
-      this.passwordStrength = 'weak';
-      return;
-    }
-
-    // Check requirements
-    this.passwordRequirements.minLength = this.password.length >= 8;
-    this.passwordRequirements.hasUppercase = /[A-Z]/.test(this.password);
-    this.passwordRequirements.hasLowercase = /[a-z]/.test(this.password);
-    this.passwordRequirements.hasNumber = /\d/.test(this.password);
-    this.passwordRequirements.hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(this.password);
-
-    // Calculate strength
-    const requirementsMet = Object.values(this.passwordRequirements).filter(Boolean).length;
-    if (requirementsMet <= 2) {
-      this.passwordStrength = 'weak';
-    } else if (requirementsMet <= 4) {
-      this.passwordStrength = 'medium';
-    } else {
-      this.passwordStrength = 'strong';
-    }
-
-    // Set error if requirements not met
-    const allRequirementsMet = Object.values(this.passwordRequirements).every(Boolean);
-    if (!allRequirementsMet) {
-      this.passwordError = 'Password must meet all requirements';
-    } else {
-      this.passwordError = '';
-    }
-
-    if (this.confirmPassword) {
-      this.validateConfirmPassword();
-    }
-  }
-
-  validateConfirmPassword() {
-    if (!this.confirmPassword) {
-      this.confirmPasswordError = '';
-      return;
-    }
-
-    if (this.password !== this.confirmPassword) {
-      this.confirmPasswordError = 'Passwords do not match';
-    } else {
-      this.confirmPasswordError = '';
-    }
-  }
-
-  isFormValid(): boolean {
-    return (
-      !!this.firstName &&
-      !!this.lastName &&
-      !!this.password &&
-      !!this.confirmPassword &&
-      !this.passwordError &&
-      !this.confirmPasswordError &&
-      Object.values(this.passwordRequirements).every(Boolean)
-    );
-  }
-
   onSubmit() {
-    this.validatePassword();
-    this.validateConfirmPassword();
-
-    if (this.isFormValid()) {
-      this.loading = true;
-
-      // Simulate Backend Call
-      console.log('Accepting invite:', {
-        token: this.token,
-        firstName: this.firstName,
-        lastName: this.lastName,
-        // password would be sent hashed or via secure channel in real app
-      });
-
-      setTimeout(() => {
-        this.loading = false;
-        this.toastService.success('Invitation accepted! Welcome to the team.');
-        // Redirect to onboarding (skipping organization setup since they are joining one)
-        this.router.navigate(['/onboarding/personal-info']);
-      }, 1500); // 1.5s delay to simulate network
-    } else {
-      if (!this.firstName) this.toastService.error('Please enter your first name');
-      else if (!this.lastName) this.toastService.error('Please enter your last name');
-      else if (this.passwordError) this.toastService.error(this.passwordError);
-      else if (this.confirmPasswordError) this.toastService.error(this.confirmPasswordError);
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
     }
+
+    this.loading.set(true);
+    const formValue = this.form.getRawValue();
+
+    // Simulate Backend Call
+    // TODO: Use AuthService to accept invite
+    /*
+    const payload = {
+      token: this.token(),
+      firstName: formValue.firstName,
+      lastName: formValue.lastName,
+    };
+    */
+
+    setTimeout(() => {
+      this.loading.set(false);
+      this.toastService.success('Invitation accepted! Welcome to the team.');
+      // Redirect to onboarding (skipping organization setup since they are joining one)
+      this.router.navigate(['/onboarding/personal-info']);
+    }, 1500);
   }
 
   get currentYear(): number {

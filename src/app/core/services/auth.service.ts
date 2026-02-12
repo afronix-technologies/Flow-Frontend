@@ -1,4 +1,4 @@
-import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
+import { Injectable, PLATFORM_ID, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
 import { Observable } from 'rxjs';
@@ -10,6 +10,7 @@ import {
   ForgotPasswordDto,
   InviteUserDto,
   LoginDto,
+  ManualVerifyDto,
   Organization,
   RegisterDto,
   ResetPasswordDto,
@@ -33,10 +34,8 @@ export class AuthService {
     USER: '__FLX_X_USR__',
   };
 
-  constructor(
-    private http: HttpClient,
-    @Inject(PLATFORM_ID) private platformId: Object,
-  ) {}
+  private http = inject(HttpClient);
+  private platformId = inject(PLATFORM_ID);
 
   private get storage(): Storage | null {
     if (isPlatformBrowser(this.platformId)) {
@@ -66,15 +65,20 @@ export class AuthService {
   }
 
   /**
-   * Verify email with a token.
-   * @param token Verification token
+   * Verify email with a code.
+   * @param email User's email address
+   * @param code Verification code
    */
-  verifyEmail(token: string): Observable<AuthResponseDto> {
-    return this.http.post<AuthResponseDto>(
-      `${this.apiUrl}/auth/verify-email`,
-      {},
-      { params: { token } },
-    );
+  verifyEmail(email: string, code: string): Observable<AuthResponseDto> {
+    return this.http.post<AuthResponseDto>(`${this.apiUrl}/auth/verify-email`, { email, code });
+  }
+
+  /**
+   * Manually verify a user email (TEST ONLY).
+   * @param dto Manual verification details
+   */
+  manualVerifyEmail(dto: ManualVerifyDto): Observable<{ description: string }> {
+    return this.http.post<{ description: string }>(`${this.apiUrl}/auth/test/verify-email`, dto);
   }
 
   /**
@@ -258,5 +262,37 @@ export class AuthService {
    */
   updateCurrentOrganization(dto: UpdateOrganizationDto): Observable<Organization> {
     return this.http.put<Organization>(`${this.apiUrl}/organizations/current`, dto);
+  }
+
+  // =========================================================================
+  // SOCIAL OAUTH
+  // =========================================================================
+
+  /**
+   * Get Google OAuth login URL.
+   */
+  googleLogin(): Observable<{ url: string }> {
+    return this.http.get<{ url: string }>(`${this.apiUrl}/auth/google`);
+  }
+
+  /**
+   * Google OAuth callback.
+   */
+  googleCallback(): Observable<void> {
+    return this.http.get<void>(`${this.apiUrl}/auth/google/callback`);
+  }
+
+  /**
+   * Initiate Microsoft OAuth login.
+   */
+  microsoftLogin(): Observable<{ url: string }> {
+    return this.http.get<{ url: string }>(`${this.apiUrl}/auth/microsoft`);
+  }
+
+  /**
+   * Microsoft OAuth callback.
+   */
+  microsoftCallback(): Observable<void> {
+    return this.http.get<void>(`${this.apiUrl}/auth/microsoft/callback`);
   }
 }

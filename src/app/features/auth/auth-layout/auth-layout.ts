@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 
@@ -8,11 +8,8 @@ import { RouterOutlet } from '@angular/router';
   imports: [CommonModule, RouterOutlet],
   templateUrl: './auth-layout.html',
   styleUrls: ['./auth-layout.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AuthLayout {
   currentYear = new Date().getFullYear();
-
-  constructor() {
-    console.log('AuthLayout instantiated');
-  }
 }

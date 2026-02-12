@@ -5,7 +5,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'jsdom',
-    setupFiles: ['src/test-setup.ts'],
+    // setupFiles: ['src/test-setup.ts'],
     include: ['src/**/*.spec.ts'],
     alias: {
       '@core': path.resolve(__dirname, './src/app/core'),

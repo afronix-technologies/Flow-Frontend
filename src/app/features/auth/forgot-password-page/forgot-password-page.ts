@@ -1,28 +1,49 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
-import { FormsModule } from '@angular/forms';
-import { UiInput } from '../../../shared/ui/ui-input/ui-input';
-import { UiButton } from '../../../shared/ui/ui-button/ui-button';
-import { UiCard } from '../../../shared/ui/ui-card/ui-card';
+import { Router, RouterLink } from '@angular/router';
+import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import { UiInput } from '@shared/ui/ui-input/ui-input';
+import { UiButton } from '@shared/ui/ui-button/ui-button';
+import { UiCard } from '@shared/ui/ui-card/ui-card';
 
 @Component({
   selector: 'app-forgot-password-page',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, UiInput, UiButton, UiCard],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, UiInput, UiButton, UiCard],
   templateUrl: './forgot-password-page.html',
-  styleUrls: ['./forgot-password-page.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ForgotPasswordPage {
-  email = '';
-  loading = false;
-  submitted = false;
+  // Reactive form
+  private fb = inject(FormBuilder);
+  form = this.fb.nonNullable.group({
+    email: ['', [Validators.required, Validators.email]],
+  });
+
+  // UI state as signals
+  loading = signal(false);
+  submitted = signal(false);
+
+  private router = inject(Router);
 
   onSubmit() {
-    this.loading = true;
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    this.loading.set(true);
+    const { email } = this.form.getRawValue();
+
+    // Simulate API call
     setTimeout(() => {
-      this.loading = false;
-      this.submitted = true;
+      this.loading.set(false);
+      this.submitted.set(true);
+      console.log('Password reset email sent to:', email);
     }, 1500);
+  }
+
+  goBack() {
+    this.router.navigate(['/auth/login']);
   }
 }

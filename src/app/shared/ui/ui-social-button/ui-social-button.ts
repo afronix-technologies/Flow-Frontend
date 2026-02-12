@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -7,11 +7,12 @@ import { CommonModule } from '@angular/common';
   imports: [CommonModule],
   templateUrl: './ui-social-button.html',
   styleUrls: ['./ui-social-button.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiSocialButton {
-  @Input() provider: 'google' | 'microsoft' | 'github' = 'google';
-  @Output() onClick = new EventEmitter<void>();
-  @Input() marginTop: string = '';
+  provider = input<'google' | 'microsoft' | 'github'>('google');
+  onClick = output<void>();
+  marginTop = input<string>('');
 
   get iconUrl(): string {
     // Using simple inline SVGs in template based on provider would be cleaner
@@ -20,7 +21,7 @@ export class UiSocialButton {
   }
 
   get label(): string {
-    switch (this.provider) {
+    switch (this.provider()) {
       case 'google':
         return 'Continue with Google';
       case 'microsoft':

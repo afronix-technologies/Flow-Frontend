@@ -1,5 +1,7 @@
-<div class="flex items-center gap-2 mb-6 max-w-xs mx-auto">
-  <div *ngFor="let step of steps" class="h-1.5 rounded-full flex-1 transition-all duration-300"
-    [class.bg-blue-600]="step <= currentStep" [class.bg-slate-200]="step > currentStep">
+<div class="flex items-center gap-2">
+  @for (step of steps(); track step) {
+  <div class="h-1.5 rounded-full flex-1 transition-all duration-300" [class.bg-orange-500]="step <= currentStep()"
+    [class.bg-slate-200]="step > currentStep()">
   </div>
+  }
 </div>

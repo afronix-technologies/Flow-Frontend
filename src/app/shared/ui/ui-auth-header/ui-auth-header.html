@@ -1,8 +1,8 @@
-<header class="space-y-2 animate-slide-up" [class.text-center]="align === 'center'"
-  [class.text-left]="align === 'left'">
+<header class="space-y-2 animate-slide-up" [class.text-center]="align() === 'center'"
+  [class.text-left]="align() === 'left'">
   <h1 class="text-xl md:text-2xl font-semibold text-slate-900">
-    {{title}} <span class="text-orange-400">{{emphasis}}</span>
+    {{title()}} <span class="text-orange-400">{{emphasis()}}</span>
   </h1>
-  <p class="text-[.85rem] text-slate-600 max-w-md font-medium" [class.mx-auto]="align === 'center'">
-    {{subtitle}} </p>
+  <p class="text-[.85rem] text-slate-600 max-w-md font-medium" [class.mx-auto]="align() === 'center'">
+    {{subtitle()}} </p>
 </header>

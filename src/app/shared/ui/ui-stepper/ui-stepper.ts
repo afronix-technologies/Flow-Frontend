@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, input, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -6,14 +6,15 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   imports: [CommonModule],
   templateUrl: './ui-stepper.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiStepper {
-  @Input() currentStep: number = 1;
-  @Input() totalSteps: number = 4;
+  currentStep = input<number>(1);
+  totalSteps = input<number>(4);
 
-  get steps(): number[] {
-    return Array(this.totalSteps)
+  steps = computed(() =>
+    Array(this.totalSteps())
       .fill(0)
-      .map((x, i) => i + 1);
-  }
+      .map((x, i) => i + 1),
+  );
 }

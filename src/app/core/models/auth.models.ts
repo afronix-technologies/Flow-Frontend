@@ -5,7 +5,7 @@ export interface RegisterDto {
   email: string;
   firstName: string;
   lastName: string;
-  password?: string;
+  password: string;
   organizationName: string;
   slug: string;
 }
@@ -15,7 +15,7 @@ export interface RegisterDto {
  */
 export interface LoginDto {
   email: string;
-  password?: string;
+  password: string;
   organizationId?: string;
 }
 
@@ -126,7 +126,7 @@ export interface AcceptInvitationDto {
   token: string;
   firstName: string;
   lastName: string;
-  password?: string;
+  password: string;
 }
 
 /**
@@ -143,4 +143,11 @@ export interface UpdateOrganizationDto {
     | 'team_details'
     | 'template_selected'
     | 'completed';
+}
+
+/**
+ * Data Transfer Object for manual email verification (TEST ONLY).
+ */
+export interface ManualVerifyDto {
+  email: string;
 }

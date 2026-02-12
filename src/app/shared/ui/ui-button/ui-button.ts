@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
@@ -10,14 +10,15 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
   imports: [CommonModule],
   templateUrl: './ui-button.html',
   styleUrls: ['./ui-button.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiButton {
-  @Input() variant: ButtonVariant = 'primary';
-  @Input() size: ButtonSize = 'md';
-  @Input() type: 'button' | 'submit' | 'reset' = 'button';
-  @Input() disabled: boolean = false;
-  @Input() loading: boolean = false;
-  @Input() fullWidth: boolean = false;
+  variant = input<ButtonVariant>('primary');
+  size = input<ButtonSize>('md');
+  type = input<'button' | 'submit' | 'reset'>('button');
+  disabled = input<boolean>(false);
+  loading = input<boolean>(false);
+  fullWidth = input<boolean>(false);
 
   get classes(): string {
     const baseClasses =
@@ -38,8 +39,8 @@ export class UiButton {
       danger: 'bg-red-600 text-white hover:bg-red-700 focus:ring-red-500',
     };
 
-    return `${baseClasses} ${sizeClasses[this.size]} ${variantClasses[this.variant]} ${
-      this.fullWidth ? 'w-full' : ''
+    return `${baseClasses} ${sizeClasses[this.size()]} ${variantClasses[this.variant()]} ${
+      this.fullWidth() ? 'w-full' : ''
     }`;
   }
 }

@@ -16,12 +16,12 @@
 
       <ui-divider label="Or continue with"></ui-divider>
 
-      <form (ngSubmit)="onSubmit()" class="space-y-4">
-        <ui-input label="Email address" type="email" placeholder="name@company.com" [(ngModel)]="email" name="email"
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-4">
+        <ui-input label="Email address" type="email" placeholder="name@company.com" [formControlName]="'email'"
           id="email"></ui-input>
 
         <div class="space-y-1">
-          <ui-input label="Password" type="password" placeholder="••••••••" [(ngModel)]="password" name="password"
+          <ui-input label="Password" type="password" placeholder="••••••••" [formControlName]="'password'"
             id="password"></ui-input>
           <div class="flex justify-end">
             <a routerLink="/auth/forgot-password"
@@ -31,7 +31,7 @@
           </div>
         </div>
 
-        <ui-button type="submit" variant="primary" [fullWidth]="true" [loading]="loading">
+        <ui-button type="submit" variant="primary" [fullWidth]="true" [loading]="loading()">
           Sign in
         </ui-button>
       </form>

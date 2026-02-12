@@ -1,4 +1,4 @@
-import { Component, Input, forwardRef } from '@angular/core';
+import { Component, Input, forwardRef, ChangeDetectionStrategy, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
@@ -16,15 +16,16 @@ import { LucideAngularModule } from 'lucide-angular';
       multi: true,
     },
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiInput implements ControlValueAccessor {
-  @Input() label: string = '';
-  @Input() placeholder: string = '';
-  @Input() type: string = 'text';
-  @Input() id: string = `input-${Math.random().toString(36).substr(2, 9)}`;
-  @Input() error: string = '';
-  @Input() hint: string = '';
-  @Input() hintIcon: string = ''; // Icon name for hint (must be registered in parent route/app)
+  label = input<string>('');
+  placeholder = input<string>('');
+  type = input<string>('text');
+  id = input<string>(`input-${Math.random().toString(36).substr(2, 9)}`);
+  error = input<string>('');
+  hint = input<string>('');
+  hintIcon = input<string>(''); // Icon name for hint (must be registered in parent route/app)
 
   value: string = '';
   disabled: boolean = false;

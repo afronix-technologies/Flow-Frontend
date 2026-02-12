@@ -1,40 +1,106 @@
-import { Component, ViewChildren, QueryList, ElementRef, OnDestroy } from '@angular/core';
+import {
+  Component,
+  OnDestroy,
+  OnInit,
+  ChangeDetectionStrategy,
+  inject,
+  signal,
+  effect,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
-import { FormsModule } from '@angular/forms';
+import { Router, ActivatedRoute } from '@angular/router';
+import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { UiButton } from '../../../shared/ui/ui-button/ui-button';
 import { UiAuthHeader } from '../../../shared/ui/ui-auth-header/ui-auth-header';
 import { ToastService } from '../../../shared/ui/ui-toast/toast';
 import { LucideAngularModule } from 'lucide-angular';
 import { Title, Meta } from '@angular/platform-browser';
+import { InputOtpModule } from 'primeng/inputotp';
+import { AuthService } from '../../../core/services/auth.service';
+import { ErrorHandlerService } from '@core/services/error-handler.service';
 
 @Component({
   selector: 'app-verify-email-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, UiButton, UiAuthHeader, LucideAngularModule],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    UiButton,
+    UiAuthHeader,
+    LucideAngularModule,
+    InputOtpModule,
+  ],
   templateUrl: './verify-email-page.html',
+  styles: [
+    `
+      :host ::ng-deep .otp-container {
+        display: flex;
+        gap: 0.5rem;
+        justify-content: center;
+      }
+      :host ::ng-deep .otp-container .p-inputotp-input {
+        width: 3rem;
+        height: 3rem;
+        text-align: center;
+        font-size: 1.25rem;
+        font-weight: 700;
+        border-radius: 0.5rem;
+        background-color: #f1f5f9;
+        border: 2px solid #e2e8f0;
+        outline: none;
+        transition: all 0.2s;
+      }
+      :host ::ng-deep .otp-container .p-inputotp-input:focus {
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+        border-color: #3b82f6;
+      }
+    `,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class VerifyEmailPage implements OnDestroy {
-  @ViewChildren('codeInput') codeInputs!: QueryList<ElementRef<HTMLInputElement>>;
+export class VerifyEmailPage implements OnDestroy, OnInit {
+  // Reactive form
+  private fb = inject(FormBuilder);
+  form = this.fb.nonNullable.group({
+    code: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(6)]],
+  });
 
-  email = 'user@example.com'; // This should come from the previous page or state management
-  codeDigits: string[] = ['', '', '', '', '', ''];
-  error = '';
-  loading = false;
-  isVerified = false;
-  resendCooldown = 0;
+  // UI state as signals
+  email = signal('');
+  loading = signal(false);
+  isVerified = signal(false);
+  resendCooldown = signal(0);
   private cooldownInterval?: number;
 
-  constructor(
-    private router: Router,
-    private toastService: ToastService,
-    private titleService: Title,
-    private metaService: Meta,
-  ) {
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private toastService = inject(ToastService);
+  private titleService = inject(Title);
+  private metaService = inject(Meta);
+  private authService = inject(AuthService);
+  private errorHandler = inject(ErrorHandlerService);
+
+  constructor() {
     this.titleService.setTitle('Verify your email - Flow');
     this.metaService.updateTag({
       name: 'description',
       content: 'Verify your email address to complete your Flow account setup.',
+    });
+
+    // Auto-verify when code is complete
+    effect(() => {
+      const code = this.form.get('code')?.value;
+      if (code && code.length === 6) {
+        this.onVerify();
+      }
+    });
+  }
+
+  ngOnInit() {
+    this.route.queryParams.subscribe((params) => {
+      if (params['email']) {
+        this.email.set(params['email']);
+      }
     });
   }
 
@@ -48,108 +114,48 @@ export class VerifyEmailPage implements OnDestroy {
     this.router.navigate(['/auth/create-account']);
   }
 
-  onDigitInput(event: Event, index: number) {
-    const input = event.target as HTMLInputElement;
-    const value = input.value;
-
-    // Only allow numbers
-    if (value && !/^\d$/.test(value)) {
-      this.codeDigits[index] = '';
-      return;
-    }
-
-    this.error = '';
-
-    // Auto-focus next input
-    if (value && index < 5) {
-      const inputs = this.codeInputs.toArray();
-      inputs[index + 1]?.nativeElement.focus();
-    }
-
-    // Auto-submit when all digits are filled
-    if (this.isCodeComplete()) {
-      setTimeout(() => this.onVerify(), 300);
-    }
-  }
-
-  onKeyDown(event: KeyboardEvent, index: number) {
-    // Handle backspace
-    if (event.key === 'Backspace' && !this.codeDigits[index] && index > 0) {
-      const inputs = this.codeInputs.toArray();
-      inputs[index - 1]?.nativeElement.focus();
-    }
-  }
-
-  onPaste(event: ClipboardEvent) {
-    event.preventDefault();
-    const pastedData = event.clipboardData?.getData('text');
-
-    if (pastedData && /^\d{6}$/.test(pastedData)) {
-      this.codeDigits = pastedData.split('');
-      this.error = '';
-
-      // Focus last input
-      const inputs = this.codeInputs.toArray();
-      inputs[5]?.nativeElement.focus();
-
-      // Auto-submit
-      setTimeout(() => this.onVerify(), 300);
-    }
-  }
-
-  isCodeComplete(): boolean {
-    return this.codeDigits.every((digit) => digit !== '');
-  }
-
   onVerify() {
-    if (!this.isCodeComplete()) {
+    if (this.form.invalid) {
       return;
     }
 
-    this.loading = true;
-    this.error = '';
-    const code = this.codeDigits.join('');
+    this.loading.set(true);
+    const { code } = this.form.getRawValue();
 
-    // Simulate API call
-    setTimeout(() => {
-      // For demo purposes, accept "123456" as valid code
-      if (code === '123456') {
-        this.isVerified = true;
+    this.authService.verifyEmail(this.email(), code).subscribe({
+      next: (response) => {
+        this.isVerified.set(true);
+        this.authService.saveSession(response);
         this.toastService.success('Email verified successfully!');
         setTimeout(() => {
           this.router.navigate(['/onboarding/personal-info']);
         }, 500);
-      } else {
-        this.loading = false;
-        this.error = 'Invalid verification code. Please try again.';
-        this.codeDigits = ['', '', '', '', '', ''];
-        const inputs = this.codeInputs.toArray();
-        inputs[0]?.nativeElement.focus();
-      }
-    }, 1000);
+      },
+      error: (err) => {
+        this.loading.set(false);
+        this.errorHandler.handleHttpError(err, 'Invalid verification code. Please try again.');
+        this.form.patchValue({ code: '' });
+      },
+    });
   }
 
   onResendCode() {
-    if (this.resendCooldown > 0) {
+    if (this.resendCooldown() > 0) {
       return;
     }
 
-    this.toastService.success('Verification code sent to ' + this.email);
-    this.error = '';
-    this.codeDigits = ['', '', '', '', '', ''];
+    this.toastService.success('Verification code sent to ' + this.email());
+    this.form.patchValue({ code: '' });
 
     // Start cooldown
-    this.resendCooldown = 60;
+    this.resendCooldown.set(60);
     this.cooldownInterval = window.setInterval(() => {
-      this.resendCooldown--;
-      if (this.resendCooldown <= 0) {
+      const current = this.resendCooldown();
+      this.resendCooldown.set(current - 1);
+      if (this.resendCooldown() <= 0) {
         clearInterval(this.cooldownInterval);
       }
     }, 1000);
-
-    // Focus first input
-    const inputs = this.codeInputs.toArray();
-    inputs[0]?.nativeElement.focus();
   }
 
   get currentYear(): number {

@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -7,7 +7,8 @@ import { CommonModule } from '@angular/common';
   imports: [CommonModule],
   templateUrl: './ui-divider.html',
   styleUrls: ['./ui-divider.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiDivider {
-  @Input() label: string = '';
+  label = input<string>('');
 }

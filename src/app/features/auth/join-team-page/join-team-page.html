@@ -33,11 +33,11 @@
       </header>
 
       <!-- Form -->
-      <form (ngSubmit)="onSearch()" class="space-y-8">
+      <form [formGroup]="form" (ngSubmit)="onSearch()" class="space-y-8">
         <ui-input label="Invite code or work email" type="text" placeholder="e.g. ABC-123 or name@company.com"
-          [(ngModel)]="inviteCodeOrEmail" name="inviteCodeOrEmail"></ui-input>
+          [formControlName]="'inviteCodeOrEmail'"></ui-input>
 
-        <ui-button type="submit" variant="primary" size="lg" [fullWidth]="true" [disabled]="!inviteCodeOrEmail">
+        <ui-button type="submit" variant="primary" size="lg" [fullWidth]="true" [disabled]="!isFormValid">
           Search for my company
         </ui-button>
       </form>
