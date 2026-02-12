@@ -25,11 +25,13 @@ import { AuthLayout } from './auth-layout/auth-layout';
 import { LoginPage } from './login-page/login-page';
 import { ForgotPasswordPage } from './forgot-password-page/forgot-password-page';
 import { AuthCallbackPage } from './auth-callback-page/auth-callback-page';
+import { provideLucideIcons } from '@shared/icons/lucide.config';
 
 export const AUTH_ROUTES: Routes = [
   {
     path: '',
     component: AuthLayout,
+    providers: [importProvidersFrom(provideLucideIcons())],
     children: [
       {
         path: 'welcome',

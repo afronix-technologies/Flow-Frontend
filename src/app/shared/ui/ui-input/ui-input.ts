@@ -1,4 +1,11 @@
-import { Component, Input, forwardRef, ChangeDetectionStrategy, input } from '@angular/core';
+import {
+  Component,
+  Input,
+  forwardRef,
+  ChangeDetectionStrategy,
+  input,
+  computed,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
@@ -26,6 +33,16 @@ export class UiInput implements ControlValueAccessor {
   error = input<string>('');
   hint = input<string>('');
   hintIcon = input<string>(''); // Icon name for hint (must be registered in parent route/app)
+
+  // ARIA Support
+  hintId = computed(() => `${this.id()}-hint`);
+  errorId = computed(() => `${this.id()}-error`);
+  ariaDescribedBy = computed(() => {
+    const ids: string[] = [];
+    if (this.hint()) ids.push(this.hintId());
+    if (this.error()) ids.push(this.errorId());
+    return ids.length > 0 ? ids.join(' ') : undefined;
+  });
 
   value: string = '';
   disabled: boolean = false;

@@ -1,7 +1,6 @@
 import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, Router, ActivatedRoute } from '@angular/router';
-import { LucideAngularModule } from 'lucide-angular';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 /**
@@ -17,7 +16,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 @Component({
   selector: 'app-welcome-page',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, TranslateModule],
+  imports: [CommonModule, TranslateModule],
   providers: [],
   templateUrl: './welcome-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,7 +31,7 @@ export class WelcomePage {
       title: 'Setting up my Company',
       description:
         'I want to create a new workspace, manage my team, set budget, and track project progress across the whole organization',
-      iconName: 'building-2',
+      iconName: 'pi-building',
       hrefCtx: {
         title: 'Get started as owner',
         url: '/auth/create-account',
@@ -42,13 +41,17 @@ export class WelcomePage {
       title: 'Joining an existing team',
       description:
         'I have an invite code or magic link from my employer and wants to start tracking individual time and tasks',
-      iconName: 'users',
+      iconName: 'pi-users',
       hrefCtx: {
         title: 'Join with Invitation code',
         url: '/auth/join-team',
       },
     },
   ];
+
+  ngOnInit() {
+    console.log(this.WELCOME_DESCRIPTION.map((i) => i.iconName));
+  }
 
   private router = inject(Router);
   private route = inject(ActivatedRoute);
