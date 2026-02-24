@@ -12,11 +12,12 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { OvertimePolicy } from '@core/models/work-policy.models';
 import { UiToggle } from '@shared/ui/ui-toggle/ui-toggle';
 import { UiCard } from '@shared/ui/ui-card/ui-card';
+import { UiInput } from '@shared/ui/ui-input/ui-input';
 
 @Component({
   selector: 'app-overtime-policy-section',
   standalone: true,
-  imports: [ReactiveFormsModule, UiToggle, UiCard],
+  imports: [ReactiveFormsModule, UiToggle, UiCard, UiInput],
   templateUrl: './overtime-policy-section.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

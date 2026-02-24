@@ -3,20 +3,10 @@
   <div class="flex items-center justify-between mb-4">
     <h2 class="text-base font-semibold text-slate-900">Public Holidays</h2>
     <div class="flex items-center gap-3">
-      <select
-        [value]="selectedCountry()"
-        (change)="onCountryChange($event)"
-        class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm text-slate-700 outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
-        @for (c of countries; track c.value) {
-        <option [value]="c.value">{{ c.label }}</option>
-        }
-      </select>
-      <button
-        type="button"
-        class="px-4 py-2 rounded-lg bg-orange-500 text-white text-sm font-medium border-none cursor-pointer hover:bg-orange-600 transition-colors"
-        (click)="toggleAddForm()">
+      <ui-select [options]="countryOptions" [formControl]="countryControl" />
+      <ui-button variant="primary" (click)="toggleAddForm()">
         Custom Holiday
-      </button>
+      </ui-button>
     </div>
   </div>
 
@@ -24,104 +14,58 @@
   @if (showAddForm()) {
   <div class="flex items-end gap-3 p-4 bg-slate-50 rounded-lg mb-4">
     <div class="flex-1">
-      <label class="block text-xs font-medium text-slate-500 mb-1">Holiday Name</label>
-      <input
-        type="text"
-        placeholder="Enter holiday name"
-        [value]="newHolidayName()"
-        (input)="newHolidayName.set($any($event.target).value)"
-        class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+      <ui-input label="Holiday Name" placeholder="Enter holiday name" [formControl]="addForm.controls.name" />
     </div>
     <div>
-      <label class="block text-xs font-medium text-slate-500 mb-1">Date</label>
-      <input
-        type="date"
-        [value]="newHolidayDate()"
-        (input)="newHolidayDate.set($any($event.target).value)"
-        class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+      <ui-input label="Date" type="date" [formControl]="addForm.controls.date" />
     </div>
     <div>
-      <label class="block text-xs font-medium text-slate-500 mb-1">Type</label>
-      <select
-        [value]="newHolidayType()"
-        (change)="newHolidayType.set($any($event.target).value)"
-        class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
-        <option value="custom">Custom</option>
-        <option value="national">National</option>
-        <option value="religious">Religious</option>
-      </select>
+      <ui-select label="Type" [options]="holidayTypeOptions" [formControl]="addForm.controls.type" />
     </div>
-    <button
-      type="button"
-      class="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium border-none cursor-pointer hover:bg-blue-700 transition-colors"
-      (click)="addCustomHoliday()">
+    <ui-button variant="primary" size="sm" (click)="addCustomHoliday()">
       Add
-    </button>
-    <button
-      type="button"
-      class="px-4 py-2 rounded-lg bg-transparent text-slate-500 text-sm font-medium border border-slate-200 cursor-pointer hover:bg-slate-100 transition-colors"
-      (click)="toggleAddForm()">
+    </ui-button>
+    <ui-button variant="outline" size="sm" (click)="toggleAddForm()">
       Cancel
-    </button>
+    </ui-button>
   </div>
   }
 
   <!-- Holidays table -->
-  <div class="overflow-x-auto">
-    <table class="w-full">
-      <thead>
-        <tr class="border-b border-slate-100">
-          <th class="w-10 py-3 text-left"></th>
-          <th class="py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Date</th>
-          <th class="py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Holiday Name</th>
-          <th class="py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Type</th>
-          <th class="py-3 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (holiday of holidays(); track holiday.id) {
-        <tr class="border-b border-slate-50 hover:bg-slate-50/50 transition-colors">
-          <td class="py-3">
-            <input
-              type="checkbox"
-              [checked]="holiday.enabled"
-              (change)="toggleHoliday(holiday.id)"
-              class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
-          </td>
-          <td class="py-3 text-sm text-slate-600">{{ holiday.date | date:'MMM d, y' }}</td>
-          <td class="py-3 text-sm text-slate-700 font-medium">{{ holiday.name }}</td>
-          <td class="py-3">
-            <ui-chip [variant]="chipVariant(holiday.type)">{{ chipLabel(holiday.type) }}</ui-chip>
-          </td>
-          <td class="py-3 text-right">
-            <button
-              type="button"
-              class="p-1.5 rounded-lg bg-transparent border-none cursor-pointer text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
-              (click)="removeHoliday(holiday.id)">
-              <i class="pi pi-pencil text-sm"></i>
-            </button>
-          </td>
-        </tr>
-        } @empty {
-        <tr>
-          <td colspan="5" class="py-8 text-center text-sm text-slate-400">No holidays configured</td>
-        </tr>
-        }
-      </tbody>
-    </table>
-  </div>
+  <ui-table [data]="holidays()" emptyTitle="No holidays configured"
+    emptyDescription="Add custom holidays or select a country to load defaults" emptyIcon="pi-calendar">
+
+    <ng-template uiTableHeader>
+      <th class="w-10 py-3 text-left"></th>
+      <th class="py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Date</th>
+      <th class="py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Holiday Name</th>
+      <th class="py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Type</th>
+      <th class="py-3 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">Actions</th>
+    </ng-template>
+
+    <ng-template uiTableRow let-holiday>
+      <td class="py-3">
+        <input type="checkbox" [checked]="holiday.enabled" (change)="toggleHoliday(holiday.id)"
+          class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
+      </td>
+      <td class="py-3 text-sm text-slate-600">{{ holiday.date | date:'MMM d, y' }}</td>
+      <td class="py-3 text-sm text-slate-700 font-medium">{{ holiday.name }}</td>
+      <td class="py-3">
+        <ui-chip [variant]="chipVariant(holiday.type)">{{ chipLabel(holiday.type) }}</ui-chip>
+      </td>
+      <td class="py-3 text-right">
+        <button type="button"
+          class="p-1.5 rounded-lg bg-transparent border-none cursor-pointer text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+          (click)="removeHoliday(holiday.id)">
+          <i class="pi pi-pencil text-sm"></i>
+        </button>
+      </td>
+    </ng-template>
+  </ui-table>
 
   <!-- Footer actions -->
   <div class="flex items-center gap-3 mt-4 pt-4 border-t border-slate-100">
-    <button
-      type="button"
-      class="px-5 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium border-none cursor-pointer hover:bg-blue-700 transition-colors">
-      View Details
-    </button>
-    <button
-      type="button"
-      class="px-5 py-2 rounded-lg bg-transparent text-slate-600 text-sm font-medium border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors">
-      Send Message
-    </button>
+    <ui-button variant="primary" size="sm">View Details</ui-button>
+    <ui-button variant="outline" size="sm">Send Message</ui-button>
   </div>
 </ui-card>

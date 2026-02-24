@@ -32,7 +32,8 @@ export class UiInput implements ControlValueAccessor {
   id = input<string>(`input-${Math.random().toString(36).substr(2, 9)}`);
   error = input<string>('');
   hint = input<string>('');
-  hintIcon = input<string>(''); // Icon name for hint (must be registered in parent route/app)
+  hintIcon = input<string>('');
+  prefix = input<string>('');
 
   // ARIA Support
   hintId = computed(() => `${this.id()}-hint`);

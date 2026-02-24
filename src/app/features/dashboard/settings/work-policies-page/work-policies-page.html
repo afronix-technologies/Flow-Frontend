@@ -1,34 +1,13 @@
-<div class="space-y-6">
-  <!-- Breadcrumb + Export -->
-  <div class="flex items-center justify-between">
-    <div>
-      <p class="text-sm text-slate-400 mb-1">
-        <span class="inline-flex items-center gap-1">
-          <i class="pi pi-home text-xs"></i>
-          Settings
-        </span>
-        <span class="mx-1.5">›</span>
-        <span class="text-slate-600">Work Schedule and Policy</span>
-      </p>
-      <p class="text-xs text-slate-400 mt-1">Configure work hours, break, and leave policies for your organization</p>
-    </div>
-    <button
-      type="button"
-      class="flex items-center gap-2 px-4 py-2 rounded-lg bg-transparent text-slate-600 text-sm font-medium border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors">
-      Export
-      <i class="pi pi-chevron-down text-xs"></i>
-    </button>
-  </div>
+<page-header [breadcrumbs]="['Settings', 'Work Schedule and Policy']"
+  description="Configure work hours, break, and leave policies for your organization" />
 
-  <!-- Section 1: Work Schedule -->
+<div class="space-y-6 pb-6">
   <app-work-schedule-section />
 
-  <!-- Sections 2 & 3: Side by side -->
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 mt-4 lg:grid-cols-2 gap-6">
     <app-break-policy-section />
     <app-overtime-policy-section />
   </div>
 
-  <!-- Section 4: Public Holidays -->
   <app-public-holidays-section />
 </div>

@@ -16,8 +16,8 @@ export type HolidayType = 'national' | 'religious' | 'custom';
 
 export interface WorkSchedule {
   workDays: DayOfWeek[];
-  startTime: string;
-  endTime: string;
+  startTime: Date;
+  endTime: Date;
 }
 
 export interface BreakPolicy {

@@ -1,6 +1,4 @@
 <!-- Sidebar Shell Template -->
-<!-- Orchestrates the icon rail and submenu panel side by side -->
-<!-- Uses PrimeIcons and Tailwind CSS — no border lines -->
 
 <aside class="flex flex-col h-full" role="complementary" aria-label="Sidebar navigation">
   <!-- Logo / Brand area -->
@@ -10,14 +8,16 @@
 
   <!-- Content area (rail + submenu) -->
   <div class="flex flex-1 overflow-hidden">
-    <!-- Icon Rail (always visible) -->
     @if (navGroups().length > 0) {
-    <sidebar-icon-rail [groups]="navGroups()" [activeKey]="selectedGroupKey()" (selected)="onGroupSelected($event)" />
+      <sidebar-icon-rail
+        [groups]="navGroups()"
+        [activeKey]="selectedGroupKey()"
+        (selected)="onGroupSelected($event)" />
     }
 
-    <!-- Submenu Panel (conditionally visible) -->
-    @if (isSubmenuVisible()) {
-    <sidebar-submenu-panel [group]="selectedGroup()!" />
-    }
+    <!-- Always rendered — CSS handles collapse/expand animation -->
+    <sidebar-submenu-panel
+      [group]="selectedGroup()"
+      [collapsed]="!isSubmenuVisible()" />
   </div>
 </aside>

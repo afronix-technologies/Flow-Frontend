@@ -1,0 +1,22 @@
+<page-header
+  [breadcrumbs]="['', 'Settings', 'Organization Settings']"
+  description="Manage your organization's basic information and core tracking behaviours" />
+
+<div class="space-y-6 pb-6">
+  <!-- Current Configuration Banner -->
+  <div class="flex items-center justify-between rounded-xl bg-gradient-to-r from-slate-800 to-slate-700 px-6 py-5 text-white">
+    <div>
+      <span class="inline-block text-xs font-medium bg-white/15 rounded-full px-3 py-1 mb-2">Current Configuration</span>
+      <h2 class="text-lg font-semibold">Balanced Mode</h2>
+      <p class="text-sm text-slate-300 mt-1 max-w-xl">
+        Your organization is currently running on a balanced workforce model. This optimizes for both employee
+        flexibility and maximum operational productivity for the Lagos Hub.
+      </p>
+    </div>
+    <ui-button variant="primary" size="md">Change Configuration</ui-button>
+  </div>
+
+  <app-general-config-section />
+  <app-contact-info-section />
+  <app-regional-settings-section />
+</div>

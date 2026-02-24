@@ -1,14 +1,26 @@
-<!-- Dashboard Layout Template -->
-<!-- Sidebar + Main content area in a horizontal flex layout -->
-<!-- Uses Tailwind CSS — no hardcoded styles -->
-
 <div class="flex h-full w-full bg-linear-to-r from-white to-blue-200">
+  <!-- Mobile overlay backdrop -->
+  @if (isMobile() && sidebarOpen()) {
+    <div
+      class="fixed inset-0 bg-black/30 z-40 transition-opacity duration-300"
+      (click)="closeSidebar()"></div>
+  }
+
   <!-- Sidebar Navigation -->
-  <sidebar-shell />
+  <sidebar-shell
+    [class.fixed]="isMobile()"
+    [class.z-50]="isMobile()"
+    [class.inset-y-0]="isMobile()"
+    [class.left-0]="isMobile()"
+    [class.-translate-x-full]="isMobile() && !sidebarOpen()"
+    [class.translate-x-0]="!isMobile() || sidebarOpen()"
+    class="transition-transform duration-300 ease-in-out" />
 
   <!-- Main Content Area -->
   <main class="flex-1 overflow-y-auto overflow-x-hidden bg-slate-50 border border-white rounded-2xl m-2 min-w-0">
-    <dashboard-header />
+    <dashboard-header
+      [showMenuButton]="isMobile()"
+      (menuClick)="toggleSidebar()" />
     <div class="px-6 pb-6">
       <router-outlet />
     </div>

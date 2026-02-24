@@ -12,12 +12,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BreakPolicy, BreakType } from '@core/models/work-policy.models';
 import { UiToggle } from '@shared/ui/ui-toggle/ui-toggle';
 import { UiCard } from '@shared/ui/ui-card/ui-card';
-import { SelectOption } from '@shared/ui/ui-select/ui-select';
+import { UiInput } from '@shared/ui/ui-input/ui-input';
+import { UiSelect, SelectOption } from '@shared/ui/ui-select/ui-select';
 
 @Component({
   selector: 'app-break-policy-section',
   standalone: true,
-  imports: [ReactiveFormsModule, UiToggle, UiCard],
+  imports: [ReactiveFormsModule, UiToggle, UiCard, UiInput, UiSelect],
   templateUrl: './break-policy-section.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

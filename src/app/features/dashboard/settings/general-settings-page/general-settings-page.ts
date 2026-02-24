@@ -1,16 +1,16 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 
+import { PageHeader } from '@shared/ui/page-header/page-header';
+import { UiButton } from '@shared/ui/ui-button/ui-button';
+import { GeneralConfigSection } from './sections/general-config-section/general-config-section';
+import { ContactInfoSection } from './sections/contact-info-section/contact-info-section';
+import { RegionalSettingsSection } from './sections/regional-settings-section/regional-settings-section';
+
 @Component({
   selector: 'app-general-settings-page',
   standalone: true,
+  imports: [PageHeader, UiButton, GeneralConfigSection, ContactInfoSection, RegionalSettingsSection],
+  templateUrl: './general-settings-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div class="space-y-6">
-      <div>
-        <h1 class="text-xl font-semibold text-slate-900">General Settings</h1>
-        <p class="text-sm text-slate-500 mt-1">Manage your organization's general configuration</p>
-      </div>
-    </div>
-  `,
 })
 export class GeneralSettingsPage {}

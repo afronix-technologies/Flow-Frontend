@@ -25,7 +25,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
         <span class="text-sm font-medium text-slate-700">{{ label() }}</span>
         }
         @if (subtitle()) {
-        <span class="text-xs text-slate-400">{{ subtitle() }}</span>
+        <span class="text-xs text-slate-500">{{ subtitle() }}</span>
         }
       </div>
       }

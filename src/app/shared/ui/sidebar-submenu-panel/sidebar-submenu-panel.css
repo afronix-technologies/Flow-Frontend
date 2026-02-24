@@ -1,9 +1,12 @@
 @reference '../../../../styles.css';
 
-/* Sidebar Submenu Panel — minimal host styles (Tailwind handles the rest) */
-
 :host {
   @apply flex flex-col w-[220px] min-w-[220px] h-full bg-white overflow-y-auto overflow-x-hidden;
+  transition: width 300ms ease-in-out, min-width 300ms ease-in-out, opacity 300ms ease-in-out;
+}
+
+:host(.collapsed) {
+  @apply w-0 min-w-0 opacity-0 overflow-hidden;
 }
 
 :host::-webkit-scrollbar {

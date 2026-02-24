@@ -1,26 +1,13 @@
-/**
- * Dashboard Layout Component
- *
- * Top-level layout wrapper for the dashboard module.
- * Renders the sidebar on the left and a `<router-outlet>` for
- * child page content on the right.
- *
- * This component is used as the parent route component for
- * all `/dashboard/**` routes.
- *
- * @example Route usage:
- * ```typescript
- * {
- *   path: '',
- *   component: DashboardLayout,
- *   children: [
- *     { path: '', component: DashboardPage },
- *   ],
- * }
- * ```
- */
-
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  signal,
+  OnInit,
+  OnDestroy,
+  inject,
+  PLATFORM_ID,
+} from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 
 import { SidebarShell } from '@shared/ui/sidebar-shell/sidebar-shell';
@@ -34,4 +21,31 @@ import { DashboardHeader } from '@shared/ui/dashboard-header/dashboard-header';
   styleUrl: './dashboard-layout.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DashboardLayout {}
+export class DashboardLayout implements OnInit, OnDestroy {
+  private readonly platformId = inject(PLATFORM_ID);
+  private mediaQuery: MediaQueryList | null = null;
+  private mediaHandler = (e: MediaQueryListEvent) => this.isMobile.set(e.matches);
+
+  isMobile = signal(false);
+  sidebarOpen = signal(false);
+
+  ngOnInit(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      this.mediaQuery = window.matchMedia('(max-width: 1024px)');
+      this.isMobile.set(this.mediaQuery.matches);
+      this.mediaQuery.addEventListener('change', this.mediaHandler);
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.mediaQuery?.removeEventListener('change', this.mediaHandler);
+  }
+
+  toggleSidebar(): void {
+    this.sidebarOpen.update((v) => !v);
+  }
+
+  closeSidebar(): void {
+    this.sidebarOpen.set(false);
+  }
+}

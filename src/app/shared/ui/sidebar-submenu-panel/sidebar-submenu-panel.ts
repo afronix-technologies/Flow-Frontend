@@ -12,7 +12,14 @@
  * ```
  */
 
-import { Component, ChangeDetectionStrategy, input, signal, computed } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  input,
+  signal,
+  computed,
+  HostBinding,
+} from '@angular/core';
 
 import {
   SidebarNavGroup,
@@ -30,14 +37,24 @@ import { SidebarNavItem } from '@shared/ui/sidebar-nav-item/sidebar-nav-item';
 })
 export class SidebarSubmenuPanel {
   /** The currently selected navigation group whose children to display */
-  group = input.required<SidebarNavGroup>();
+  group = input<SidebarNavGroup | null>(null);
+
+  /** Whether the panel is collapsed */
+  collapsed = input<boolean>(false);
+
+  @HostBinding('class.collapsed')
+  get isCollapsed(): boolean {
+    return this.collapsed();
+  }
 
   /** Search query to filter submenu items */
   searchQuery = signal('');
 
   /** Filtered children based on the search query */
   filteredChildren = computed<SidebarNavItemModel[]>(() => {
-    const children = this.group().children ?? [];
+    const g = this.group();
+    if (!g) return [];
+    const children = g.children ?? [];
     const query = this.searchQuery().toLowerCase().trim();
 
     if (!query) {

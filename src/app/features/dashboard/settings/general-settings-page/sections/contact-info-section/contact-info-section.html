@@ -1,0 +1,51 @@
+<ui-card>
+  <div class="space-y-5">
+    <div>
+      <h3 class="text-base font-semibold text-slate-900">Contact Information</h3>
+      <p class="text-xs text-slate-500 mt-0.5">Public Details contact for your organization</p>
+    </div>
+
+    <form [formGroup]="form" class="space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <ui-input label="Primary Admin Name" placeholder="e.g. John Doe" formControlName="adminName" />
+        </div>
+        <div>
+          <ui-input label="Support Email Address" placeholder="e.g. support@afronix.com" type="email" formControlName="supportEmail" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Phone Number -->
+        <div class="flex flex-col gap-1.5">
+          <label class="text-sm font-medium text-slate-700">Phone Number</label>
+          <div class="flex gap-2">
+            <div class="w-24 shrink-0">
+              <ui-select placeholder="Code" [options]="countryCodeOptions" formControlName="phoneCountryCode" />
+            </div>
+            <div class="flex-1">
+              <ui-input placeholder="e.g. 0192839201" formControlName="phoneNumber" />
+            </div>
+          </div>
+        </div>
+
+        <!-- WhatsApp Contact -->
+        <div class="flex flex-col gap-1.5">
+          <label class="text-sm font-medium text-slate-700">WhatsApp Contact</label>
+          <div class="flex gap-2">
+            <div class="w-24 shrink-0">
+              <ui-select placeholder="Code" [options]="countryCodeOptions" formControlName="whatsappCountryCode" />
+            </div>
+            <div class="flex-1">
+              <ui-input placeholder="e.g. 0192839201" formControlName="whatsappNumber" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <div class="flex items-center gap-3 pt-2">
+      <ui-button variant="primary" size="sm" [loading]="saving()" (click)="save()">Save Changes</ui-button>
+    </div>
+  </div>
+</ui-card>

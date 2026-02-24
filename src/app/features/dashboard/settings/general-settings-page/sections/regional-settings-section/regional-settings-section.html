@@ -1,0 +1,32 @@
+<ui-card>
+  <div class="space-y-5">
+    <div>
+      <h3 class="text-base font-semibold text-slate-900">Regional Settings</h3>
+      <p class="text-xs text-slate-500 mt-0.5">Localization Preferences for dates, times and currency</p>
+    </div>
+
+    <form [formGroup]="form" class="space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <ui-select label="Default Time Zone" placeholder="Select Timezone" [options]="timezoneOptions" formControlName="timezone" />
+        </div>
+        <div>
+          <ui-select label="Base Currency" placeholder="Select Currency" [options]="currencyOptions" formControlName="baseCurrency" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <ui-select label="Date Format" placeholder="Select Format" [options]="dateFormatOptions" formControlName="dateFormat" />
+        </div>
+        <div>
+          <ui-select label="Interface Language" placeholder="Select Language" [options]="languageOptions" formControlName="language" />
+        </div>
+      </div>
+    </form>
+
+    <div class="flex items-center gap-3 pt-2">
+      <ui-button variant="primary" size="sm" [loading]="saving()" (click)="save()">Save Changes</ui-button>
+    </div>
+  </div>
+</ui-card>

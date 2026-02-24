@@ -10,15 +10,22 @@ import {
 } from '@angular/core';
 import { ReactiveFormsModule, FormGroup, FormControl } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DatePicker } from 'primeng/datepicker';
 
 import { DayOfWeek, WorkSchedule } from '@core/models/work-policy.models';
 import { UiDayPicker } from '@shared/ui/ui-day-picker/ui-day-picker';
 import { UiCard } from '@shared/ui/ui-card/ui-card';
 
+function createTime(hours: number, minutes: number): Date {
+  const d = new Date();
+  d.setHours(hours, minutes, 0, 0);
+  return d;
+}
+
 @Component({
   selector: 'app-work-schedule-section',
   standalone: true,
-  imports: [ReactiveFormsModule, UiDayPicker, UiCard],
+  imports: [ReactiveFormsModule, UiDayPicker, UiCard, DatePicker],
   templateUrl: './work-schedule-section.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -32,33 +39,32 @@ export class WorkScheduleSection implements OnInit {
       ['mon', 'tue', 'wed', 'thu', 'fri'],
       { nonNullable: true },
     ),
-    startTime: new FormControl<string>('08:00', { nonNullable: true }),
-    endTime: new FormControl<string>('17:30', { nonNullable: true }),
+    startTime: new FormControl<Date>(createTime(8, 0), { nonNullable: true }),
+    endTime: new FormControl<Date>(createTime(17, 30), { nonNullable: true }),
   });
 
-  /** Signal bridge for form → computed reactivity */
   private formSnapshot = signal(this.form.getRawValue());
 
   totalHours = computed(() => {
     const val = this.formSnapshot();
     const days = val.workDays.length;
-    const startMins = this.parseTimeToMinutes(val.startTime);
-    const endMins = this.parseTimeToMinutes(val.endTime);
+    const startMins = this.dateToMinutes(val.startTime);
+    const endMins = this.dateToMinutes(val.endTime);
     if (endMins <= startMins) return 0;
     return ((endMins - startMins) / 60) * days;
   });
 
   previewStart = computed(() => {
     const val = this.formSnapshot();
-    const startMins = this.parseTimeToMinutes(val.startTime);
+    const startMins = this.dateToMinutes(val.startTime);
     const bufferStart = Math.max(0, startMins - 75);
     return (bufferStart / 1440) * 100;
   });
 
   previewWidth = computed(() => {
     const val = this.formSnapshot();
-    const startMins = this.parseTimeToMinutes(val.startTime);
-    const endMins = this.parseTimeToMinutes(val.endTime);
+    const startMins = this.dateToMinutes(val.startTime);
+    const endMins = this.dateToMinutes(val.endTime);
     const bufferStart = Math.max(0, startMins - 75);
     if (endMins <= bufferStart) return 0;
     return ((endMins - bufferStart) / 1440) * 100;
@@ -66,15 +72,15 @@ export class WorkScheduleSection implements OnInit {
 
   previewLabel = computed(() => {
     const val = this.formSnapshot();
-    const startMins = this.parseTimeToMinutes(val.startTime);
-    const endMins = this.parseTimeToMinutes(val.endTime);
+    const startMins = this.dateToMinutes(val.startTime);
+    const endMins = this.dateToMinutes(val.endTime);
     const bufferStart = Math.max(0, startMins - 75);
-    return `Employees will be expected to clocking between ${this.formatMinutes(bufferStart)} and ${this.formatMinutes(endMins)}`;
+    return `Employees will be expected to clock in between ${this.formatMinutes(bufferStart)} and ${this.formatMinutes(endMins)}`;
   });
 
   previewBarLabel = computed(() => {
     const val = this.formSnapshot();
-    const startMins = this.parseTimeToMinutes(val.startTime);
+    const startMins = this.dateToMinutes(val.startTime);
     const bufferStart = Math.max(0, startMins - 75);
     return this.formatMinutes(bufferStart);
   });
@@ -90,9 +96,8 @@ export class WorkScheduleSection implements OnInit {
 
   readonly timelineHours = ['12 am', '6 am', '9 am', '3 pm', '6 pm', '12 am'];
 
-  private parseTimeToMinutes(time: string): number {
-    const [h, m] = time.split(':').map(Number);
-    return h * 60 + (m || 0);
+  private dateToMinutes(date: Date): number {
+    return date.getHours() * 60 + date.getMinutes();
   }
 
   private formatMinutes(totalMins: number): string {

@@ -4,6 +4,8 @@ import {
   inject,
   signal,
   computed,
+  input,
+  output,
   OnInit,
   ElementRef,
   HostListener,
@@ -35,6 +37,9 @@ export class DashboardHeader implements OnInit {
   private readonly router = inject(Router);
   private readonly elementRef = inject(ElementRef);
   private readonly platformId = inject(PLATFORM_ID);
+
+  showMenuButton = input<boolean>(false);
+  menuClick = output<void>();
 
   config = signal<SidebarConfig | null>(null);
   dropdownOpen = signal(false);
