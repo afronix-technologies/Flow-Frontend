@@ -1,16 +1,20 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 
+import { WorkScheduleSection } from './sections/work-schedule-section/work-schedule-section';
+import { BreakPolicySection } from './sections/break-policy-section/break-policy-section';
+import { OvertimePolicySection } from './sections/overtime-policy-section/overtime-policy-section';
+import { PublicHolidaysSection } from './sections/public-holidays-section/public-holidays-section';
+
 @Component({
   selector: 'app-work-policies-page',
   standalone: true,
+  imports: [
+    WorkScheduleSection,
+    BreakPolicySection,
+    OvertimePolicySection,
+    PublicHolidaysSection,
+  ],
+  templateUrl: './work-policies-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div class="space-y-6">
-      <div>
-        <h1 class="text-xl font-semibold text-slate-900">Work Policies</h1>
-        <p class="text-sm text-slate-500 mt-1">Configure work hours, break, and leave policies for your organization</p>
-      </div>
-    </div>
-  `,
 })
 export class WorkPoliciesPage {}

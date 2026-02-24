@@ -1,5 +1,7 @@
 import { Routes } from '@angular/router';
 
+import { roleGuard } from '@core/guards/role.guard';
+
 export const TIME_TRACKING_ROUTES: Routes = [
   {
     path: '',
@@ -20,6 +22,7 @@ export const TIME_TRACKING_ROUTES: Routes = [
   },
   {
     path: 'approvals',
+    canActivate: [roleGuard('ADMIN', 'OWNER', 'MANAGER')],
     loadComponent: () =>
       import('./approvals-page/approvals-page').then((m) => m.ApprovalsPage),
   },

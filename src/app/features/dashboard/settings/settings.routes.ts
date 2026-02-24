@@ -1,5 +1,7 @@
 import { Routes } from '@angular/router';
 
+import { roleGuard } from '@core/guards/role.guard';
+
 export const SETTINGS_ROUTES: Routes = [
   {
     path: '',
@@ -15,6 +17,7 @@ export const SETTINGS_ROUTES: Routes = [
   },
   {
     path: 'work-policies',
+    canActivate: [roleGuard('ADMIN', 'OWNER')],
     loadComponent: () =>
       import('./work-policies-page/work-policies-page').then(
         (m) => m.WorkPoliciesPage,
@@ -22,6 +25,7 @@ export const SETTINGS_ROUTES: Routes = [
   },
   {
     path: 'features',
+    canActivate: [roleGuard('ADMIN', 'OWNER')],
     loadComponent: () =>
       import('./features-page/features-page').then((m) => m.FeaturesPage),
   },

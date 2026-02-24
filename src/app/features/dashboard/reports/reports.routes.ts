@@ -1,5 +1,7 @@
 import { Routes } from '@angular/router';
 
+import { roleGuard } from '@core/guards/role.guard';
+
 export const REPORTS_ROUTES: Routes = [
   {
     path: '',
@@ -13,6 +15,7 @@ export const REPORTS_ROUTES: Routes = [
   },
   {
     path: 'documents',
+    canActivate: [roleGuard('ADMIN', 'OWNER')],
     loadComponent: () =>
       import('./documents-page/documents-page').then((m) => m.DocumentsPage),
   },

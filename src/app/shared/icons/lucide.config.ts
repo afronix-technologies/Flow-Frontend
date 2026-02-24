@@ -33,6 +33,10 @@ import {
   ChevronDown,
   ChevronRight,
 
+  // Settings & Actions
+  Pencil,
+  Download,
+
   // Sidebar Navigation Icons
   LayoutDashboard,
   FolderKanban,
@@ -97,6 +101,10 @@ export const APP_ICONS: Record<string, LucideIconData> = {
   'arrow-right': ArrowRight,
   'chevron-down': ChevronDown,
   'chevron-right': ChevronRight,
+
+  // Settings & Actions
+  pencil: Pencil,
+  download: Download,
 
   // Sidebar Navigation
   'layout-dashboard': LayoutDashboard,

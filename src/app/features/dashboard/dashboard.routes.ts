@@ -2,10 +2,14 @@ import { Routes } from '@angular/router';
 import { DashboardLayout } from './dashboard-layout/dashboard-layout';
 import { DashboardPage } from './dashboard-page';
 
+import { authGuard } from '@core/guards/auth.guard';
+import { roleGuard } from '@core/guards/role.guard';
+
 export const DASHBOARD_ROUTES: Routes = [
   {
     path: '',
     component: DashboardLayout,
+    canActivate: [authGuard],
     children: [
       {
         path: '',
@@ -35,6 +39,7 @@ export const DASHBOARD_ROUTES: Routes = [
       },
       {
         path: 'payroll',
+        canActivate: [roleGuard('ADMIN', 'OWNER')],
         loadComponent: () =>
           import('./payroll/payroll-page/payroll-page').then(
             (m) => m.PayrollPage,
@@ -54,6 +59,7 @@ export const DASHBOARD_ROUTES: Routes = [
       },
       {
         path: 'sync',
+        canActivate: [roleGuard('ADMIN', 'OWNER')],
         loadComponent: () =>
           import('./sync/sync-page/sync-page').then((m) => m.SyncPage),
       },
