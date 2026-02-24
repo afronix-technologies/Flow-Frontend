@@ -1,0 +1,7 @@
+@reference '../../../../styles.css';
+
+/* Dashboard Layout — minimal host styles (Tailwind handles the rest) */
+
+:host {
+  @apply block h-screen overflow-hidden;
+}

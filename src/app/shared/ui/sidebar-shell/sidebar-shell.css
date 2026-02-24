@@ -1,0 +1,8 @@
+@reference '../../../../styles.css';
+
+/* Sidebar Shell — minimal host styles (Tailwind handles the rest) */
+
+:host {
+  @apply flex flex-col h-screen shrink-0;
+  background: rgba(255, 255, 255, 0.6);
+}

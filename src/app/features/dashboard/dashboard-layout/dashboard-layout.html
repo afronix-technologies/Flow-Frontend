@@ -1,0 +1,16 @@
+<!-- Dashboard Layout Template -->
+<!-- Sidebar + Main content area in a horizontal flex layout -->
+<!-- Uses Tailwind CSS — no hardcoded styles -->
+
+<div class="flex h-full w-full bg-linear-to-r from-white to-blue-200">
+  <!-- Sidebar Navigation -->
+  <sidebar-shell />
+
+  <!-- Main Content Area -->
+  <main class="flex-1 overflow-y-auto overflow-x-hidden bg-slate-50 border border-white rounded-2xl m-2 min-w-0">
+    <dashboard-header />
+    <div class="px-6 pb-6">
+      <router-outlet />
+    </div>
+  </main>
+</div>

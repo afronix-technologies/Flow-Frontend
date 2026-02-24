@@ -30,6 +30,32 @@ import {
 
   // Arrows & Navigation
   ArrowRight,
+  ChevronDown,
+  ChevronRight,
+
+  // Sidebar Navigation Icons
+  LayoutDashboard,
+  FolderKanban,
+  FileBarChart,
+  Clock,
+  BarChart3,
+  Bell,
+  Settings,
+  RefreshCcw,
+  Search,
+  Home,
+  Shield,
+  Puzzle,
+  Clipboard,
+  Calendar,
+  UserPlus,
+  TrendingUp,
+  GraduationCap,
+  CheckCircle,
+  Megaphone,
+  ListTodo,
+  MessageSquare,
+  Circle,
 
   // Lucide Angular Module
   LucideAngularModule,
@@ -69,10 +95,34 @@ export const APP_ICONS: Record<string, LucideIconData> = {
 
   // Navigation
   'arrow-right': ArrowRight,
+  'chevron-down': ChevronDown,
+  'chevron-right': ChevronRight,
+
+  // Sidebar Navigation
+  'layout-dashboard': LayoutDashboard,
+  'folder-kanban': FolderKanban,
+  'file-bar-chart': FileBarChart,
+  clock: Clock,
+  'bar-chart-3': BarChart3,
+  bell: Bell,
+  settings: Settings,
+  'refresh-ccw': RefreshCcw,
+  search: Search,
+  home: Home,
+  shield: Shield,
+  puzzle: Puzzle,
+  clipboard: Clipboard,
+  calendar: Calendar,
+  'user-plus': UserPlus,
+  'trending-up': TrendingUp,
+  'graduation-cap': GraduationCap,
+  'check-circle': CheckCircle,
+  megaphone: Megaphone,
+  'list-todo': ListTodo,
+  'message-square': MessageSquare,
+  circle: Circle,
 };
 
-// AppLucideModule is no longer needed as we use the provider approach
-// but we can keep the file for APP_ICONS definition
 /**
  * Provider function for Lucide icons
  * Use this in route providers or app config

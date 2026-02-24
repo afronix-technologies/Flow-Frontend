@@ -65,7 +65,9 @@ body {
   }
 
   .premium-shadow {
-    box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 0 3px rgba(0, 0, 0, 0.02);
+    box-shadow:
+      0 4px 20px -2px rgba(0, 0, 0, 0.05),
+      0 0 3px rgba(0, 0, 0, 0.02);
   }
 
   .input-transition {

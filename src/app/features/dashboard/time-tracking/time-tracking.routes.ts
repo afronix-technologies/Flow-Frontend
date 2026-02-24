@@ -1,0 +1,26 @@
+import { Routes } from '@angular/router';
+
+export const TIME_TRACKING_ROUTES: Routes = [
+  {
+    path: '',
+    redirectTo: 'attendance',
+    pathMatch: 'full',
+  },
+  {
+    path: 'attendance',
+    loadComponent: () =>
+      import('./attendance-page/attendance-page').then(
+        (m) => m.AttendancePage,
+      ),
+  },
+  {
+    path: 'leave',
+    loadComponent: () =>
+      import('./leave-page/leave-page').then((m) => m.LeavePage),
+  },
+  {
+    path: 'approvals',
+    loadComponent: () =>
+      import('./approvals-page/approvals-page').then((m) => m.ApprovalsPage),
+  },
+];

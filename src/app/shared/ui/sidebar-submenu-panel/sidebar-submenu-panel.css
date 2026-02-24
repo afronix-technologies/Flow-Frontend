@@ -1,0 +1,23 @@
+@reference '../../../../styles.css';
+
+/* Sidebar Submenu Panel — minimal host styles (Tailwind handles the rest) */
+
+:host {
+  @apply flex flex-col w-[220px] min-w-[220px] h-full bg-white overflow-y-auto overflow-x-hidden;
+}
+
+:host::-webkit-scrollbar {
+  width: 4px;
+}
+
+:host::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+:host::-webkit-scrollbar-thumb {
+  @apply bg-slate-300 rounded;
+}
+
+:host::-webkit-scrollbar-thumb:hover {
+  @apply bg-slate-400;
+}

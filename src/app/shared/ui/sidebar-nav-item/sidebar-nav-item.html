@@ -1,0 +1,42 @@
+<!-- Sidebar Nav Item Template -->
+<!-- Renders either a direct route link or a collapsible group with children -->
+<!-- Uses PrimeIcons (pi pi-*) and Tailwind CSS -->
+
+@if (hasChildren) {
+<!-- Collapsible group header -->
+<button
+  class="flex items-center gap-2.5 w-full py-2 px-3 rounded-lg bg-transparent text-slate-600 text-[0.825rem] font-medium cursor-pointer transition-all duration-150 hover:bg-slate-100 hover:text-slate-800"
+  [class.text-slate-800]="expanded()" [class.font-semibold]="expanded()" [style.padding-left.px]="12 + depth() * 16"
+  (click)="toggleExpanded()" type="button" [attr.aria-expanded]="expanded()">
+  <i class="pi text-sm text-slate-400" [ngClass]="iconClass"></i>
+  <span class="flex-1 text-left whitespace-nowrap overflow-hidden text-ellipsis">{{ item().label }}</span>
+  <i class="pi text-xs text-slate-400 transition-transform duration-200"
+    [ngClass]="expanded() ? 'pi-chevron-down' : 'pi-chevron-right'"></i>
+</button>
+
+<!-- Collapsible children -->
+@if (expanded()) {
+<div class="mt-0.5 mb-0.5" role="group">
+  @for (child of item().children; track child.key) {
+  <sidebar-nav-item [item]="child" [depth]="depth() + 1" />
+  }
+</div>
+}
+} @else {
+<!-- Direct route link -->
+@if (item().route) {
+<a class="nav-item flex items-center gap-2.5 w-full py-2 px-3 rounded-lg bg-transparent text-slate-600 text-[0.825rem] font-medium no-underline cursor-pointer transition-all duration-150 hover:bg-slate-100 hover:text-slate-800"
+  [routerLink]="item().route" routerLinkActive="!bg-blue-50 !text-blue-600 !font-semibold"
+  [routerLinkActiveOptions]="{ exact: true }" [style.padding-left.px]="12 + depth() * 16">
+  <i class="pi text-sm text-slate-400" [ngClass]="iconClass"></i>
+  <span class="flex-1 text-left whitespace-nowrap overflow-hidden text-ellipsis">{{ item().label }}</span>
+</a>
+} @else {
+<span
+  class="flex items-center gap-2.5 w-full py-2 px-3 rounded-lg bg-transparent text-slate-400 text-[0.825rem] font-medium cursor-default opacity-60"
+  [style.padding-left.px]="12 + depth() * 16">
+  <i class="pi text-sm" [ngClass]="iconClass"></i>
+  <span class="flex-1 text-left whitespace-nowrap overflow-hidden text-ellipsis">{{ item().label }}</span>
+</span>
+}
+}

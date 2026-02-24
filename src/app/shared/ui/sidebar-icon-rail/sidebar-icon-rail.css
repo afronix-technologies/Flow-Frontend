@@ -1,0 +1,13 @@
+@reference '../../../../styles.css';
+
+/* Sidebar Icon Rail — minimal host styles (Tailwind handles the rest) */
+
+:host {
+  @apply flex flex-col w-[72px] min-w-[72px] h-full overflow-y-auto overflow-x-hidden;
+  background: transparent;
+  scrollbar-width: none;
+}
+
+:host::-webkit-scrollbar {
+  width: 0;
+}

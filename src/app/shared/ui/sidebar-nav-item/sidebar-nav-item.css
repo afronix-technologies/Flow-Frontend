@@ -1,0 +1,5 @@
+/* Sidebar Nav Item — minimal host styles (Tailwind handles the rest) */
+
+:host {
+  display: block;
+}
