@@ -6,16 +6,15 @@
   @for (group of groups(); track group.key) {
   <button
     class="flex flex-col items-center gap-1 w-full py-1 px-1 border-none cursor-pointer bg-transparent transition-all duration-200"
-    (click)="onSelect(group)"
-    type="button" [attr.aria-label]="group.label" [attr.aria-current]="activeKey() === group.key ? 'section' : null">
-    <span
-      class="flex items-center justify-center w-10 h-10 rounded-xl transition-colors duration-200"
-      [ngClass]="activeKey() === group.key
+    (click)="onSelect(group)" type="button" [attr.aria-label]="group.label"
+    [attr.aria-current]="activeKey() === group.key ? 'section' : null">
+    <span class="flex items-center justify-center w-10 h-10 rounded-full transition-colors duration-200" [ngClass]="activeKey() === group.key
         ? 'bg-orange-500 text-white'
-        : 'bg-slate-200 text-slate-600 hover:bg-slate-300'">
+        : 'bg-slate-100 text-slate-600 hover:bg-slate-300'">
       <i class="pi text-lg" [ngClass]="getIconClass(group)"></i>
     </span>
-    <span class="text-[0.6rem] font-medium text-center leading-tight whitespace-nowrap overflow-hidden text-ellipsis max-w-[60px] text-slate-900">
+    <span
+      class="text-[0.6rem] font-medium text-center leading-tight whitespace-nowrap overflow-hidden text-ellipsis max-w-[60px] text-slate-900">
       {{ group.label }}
     </span>
   </button>

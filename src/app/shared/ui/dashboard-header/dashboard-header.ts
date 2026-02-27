@@ -10,9 +10,12 @@ import {
   ElementRef,
   HostListener,
   PLATFORM_ID,
+  DestroyRef,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, NavigationEnd } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
 
 import { SidebarConfig, SidebarNavGroup, SidebarNavItem } from '@core/models/sidebar.models';
 import { SidebarService } from '@core/services/sidebar.service';
@@ -37,6 +40,7 @@ export class DashboardHeader implements OnInit {
   private readonly router = inject(Router);
   private readonly elementRef = inject(ElementRef);
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly destroyRef = inject(DestroyRef);
 
   showMenuButton = input<boolean>(false);
   menuClick = output<void>();
@@ -67,8 +71,7 @@ export class DashboardHeader implements OnInit {
     if (!query) return items;
     return items.filter(
       (item) =>
-        item.label.toLowerCase().includes(query) ||
-        item.groupLabel.toLowerCase().includes(query),
+        item.label.toLowerCase().includes(query) || item.groupLabel.toLowerCase().includes(query),
     );
   });
 
@@ -80,6 +83,14 @@ export class DashboardHeader implements OnInit {
           this.syncLabelFromRoute();
         },
       });
+
+      // Keep the header label in sync with route changes (e.g. sidebar navigation)
+      this.router.events
+        .pipe(
+          filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+          takeUntilDestroyed(this.destroyRef),
+        )
+        .subscribe(() => this.syncLabelFromRoute());
     }
   }
 
@@ -113,7 +124,11 @@ export class DashboardHeader implements OnInit {
     }
   }
 
-  private flattenChildren(children: SidebarNavItem[], groupLabel: string, out: FlatNavItem[]): void {
+  private flattenChildren(
+    children: SidebarNavItem[],
+    groupLabel: string,
+    out: FlatNavItem[],
+  ): void {
     for (const child of children) {
       if (child.route) {
         out.push({ key: child.key, label: child.label, route: child.route, groupLabel });
@@ -125,10 +140,21 @@ export class DashboardHeader implements OnInit {
   }
 
   private syncLabelFromRoute(): void {
-    const url = this.router.url;
-    const match = this.allItems().find((item) => url.startsWith(item.route));
-    if (match) {
-      this.selectedLabel.set(match.groupLabel ? `${match.groupLabel} — ${match.label}` : match.label);
+    const url = this.router.url.split('?')[0];
+    const items = this.allItems();
+
+    // Find the most specific (longest route) match
+    let best: FlatNavItem | null = null;
+    for (const item of items) {
+      if (url.startsWith(item.route)) {
+        if (!best || item.route.length > best.route.length) {
+          best = item;
+        }
+      }
+    }
+
+    if (best) {
+      this.selectedLabel.set(best.groupLabel ? `${best.groupLabel} — ${best.label}` : best.label);
     }
   }
 }

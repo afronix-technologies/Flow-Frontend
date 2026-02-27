@@ -10,5 +10,6 @@ import { CommonModule } from '@angular/common';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiCard {
-  padding = input<string>('p-6');
+  padding = input<string>('p-2 md:p-6');
+  margin = input<string>('mt-4');
 }

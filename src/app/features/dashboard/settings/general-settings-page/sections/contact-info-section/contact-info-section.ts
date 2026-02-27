@@ -1,14 +1,22 @@
-import { Component, ChangeDetectionStrategy, inject, signal, OnInit, DestroyRef } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  inject,
+  signal,
+  OnInit,
+  DestroyRef,
+} from '@angular/core';
 import { ReactiveFormsModule, FormBuilder } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 
 import { UiCard } from '@shared/ui/ui-card/ui-card';
 import { UiInput } from '@shared/ui/ui-input/ui-input';
-import { UiSelect, SelectOption } from '@shared/ui/ui-select/ui-select';
+import { UiSelect } from '@shared/ui/ui-select/ui-select';
 import { UiButton } from '@shared/ui/ui-button/ui-button';
 import { OrganizationSettingsService } from '@core/services/settings/organization-settings.service';
 import { ToastService } from '@shared/ui/ui-toast/toast';
+import { COUNTRY_CODE_OPTIONS } from '../../general-settings.constants';
 
 @Component({
   selector: 'app-contact-info-section',
@@ -34,18 +42,11 @@ export class ContactInfoSection implements OnInit {
     whatsappNumber: [''],
   });
 
-  countryCodeOptions: SelectOption[] = [
-    { value: '234', label: '234' },
-    { value: '1', label: '1' },
-    { value: '44', label: '44' },
-    { value: '91', label: '91' },
-    { value: '27', label: '27' },
-    { value: '233', label: '233' },
-    { value: '254', label: '254' },
-  ];
+  readonly countryCodeOptions = COUNTRY_CODE_OPTIONS;
 
   ngOnInit(): void {
-    this.settingsService.getContactInfo()
+    this.settingsService
+      .getContactInfo()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (info) => {
@@ -64,7 +65,8 @@ export class ContactInfoSection implements OnInit {
 
   save(): void {
     this.saving.set(true);
-    this.settingsService.updateContactInfo(this.form.value as any)
+    this.settingsService
+      .updateContactInfo(this.form.value as any)
       .pipe(
         finalize(() => this.saving.set(false)),
         takeUntilDestroyed(this.destroyRef),

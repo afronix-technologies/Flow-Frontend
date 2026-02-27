@@ -19,12 +19,12 @@ import { Component, ChangeDetectionStrategy, input } from '@angular/core';
             <span>{{ crumb }}</span>
           }
           @if (!last) {
-            <span class="mx-1">›</span>
+            <i class="pi pi-chevron-right text-[0.6rem] mx-0.5"></i>
           }
         }
       </div>
       @if (description()) {
-        <p class="text-base text-slate-700 mt-1">{{ description() }}</p>
+        <p class="text-sm text-slate-500 mt-1">{{ description() }}</p>
       }
     </div>
   `,

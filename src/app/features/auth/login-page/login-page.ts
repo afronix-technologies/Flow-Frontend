@@ -76,9 +76,16 @@ export class LoginPage {
         // Check if we need to redirect to a subdomain
         if (response.organization?.slug && !this.domainService.isSubdomain()) {
           const orgUrl = this.domainService.buildOrganizationUrl(response.organization.slug);
-          console.log(orgUrl);
-          // Append /dashboard to the new origin
-          window.location.href = `${orgUrl}/dashboard`;
+          // Pass tokens via URL so the new origin can restore the session
+          // (sessionStorage is origin-scoped, so the redirect would lose the session)
+          const params = new URLSearchParams({
+            token: response.accessToken,
+            refreshToken: response.refreshToken || '',
+            sessionId: response.sessionId || '',
+            org: JSON.stringify(response.organization),
+            user: JSON.stringify(response.user),
+          });
+          window.location.href = `${orgUrl}/dashboard?${params.toString()}`;
         } else {
           this.router.navigate(['/dashboard']);
         }

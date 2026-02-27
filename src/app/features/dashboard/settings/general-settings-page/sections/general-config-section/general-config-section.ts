@@ -12,10 +12,15 @@ import { finalize } from 'rxjs';
 
 import { UiCard } from '@shared/ui/ui-card/ui-card';
 import { UiInput } from '@shared/ui/ui-input/ui-input';
-import { UiSelect, SelectOption } from '@shared/ui/ui-select/ui-select';
+import { UiSelect } from '@shared/ui/ui-select/ui-select';
 import { UiButton } from '@shared/ui/ui-button/ui-button';
 import { OrganizationSettingsService } from '@core/services/settings/organization-settings.service';
 import { ToastService } from '@shared/ui/ui-toast/toast';
+import {
+  ROLE_OPTIONS,
+  INDUSTRY_OPTIONS,
+  COMPANY_SIZE_OPTIONS,
+} from '../../general-settings.constants';
 
 @Component({
   selector: 'app-general-config-section',
@@ -41,34 +46,9 @@ export class GeneralConfigSection implements OnInit {
     companySize: [''],
   });
 
-  roleOptions: SelectOption[] = [
-    { value: 'CEO', label: 'CEO' },
-    { value: 'CTO', label: 'CTO' },
-    { value: 'HR_MANAGER', label: 'HR Manager' },
-    { value: 'ADMIN', label: 'Admin' },
-    { value: 'MANAGER', label: 'Manager' },
-    { value: 'OTHER', label: 'Other' },
-  ];
-
-  industryOptions: SelectOption[] = [
-    { value: 'technology', label: 'Technology' },
-    { value: 'manufacturing', label: 'Manufacturing' },
-    { value: 'finance', label: 'Finance' },
-    { value: 'healthcare', label: 'Healthcare' },
-    { value: 'education', label: 'Education' },
-    { value: 'retail', label: 'Retail' },
-    { value: 'consulting', label: 'Consulting' },
-    { value: 'other', label: 'Other' },
-  ];
-
-  companySizeOptions: SelectOption[] = [
-    { value: '1-10', label: '1-10' },
-    { value: '10-20', label: '10-20' },
-    { value: '20-50', label: '20-50' },
-    { value: '50-100', label: '50-100' },
-    { value: '100-500', label: '100-500' },
-    { value: '500+', label: '500+' },
-  ];
+  readonly roleOptions = ROLE_OPTIONS;
+  readonly industryOptions = INDUSTRY_OPTIONS;
+  readonly companySizeOptions = COMPANY_SIZE_OPTIONS;
 
   ngOnInit(): void {
     this.settingsService
@@ -76,7 +56,6 @@ export class GeneralConfigSection implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (config) => {
-          console.log(config, 'this is config');
           this.form.patchValue({
             legalName: config.legalName ?? '',
             role: config.role ?? '',
