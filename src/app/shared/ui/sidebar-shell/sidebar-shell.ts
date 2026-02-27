@@ -51,6 +51,9 @@ export class SidebarShell implements OnInit {
   /** The key of the currently selected navigation group */
   selectedGroupKey = signal<string>('');
 
+  /** Whether the submenu panel is manually collapsed by the user */
+  submenuCollapsed = signal(false);
+
   /** All navigation groups from the config */
   navGroups = computed<SidebarNavGroup[]>(() => {
     return this.config()?.navigation ?? [];
@@ -62,11 +65,16 @@ export class SidebarShell implements OnInit {
     return this.navGroups().find((g) => g.key === key) ?? null;
   });
 
-  /** Whether the submenu panel should be visible */
+  /** Whether the submenu panel should be visible (has children AND not manually collapsed) */
   isSubmenuVisible = computed<boolean>(() => {
     const group = this.selectedGroup();
-    return !!group && !!group.children && group.children.length > 0;
+    return !!group && !!group.children && group.children.length > 0 && !this.submenuCollapsed();
   });
+
+  /** Toggle the submenu panel collapse state */
+  toggleSubmenu(): void {
+    this.submenuCollapsed.update((v) => !v);
+  }
 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
@@ -84,11 +92,13 @@ export class SidebarShell implements OnInit {
   onGroupSelected(key: string): void {
     // Toggle off if clicking the already-selected group
     if (this.selectedGroupKey() === key) {
-      this.selectedGroupKey.set('');
+      this.submenuCollapsed.update((v) => !v);
       return;
     }
 
     this.selectedGroupKey.set(key);
+    // Auto-expand if it was manually collapsed
+    this.submenuCollapsed.set(false);
 
     const group = this.navGroups().find((g) => g.key === key);
     if (!group) return;

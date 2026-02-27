@@ -7,17 +7,23 @@
   </div>
 
   <!-- Content area (rail + submenu) -->
-  <div class="flex flex-1 overflow-hidden">
+  <div class="flex flex-1 overflow-hidden relative">
     @if (navGroups().length > 0) {
-      <sidebar-icon-rail
-        [groups]="navGroups()"
-        [activeKey]="selectedGroupKey()"
-        (selected)="onGroupSelected($event)" />
+    <sidebar-icon-rail [groups]="navGroups()" [activeKey]="selectedGroupKey()" (selected)="onGroupSelected($event)" />
     }
 
     <!-- Always rendered — CSS handles collapse/expand animation -->
-    <sidebar-submenu-panel
-      [group]="selectedGroup()"
-      [collapsed]="!isSubmenuVisible()" />
+    <sidebar-submenu-panel [group]="selectedGroup()" [collapsed]="!isSubmenuVisible()" />
+
+    <!-- Collapse toggle button -->
+    @if (selectedGroup()?.children?.length) {
+    <button type="button"
+      class="absolute bottom-4 z-10 flex items-center justify-center w-7 h-7 rounded-full bg-blue-500 text-white cursor-pointer hover:bg-blue-600 transition-all duration-200 shadow-md"
+      [style.left.px]="isSubmenuVisible() ? 278 : 58" [style.transition]="'left 300ms ease-in-out'"
+      (click)="toggleSubmenu()" [attr.aria-label]="isSubmenuVisible() ? 'Collapse submenu' : 'Expand submenu'">
+      <i class="pi text-xs" [class.pi-chevron-left]="isSubmenuVisible()"
+        [class.pi-chevron-right]="!isSubmenuVisible()"></i>
+    </button>
+    }
   </div>
 </aside>
