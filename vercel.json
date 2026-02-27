@@ -1,8 +1,6 @@
-
-
 {
-  "buildCommand": "npm run build",
-  "outputDirectory": "dist/afronix-wazi",
+  "buildCommand": "npm run build && mv dist/afronix-wazi/browser/index.csr.html dist/afronix-wazi/browser/index.html",
+  "outputDirectory": "dist/afronix-wazi/browser",
   "rewrites": [
     {
       "source": "/(.*)",
