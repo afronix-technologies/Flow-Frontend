@@ -1,10 +1,12 @@
+
+
 {
-  "version": 2,
-  "installCommand": "npm install --force",
-  "routes": [
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist/afronix-wazi",
+  "rewrites": [
     {
-      "src": "/(.*)",
-      "dest": "/index.html"
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }
