@@ -15,6 +15,7 @@ import { ErrorHandlerService } from '@core/services/error-handler.service';
 import { ToastService } from '@shared/ui/ui-toast/toast';
 import { LoginDto } from '@core/models/auth.models';
 import { DomainService } from '@core/services/domain.service';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-login-page',
@@ -73,19 +74,15 @@ export class LoginPage {
 
         this.toastService.success('Login successful!');
 
-        // Check if we need to redirect to a subdomain
-        if (response.organization?.slug && !this.domainService.isSubdomain()) {
+        // Redirect to org subdomain only in production (cookie domain sharing
+        // doesn't work on localhost). In dev, just navigate within the same origin.
+        if (
+          environment.production &&
+          response.organization?.slug &&
+          !this.domainService.isSubdomain()
+        ) {
           const orgUrl = this.domainService.buildOrganizationUrl(response.organization.slug);
-          // Pass tokens via URL so the new origin can restore the session
-          // (sessionStorage is origin-scoped, so the redirect would lose the session)
-          const params = new URLSearchParams({
-            token: response.accessToken,
-            refreshToken: response.refreshToken || '',
-            sessionId: response.sessionId || '',
-            org: JSON.stringify(response.organization),
-            user: JSON.stringify(response.user),
-          });
-          window.location.href = `${orgUrl}/dashboard?${params.toString()}`;
+          window.location.href = `${orgUrl}/dashboard`;
         } else {
           this.router.navigate(['/dashboard']);
         }
@@ -104,7 +101,6 @@ export class LoginPage {
             'Email not verified. Please check your email for the verification code.',
           );
           const email = this.form.value.email || '';
-          console.log(error, 'tjhis is the error');
           this.router.navigate(['/auth/verify-email'], { queryParams: { email } });
         } else {
           this.errorHandler.handleHttpError(error, 'Invalid credentials');

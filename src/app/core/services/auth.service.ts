@@ -37,11 +37,43 @@ export class AuthService {
   private http = inject(HttpClient);
   private platformId = inject(PLATFORM_ID);
 
-  private get storage(): Storage | null {
-    if (isPlatformBrowser(this.platformId)) {
-      return sessionStorage;
+  // =========================================================================
+  // COOKIE HELPERS (shared across subdomains)
+  // =========================================================================
+
+  /**
+   * Set a cookie with the configured domain so it's shared across subdomains.
+   */
+  private setCookie(name: string, value: string, days = 7): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    const expires = new Date(Date.now() + days * 864e5).toUTCString();
+    let cookie = `${name}=${encodeURIComponent(value)};expires=${expires};path=/;SameSite=Lax`;
+    // Only set domain for production — localhost doesn't support cross-subdomain cookies
+    if (environment.production) {
+      cookie += `;domain=${environment.cookieDomain}`;
     }
-    return null;
+    document.cookie = cookie;
+  }
+
+  /**
+   * Get a cookie value by name.
+   */
+  private getCookie(name: string): string | null {
+    if (!isPlatformBrowser(this.platformId)) return null;
+    const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
+    return match ? decodeURIComponent(match[1]) : null;
+  }
+
+  /**
+   * Delete a cookie by name (set to expired).
+   */
+  private deleteCookie(name: string): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    let cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`;
+    if (environment.production) {
+      cookie += `;domain=${environment.cookieDomain}`;
+    }
+    document.cookie = cookie;
   }
 
   // =========================================================================
@@ -90,28 +122,22 @@ export class AuthService {
   }
 
   /**
-   * Save session metadata to storage.
+   * Save session metadata to cookies (shared across subdomains).
    * @param response Authentication response
    */
   saveSession(response: AuthResponseDto): void {
-    const storage = this.storage;
-    if (storage) {
-      storage.setItem(this.STORAGE_KEYS.ACCESS_TOKEN, response.accessToken);
-      storage.setItem(this.STORAGE_KEYS.REFRESH_TOKEN, response.refreshToken || '');
-      storage.setItem(this.STORAGE_KEYS.SESSION_ID, response.sessionId || '');
-      storage.setItem(this.STORAGE_KEYS.ORGANIZATION, JSON.stringify(response.organization));
-      storage.setItem(this.STORAGE_KEYS.USER, JSON.stringify(response.user));
-    }
+    this.setCookie(this.STORAGE_KEYS.ACCESS_TOKEN, response.accessToken);
+    this.setCookie(this.STORAGE_KEYS.REFRESH_TOKEN, response.refreshToken || '');
+    this.setCookie(this.STORAGE_KEYS.SESSION_ID, response.sessionId || '');
+    this.setCookie(this.STORAGE_KEYS.ORGANIZATION, JSON.stringify(response.organization));
+    this.setCookie(this.STORAGE_KEYS.USER, JSON.stringify(response.user));
   }
 
   /**
-   * Clear all session metadata from storage.
+   * Clear all session metadata from cookies.
    */
   clearStorage(): void {
-    const storage = this.storage;
-    if (storage) {
-      Object.values(this.STORAGE_KEYS).forEach((key) => storage.removeItem(key));
-    }
+    Object.values(this.STORAGE_KEYS).forEach((key) => this.deleteCookie(key));
   }
 
   // =========================================================================
@@ -119,24 +145,24 @@ export class AuthService {
   // =========================================================================
 
   getAccessToken(): string | null {
-    return this.storage?.getItem(this.STORAGE_KEYS.ACCESS_TOKEN) || null;
+    return this.getCookie(this.STORAGE_KEYS.ACCESS_TOKEN);
   }
 
   getRefreshToken(): string | null {
-    return this.storage?.getItem(this.STORAGE_KEYS.REFRESH_TOKEN) || null;
+    return this.getCookie(this.STORAGE_KEYS.REFRESH_TOKEN);
   }
 
   getSessionId(): string | null {
-    return this.storage?.getItem(this.STORAGE_KEYS.SESSION_ID) || null;
+    return this.getCookie(this.STORAGE_KEYS.SESSION_ID);
   }
 
   getCurrentUser(): User | null {
-    const user = this.storage?.getItem(this.STORAGE_KEYS.USER);
+    const user = this.getCookie(this.STORAGE_KEYS.USER);
     return user ? JSON.parse(user) : null;
   }
 
   getCurrentOrganization(): Organization | null {
-    const org = this.storage?.getItem(this.STORAGE_KEYS.ORGANIZATION);
+    const org = this.getCookie(this.STORAGE_KEYS.ORGANIZATION);
     return org ? JSON.parse(org) : null;
   }
 
@@ -195,9 +221,6 @@ export class AuthService {
    * @param organizationId ID of the organization to switch to
    */
   switchOrganization(organizationId: string): Observable<void> {
-    // Assuming the API expects { organizationId: string } or similar body
-    // The previous docs showed a POST to /users/switch-organization but no body schema details were deep-dived.
-    // Usually switching orgs might return a refreshed token or user object, but docs said 201 Created.
     return this.http.post<void>(`${this.apiUrl}/users/switch-organization`, { organizationId });
   }
 
