@@ -74,10 +74,55 @@
     font-style: normal;
     font-display: swap;
   }
+
+  /* Serotiva font family */
+  @font-face {
+    font-family: 'Serotiva';
+    src: url('/fonts/Serotiva-Light-BF663985093a1e5.otf') format('opentype');
+    font-weight: 300;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Serotiva';
+    src: url('/fonts/Serotiva-Regular-BF6639850925daa.otf') format('opentype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Serotiva';
+    src: url('/fonts/Serotiva-Medium-BF663985091d8db.otf') format('opentype');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Serotiva';
+    src: url('/fonts/Serotiva-SemiBold-BF663985088d9b0.otf') format('opentype');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Serotiva';
+    src: url('/fonts/Serotiva-Bold-BF663985088f8d7.otf') format('opentype');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Serotiva';
+    src: url('/fonts/Serotiva-ExtraBold-BF663985087ea92.otf') format('opentype');
+    font-weight: 800;
+    font-style: normal;
+    font-display: swap;
+  }
 }
 
 @theme {
   --font-sans: 'Gilroy', system-ui, sans-serif;
+  --font-display: 'Serotiva', 'Gilroy', system-ui, sans-serif;
   --color-brand-primary: #2563eb;
   --color-brand-secondary: #4f46e5;
   --color-brand-accent: #14b8a6;
@@ -92,6 +137,11 @@
 
 body {
   @apply bg-slate-50 text-slate-900;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: 700;
 }
 
 /* Thin scrollbar */

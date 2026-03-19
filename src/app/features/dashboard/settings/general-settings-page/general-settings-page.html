@@ -14,10 +14,22 @@
         flexibility and maximum operational productivity for the Lagos Hub.
       </p>
     </div>
-    <ui-button variant="primary" size="md">Change Configuration</ui-button>
+    <ui-button variant="primary" size="md" (click)="openConfigModal()">Change Configuration</ui-button>
   </div>
 
   <app-general-config-section />
   <app-contact-info-section />
   <app-regional-settings-section />
 </div>
+
+<app-workspace-config-modal 
+  [visible]="isConfigModalOpen()" 
+  (visibleChange)="isConfigModalOpen.set($event)"
+  (workspaceSelected)="onWorkspaceSelected($event)">
+</app-workspace-config-modal>
+
+<app-workspace-selected-modal 
+  [visible]="isConfigSelectedModalOpen()" 
+  (visibleChange)="isConfigSelectedModalOpen.set($event)"
+  [workspace]="selectedWorkspace()">
+</app-workspace-selected-modal>

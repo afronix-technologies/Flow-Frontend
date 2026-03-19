@@ -1,0 +1,139 @@
+<p-dialog [(visible)]="visible" [modal]="true" (onHide)="close()" [draggable]="false" [resizable]="false"
+  styleClass="workspace-selected-modal rounded-[40px]! overflow-hidden border-0 shadow-2xl transition-all duration-300"
+  [style]="{ width: '90vw', maxWidth: modalState === 'confirmed' ? '500px' : '480px' }" [baseZIndex]="10000"
+  [dismissableMask]="true" appendTo="body" [showHeader]="false" maskStyleClass="backdrop-blur-[2px] bg-black/40"
+  contentStyleClass="p-0 bg-white">
+
+  <ng-container *ngIf="workspace">
+
+    <!-- STATE 1: CONFIGURATION SELECTED (CONFIRMED) -->
+    <div *ngIf="modalState === 'confirmed'"
+      class="px-6 py-8 flex flex-col items-center text-center bg-white relative animate-fade-in" [@contentAnimation]>
+      <!-- Headers -->
+      <h2 class="text-xl font-bold text-slate-900 mb-1 mt-1">Configuration Selected</h2>
+
+      <!-- Subtitle & Badge -->
+      <div class="flex items-center justify-center gap-2 mb-6">
+        <span class="text-[13px] text-slate-500">{{ workspace.title }}</span>
+        <span
+          class="inline-flex items-center rounded bg-slate-100 text-slate-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+          {{ workspace.badge }}
+        </span>
+      </div>
+
+      <!-- Features Box -->
+      <div class="w-full bg-slate-50 rounded-2xl p-4 mb-6 text-left border border-slate-100">
+        <ul class="space-y-3">
+          <li *ngFor="let feature of workspace.features" class="flex items-center text-[13px] text-slate-700">
+            <div
+              class="mr-3 shrink-0 w-[18px] h-[18px] rounded-full bg-green-500 flex items-center justify-center text-white shadow-sm">
+              <i class="pi pi-check text-[10px] font-bold"></i>
+            </div>
+            {{ feature }}
+          </li>
+        </ul>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="w-full flex sm:flex-row flex-col gap-3 mb-4">
+        <button (click)="onChangeConfiguration()"
+          class="flex-1 rounded-xl py-2.5 px-4 text-[13px] font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-colors">
+          Change configuration
+        </button>
+        <button (click)="onViewDetails()"
+          class="flex-1 rounded-xl py-2.5 px-4 text-[13px] font-medium text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition-all active:scale-[0.98]">
+          View Details
+        </button>
+      </div>
+
+      <!-- Footer Branding -->
+      <div class="text-[9px] font-bold text-slate-400 tracking-[0.2em] uppercase mt-2 mb-0">
+        Flow Workforce
+      </div>
+    </div>
+
+    <!-- STATE 2 & 3: SETTING UP & READY TO GO -->
+    <div *ngIf="modalState === 'setting_up' || modalState === 'ready'"
+      class="p-8 sm:px-11 sm:py-10 flex flex-col items-center bg-white relative animate-fade-in transform transition-all duration-300">
+
+      <!-- Close Button (Visible only in Ready state) -->
+      <button (click)="close()"
+        class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 transition-colors p-2 rounded-full hover:bg-slate-100 cursor-pointer"
+        [ngClass]="{'opacity-0 pointer-events-none': modalState !== 'ready', 'opacity-100': modalState === 'ready'}">
+        <i class="pi pi-times text-lg"></i>
+      </button>
+
+      <!-- Header Content -->
+      <div class="text-center mb-8 w-full mt-2">
+        <h2 class="text-[1.4rem] font-bold text-slate-900 mb-2 transition-all">
+          {{ modalState === 'setting_up' ? 'Setting up ' + workspace.title : 'Ready to go' }}
+        </h2>
+        <p class="text-[14px] text-slate-500 tracking-wide">
+          {{ modalState === 'setting_up' ? 'Preparing your workspace environment' : 'Your workspace is fully configured
+          and ready for your team' }}
+        </p>
+      </div>
+
+      <!-- Steps List Container -->
+      <div class="w-full bg-slate-50/50 p-6 rounded-[1.25rem] mb-8 border border-slate-100/80 transition-all">
+        <ul class="space-y-5">
+          <li *ngFor="let step of setupSteps" class="flex items-center text-[14.5px] transition-all duration-300">
+
+            <!-- Icon Indicator -->
+            <div
+              class="mr-4 mt-0.5 shrink-0 w-[22px] h-[22px] rounded-full flex items-center justify-center transition-all duration-300"
+              [ngClass]="{
+                   'bg-green-500 text-white': step.status === 'completed',
+                   'text-[#f97316]': step.status === 'loading',
+                   'bg-slate-200 text-white': step.status === 'pending'
+                 }">
+
+              <!-- Completed or Pending Checkmark -->
+              <i *ngIf="step.status === 'completed' || step.status === 'pending'"
+                class="pi pi-check text-[11px] font-bold"></i>
+
+              <!-- Loading Spinner SVG -->
+              <svg *ngIf="step.status === 'loading'" class="animate-spin w-[22px] h-[22px] text-[#f97316]"
+                xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                <path class="opacity-75" fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                </path>
+              </svg>
+
+            </div>
+
+            <!-- Step Label -->
+            <span class="w-full transition-all duration-300" [ngClass]="{
+                    'text-slate-800 font-medium': step.status === 'loading',
+                    'text-slate-600': step.status === 'completed',
+                    'text-slate-500': step.status === 'pending'
+                  }">
+              {{ step.label }}
+            </span>
+
+          </li>
+        </ul>
+      </div>
+
+      <!-- Action Button for Ready State -->
+      <div class="w-full relative overflow-hidden transition-all duration-500"
+        [style.height]="modalState === 'ready' ? '46px' : '0'">
+        <button *ngIf="modalState === 'ready'" (click)="goToDashboard()"
+          class="w-full h-full bg-blue-500 hover:bg-blue-600 text-white rounded-xl px-4 text-[14.5px] font-medium transition-colors flex items-center justify-center shadow-sm animate-fade-in-up">
+          <i class="pi pi-home text-[15px] mr-2"></i>
+          Go to Dashboard
+        </button>
+      </div>
+
+      <!-- Footer Branding -->
+      <div class="mt-5 text-center transition-all duration-300" [ngClass]="{'mt-8': modalState === 'setting_up'}">
+        <span class="text-[11px] font-bold text-slate-400 tracking-[0.4em] uppercase">
+          Flow Workforce
+        </span>
+      </div>
+    </div>
+
+  </ng-container>
+
+</p-dialog>
