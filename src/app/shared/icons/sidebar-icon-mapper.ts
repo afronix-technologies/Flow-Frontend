@@ -31,6 +31,7 @@ const SIDEBAR_ICON_MAP: Record<string, string> = {
   notifications: 'pi-bell',
   settings: 'pi-cog',
   sync: 'pi-sync',
+  workforce: 'pi-id-card',
 
   // Submenu items
   search: 'pi-search',
@@ -61,11 +62,29 @@ const FALLBACK_ICON = 'pi-circle';
  * Resolves a sidebar navigation key to its corresponding PrimeIcons class suffix.
  * Returns the class WITHOUT the `pi ` prefix — caller should use `pi ${result}`.
  *
+ * The backend sends compound child keys in the form `{parent}-{child}` (e.g.
+ * `settings-general`, `settings-work-policies`). When an exact match is not
+ * found, the function strips the leading parent segment and retries, so
+ * existing base-key mappings are reused automatically.
+ *
  * @param key - The logical key from the sidebar configuration
  * @returns The PrimeIcons class suffix (e.g. 'pi-home')
  */
 export function getSidebarIcon(key: string): string {
-  return SIDEBAR_ICON_MAP[key] ?? FALLBACK_ICON;
+  if (SIDEBAR_ICON_MAP[key]) {
+    return SIDEBAR_ICON_MAP[key];
+  }
+
+  // Strip the first segment (e.g. "settings-work-policies" → "work-policies")
+  const dashIndex = key.indexOf('-');
+  if (dashIndex !== -1) {
+    const childKey = key.slice(dashIndex + 1);
+    if (SIDEBAR_ICON_MAP[childKey]) {
+      return SIDEBAR_ICON_MAP[childKey];
+    }
+  }
+
+  return FALLBACK_ICON;
 }
 
 /**

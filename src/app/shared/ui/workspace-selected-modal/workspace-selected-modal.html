@@ -8,12 +8,12 @@
 
     <!-- STATE 1: CONFIGURATION SELECTED (CONFIRMED) -->
     <div *ngIf="modalState === 'confirmed'"
-      class="px-6 py-8 flex flex-col items-center text-center bg-white relative animate-fade-in" [@contentAnimation]>
+      class="px-5 py-6 flex flex-col items-center text-center bg-white relative animate-fade-in" [@contentAnimation]>
       <!-- Headers -->
       <h2 class="text-xl font-bold text-slate-900 mb-1 mt-1">Configuration Selected</h2>
 
       <!-- Subtitle & Badge -->
-      <div class="flex items-center justify-center gap-2 mb-6">
+      <div class="flex items-center justify-center gap-2 mb-4">
         <span class="text-[13px] text-slate-500">{{ workspace.title }}</span>
         <span
           class="inline-flex items-center rounded bg-slate-100 text-slate-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
@@ -22,12 +22,12 @@
       </div>
 
       <!-- Features Box -->
-      <div class="w-full bg-slate-50 rounded-2xl p-4 mb-6 text-left border border-slate-100">
-        <ul class="space-y-3">
+      <div class="w-full bg-slate-50 rounded-2xl p-3 mb-4 text-left border border-slate-100">
+        <ul class="space-y-2.5">
           <li *ngFor="let feature of workspace.features" class="flex items-center text-[13px] text-slate-700">
             <div
-              class="mr-3 shrink-0 w-[18px] h-[18px] rounded-full bg-green-500 flex items-center justify-center text-white shadow-sm">
-              <i class="pi pi-check text-[10px] font-bold"></i>
+              class="mr-2.5 shrink-0 w-4 h-4 rounded-full bg-green-500 flex items-center justify-center text-white">
+              <i class="pi pi-check text-[9px]"></i>
             </div>
             {{ feature }}
           </li>
@@ -54,7 +54,7 @@
 
     <!-- STATE 2 & 3: SETTING UP & READY TO GO -->
     <div *ngIf="modalState === 'setting_up' || modalState === 'ready'"
-      class="p-8 sm:px-11 sm:py-10 flex flex-col items-center bg-white relative animate-fade-in transform transition-all duration-300">
+      class="p-5 sm:px-8 sm:py-7 flex flex-col items-center bg-white relative animate-fade-in transform transition-all duration-300">
 
       <!-- Close Button (Visible only in Ready state) -->
       <button (click)="close()"
@@ -64,7 +64,7 @@
       </button>
 
       <!-- Header Content -->
-      <div class="text-center mb-8 w-full mt-2">
+      <div class="text-center mb-5 w-full mt-1">
         <h2 class="text-[1.4rem] font-bold text-slate-900 mb-2 transition-all">
           {{ modalState === 'setting_up' ? 'Setting up ' + workspace.title : 'Ready to go' }}
         </h2>
@@ -75,13 +75,13 @@
       </div>
 
       <!-- Steps List Container -->
-      <div class="w-full bg-slate-50/50 p-6 rounded-[1.25rem] mb-8 border border-slate-100/80 transition-all">
-        <ul class="space-y-5">
-          <li *ngFor="let step of setupSteps" class="flex items-center text-[14.5px] transition-all duration-300">
+      <div class="w-full bg-slate-50/50 p-4 rounded-[1.25rem] mb-5 border border-slate-100/80 transition-all">
+        <ul class="space-y-4">
+          <li *ngFor="let step of setupSteps" class="flex items-center text-[13.5px] transition-all duration-300">
 
             <!-- Icon Indicator -->
             <div
-              class="mr-4 mt-0.5 shrink-0 w-[22px] h-[22px] rounded-full flex items-center justify-center transition-all duration-300"
+              class="mr-3 shrink-0 w-5 h-5 rounded-full flex items-center justify-center transition-all duration-300"
               [ngClass]="{
                    'bg-green-500 text-white': step.status === 'completed',
                    'text-[#f97316]': step.status === 'loading',
@@ -90,10 +90,10 @@
 
               <!-- Completed or Pending Checkmark -->
               <i *ngIf="step.status === 'completed' || step.status === 'pending'"
-                class="pi pi-check text-[11px] font-bold"></i>
+                class="pi pi-check text-[9px]"></i>
 
               <!-- Loading Spinner SVG -->
-              <svg *ngIf="step.status === 'loading'" class="animate-spin w-[22px] h-[22px] text-[#f97316]"
+              <svg *ngIf="step.status === 'loading'" class="animate-spin w-5 h-5 text-[#f97316]"
                 xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
                 <path class="opacity-75" fill="currentColor"

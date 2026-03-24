@@ -12,7 +12,8 @@ import { UiChip } from '@shared/ui/ui-chip/ui-chip';
 import { UiButton } from '@shared/ui/ui-button/ui-button';
 import { UiInput } from '@shared/ui/ui-input/ui-input';
 import { UiSelect, SelectOption } from '@shared/ui/ui-select/ui-select';
-import { UiTable, UiTableHeader, UiTableRow } from '@shared/ui/ui-table/ui-table';
+import { UiTable, UiTableHeader, UiTableRow, UiTableFooter } from '@shared/ui/ui-table/ui-table';
+import { UiTableActionMenu, TableActionItem } from '@shared/ui/ui-table/ui-table-action-menu';
 
 const NIGERIA_HOLIDAYS: PublicHoliday[] = [
   { id: '1', date: '2026-01-01', name: "New Year's Day", type: 'national', enabled: true },
@@ -36,6 +37,8 @@ const NIGERIA_HOLIDAYS: PublicHoliday[] = [
     UiTable,
     UiTableHeader,
     UiTableRow,
+    UiTableFooter,
+    UiTableActionMenu,
   ],
   templateUrl: './public-holidays-section.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -97,6 +100,22 @@ export class PublicHolidaysSection {
     this.holidays.update((list) => [...list, holiday]);
     this.addForm.reset();
     this.showAddForm.set(false);
+  }
+
+  rowActions(holiday: PublicHoliday): TableActionItem[] {
+    return [
+      {
+        label: holiday.enabled ? 'Disable' : 'Enable',
+        icon: holiday.enabled ? 'pi-eye-slash' : 'pi-eye',
+        action: () => this.toggleHoliday(holiday.id),
+      },
+      {
+        label: 'Remove',
+        icon: 'pi-trash',
+        danger: true,
+        action: () => this.removeHoliday(holiday.id),
+      },
+    ];
   }
 
   chipVariant(type: HolidayType): 'orange' | 'default' {

@@ -1,10 +1,12 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DialogModule } from 'primeng/dialog';
 import { animate, style, transition, trigger } from '@angular/animations';
 import { WorkspaceConfig } from '../../../features/dashboard/settings/general-settings-page/components/workspace-config-modal/workspace-config-modal';
+import { AuthService } from '@core/services/auth.service';
+import { WorkspaceService } from '@core/services/settings/workspace.service';
 
-export type ModalState = 'confirmed' | 'setting_up' | 'ready';
+export type ModalState = 'confirmed' | 'setting_up' | 'ready' | 'error';
 export type SetupStepStatus = 'pending' | 'loading' | 'completed';
 
 export interface SetupStep {
@@ -30,27 +32,24 @@ export class WorkspaceSelectedModalComponent {
   @Input() visible = false;
   @Input() workspace: WorkspaceConfig | null | undefined = null;
   @Output() visibleChange = new EventEmitter<boolean>();
-  
-  // Emit when user clicks "Change configuration"
   @Output() changeConfiguration = new EventEmitter<void>();
-
-  // Emit when user clicks "View Details" or "Continue"
   @Output() viewDetails = new EventEmitter<void>();
 
+  private readonly authService = inject(AuthService);
+  private readonly workspaceService = inject(WorkspaceService);
+
   modalState: ModalState = 'confirmed';
-  
+
   setupSteps: SetupStep[] = [
     { label: 'Creating Workspace', status: 'pending' },
     { label: 'Configuring Features', status: 'pending' },
     { label: 'Setting up dashboard', status: 'pending' },
-    { label: 'Informing teams members of new update', status: 'pending' },
+    { label: 'Informing team members of new update', status: 'pending' },
   ];
 
   close() {
     this.visible = false;
     this.visibleChange.emit(this.visible);
-    
-    // Reset state after transition
     setTimeout(() => {
       this.modalState = 'confirmed';
       this.setupSteps.forEach(s => s.status = 'pending');
@@ -63,28 +62,37 @@ export class WorkspaceSelectedModalComponent {
   }
 
   onViewDetails() {
-    // Instead of closing immediately, start the setup flow
-    this.startSetupFlow();
     this.viewDetails.emit();
+    this.startSetupFlow();
   }
 
   startSetupFlow() {
+    const org = this.authService.getCurrentOrganization();
+    if (!org || !this.workspace) return;
+
     this.modalState = 'setting_up';
     this.setupSteps.forEach(s => s.status = 'pending');
-    
+    this.setupSteps[0].status = 'loading';
+
+    this.workspaceService.setOrgWorkspace(org.id, this.workspace.id).subscribe({
+      next: () => this.runStepAnimation(),
+      error: () => {
+        this.modalState = 'error';
+        this.setupSteps[0].status = 'pending';
+      },
+    });
+  }
+
+  private runStepAnimation() {
     let currentStepIndex = 0;
-    this.setupSteps[currentStepIndex].status = 'loading';
 
     const interval = setInterval(() => {
-      // Complete current step
       this.setupSteps[currentStepIndex].status = 'completed';
       currentStepIndex++;
-      
+
       if (currentStepIndex < this.setupSteps.length) {
-        // Start next step
         this.setupSteps[currentStepIndex].status = 'loading';
       } else {
-        // All steps done
         clearInterval(interval);
         setTimeout(() => {
           this.modalState = 'ready';

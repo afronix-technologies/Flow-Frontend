@@ -70,3 +70,29 @@ export interface UpdateRegionalSettingsDto {
 export interface UploadLogoResponse {
   logoUrl: string;
 }
+
+// ---------------------------------------------------------------------------
+// Workspace
+// ---------------------------------------------------------------------------
+
+export interface WorkspacePackageConfig {
+  key: string;
+  name: string;
+  description?: string;
+}
+
+export interface OrgWorkspace {
+  packageKey: string;
+  name?: string;
+}
+
+// ---------------------------------------------------------------------------
+// Features
+// ---------------------------------------------------------------------------
+
+export interface OrgFeature {
+  key: string;
+  name: string;
+  description?: string;
+  enabled: boolean;
+}
