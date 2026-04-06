@@ -1,0 +1,7 @@
+:host {
+  display: block;
+}
+
+.department-card {
+  background: linear-gradient(180deg, #ffffff 0%, #f7fbff 100%);
+}

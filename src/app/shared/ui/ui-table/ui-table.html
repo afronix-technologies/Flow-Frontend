@@ -1,0 +1,167 @@
+<!-- ── Toolbar ───────────────────────────────────────── -->
+@if (searchable() || filterOptions().length) {
+  <div class="flex items-center gap-3 pb-3.5 flex-wrap">
+
+    @if (searchable()) {
+      <div class="relative flex-1 min-w-[200px] max-w-xs">
+        <i class="pi pi-search absolute left-[11px] top-1/2 -translate-y-1/2 text-xs text-slate-400 pointer-events-none"></i>
+        <input
+          class="w-full py-2 pl-8 pr-3 text-[0.8125rem] text-slate-700 bg-slate-50 border border-slate-200 rounded-lg outline-none transition-[border-color,box-shadow] duration-150 focus:border-blue-300 focus:bg-white focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)]"
+          type="text"
+          [placeholder]="searchPlaceholder()"
+          [ngModel]="searchQuery()"
+          (ngModelChange)="onSearchChange($event)" />
+      </div>
+    }
+
+    @if (filterOptions().length) {
+      <div class="flex gap-1.5 flex-wrap">
+        <button type="button"
+          class="px-3.5 py-1.5 text-xs font-medium border rounded-full cursor-pointer transition-all duration-150"
+          [ngClass]="activeFilter() === null
+            ? 'bg-blue-50 border-blue-200 text-blue-600'
+            : 'bg-slate-100 border-transparent text-slate-500 hover:bg-slate-200'"
+          (click)="setFilter(null)">All</button>
+        @for (opt of filterOptions(); track opt.value) {
+          <button type="button"
+            class="px-3.5 py-1.5 text-xs font-medium border rounded-full cursor-pointer transition-all duration-150"
+            [ngClass]="activeFilter() === opt.value
+              ? 'bg-blue-50 border-blue-200 text-blue-600'
+              : 'bg-slate-100 border-transparent text-slate-500 hover:bg-slate-200'"
+            (click)="setFilter(opt.value)">{{ opt.label }}</button>
+        }
+      </div>
+    }
+
+  </div>
+}
+
+<!-- ── Table ─────────────────────────────────────────── -->
+@if (filteredData().length > 0) {
+  <div class="overflow-x-auto">
+    <table class="w-full border-collapse">
+
+      <thead class="ui-thead">
+        <tr>
+          @if (showSerialNumber()) {
+            <th class="w-12 min-w-[48px] py-3 pl-5 pr-3 text-xs font-medium text-slate-400 text-left whitespace-nowrap bg-white">S/N</th>
+          }
+          @if (selectable()) {
+            <th class="w-11 min-w-[44px] p-3 bg-white">
+              <input type="checkbox"
+                class="w-[15px] h-[15px] rounded cursor-pointer accent-blue-600"
+                [checked]="allSelected()"
+                [indeterminate]="someSelected()"
+                (change)="toggleAll($any($event.target).checked)" />
+            </th>
+          }
+          <ng-container [ngTemplateOutlet]="headerTemplate" />
+        </tr>
+      </thead>
+
+      <tbody class="ui-tbody">
+        @for (item of pagedData(); track $index; let i = $index) {
+          @let globalIndex = pageOffset() + i;
+          <tr class="transition-colors"
+            [ngClass]="selectedIndices().has(globalIndex)
+              ? 'bg-blue-50 outline outline-1 outline-blue-200 -outline-offset-1'
+              : i % 2 === 0 ? 'bg-[#eef3fb]' : 'bg-white hover:bg-slate-50'">
+
+            @if (showSerialNumber()) {
+              <td class="w-12 min-w-[48px] py-[0.9375rem] pl-5 pr-3 text-xs font-medium text-slate-400 align-middle">{{ globalIndex + 1 }}</td>
+            }
+            @if (selectable()) {
+              <td class="w-11 min-w-[44px] p-3 align-middle">
+                <input type="checkbox"
+                  class="w-[15px] h-[15px] rounded cursor-pointer accent-blue-600"
+                  [checked]="selectedIndices().has(globalIndex)"
+                  (change)="toggleRow(globalIndex)" />
+              </td>
+            }
+            <ng-container
+              [ngTemplateOutlet]="rowTemplate"
+              [ngTemplateOutletContext]="{ $implicit: item, index: globalIndex, selected: selectedIndices().has(globalIndex) }" />
+          </tr>
+        }
+      </tbody>
+
+      @if (footerTemplate) {
+        <tfoot class="ui-tfoot">
+          <tr class="border-t-2 border-slate-200 bg-white">
+            @if (showSerialNumber()) { <td></td> }
+            @if (selectable()) { <td></td> }
+            <ng-container [ngTemplateOutlet]="footerTemplate" />
+          </tr>
+        </tfoot>
+      }
+
+    </table>
+  </div>
+
+  <!-- ── Selection bar ──────────────────────────────── -->
+  @if (selectable() && selectedIndices().size > 0) {
+    <div class="flex items-center gap-3 px-5 py-2 text-[0.8125rem] text-blue-600 bg-blue-50 border-t border-blue-200">
+      <span>{{ selectedIndices().size }} row{{ selectedIndices().size > 1 ? 's' : '' }} selected</span>
+      <button type="button"
+        class="bg-transparent border-none text-[0.8125rem] text-slate-500 cursor-pointer underline p-0 hover:text-slate-700"
+        (click)="clearSelection()">Clear</button>
+    </div>
+  }
+
+  <!-- ── Pagination ──────────────────────────────────── -->
+  @if (paginate() && totalPages() > 1) {
+    <div class="flex items-center justify-between px-5 py-3 border-t border-slate-100 bg-white flex-wrap gap-2">
+      <span class="text-[0.8rem] text-slate-400">
+        {{ pageOffset() + 1 }}–{{ pageEnd() }} of {{ filteredData().length }}
+      </span>
+
+      <div class="flex items-center gap-1">
+
+        <button type="button"
+          class="inline-flex items-center justify-center min-w-8 h-8 px-1.5 text-[0.8125rem] text-slate-600 bg-transparent border border-transparent rounded-lg cursor-pointer transition-all duration-150 hover:bg-slate-100 hover:border-slate-200 disabled:opacity-35 disabled:cursor-default disabled:hover:bg-transparent! disabled:hover:border-transparent!"
+          [disabled]="currentPage() === 1" (click)="goToPage(1)">
+          <i class="pi pi-angle-double-left"></i>
+        </button>
+
+        <button type="button"
+          class="inline-flex items-center justify-center min-w-8 h-8 px-1.5 text-[0.8125rem] text-slate-600 bg-transparent border border-transparent rounded-lg cursor-pointer transition-all duration-150 hover:bg-slate-100 hover:border-slate-200 disabled:opacity-35 disabled:cursor-default disabled:hover:bg-transparent! disabled:hover:border-transparent!"
+          [disabled]="currentPage() === 1" (click)="goToPage(currentPage() - 1)">
+          <i class="pi pi-angle-left"></i>
+        </button>
+
+        @for (p of pageNumbers(); track p) {
+          <button type="button"
+            class="inline-flex items-center justify-center min-w-8 h-8 px-1.5 text-[0.8125rem] border rounded-lg transition-all duration-150"
+            [ngClass]="p === currentPage()
+              ? 'bg-blue-600 text-white border-blue-600 font-semibold cursor-default'
+              : p === -1
+                ? 'bg-transparent text-slate-600 border-transparent cursor-default'
+                : 'bg-transparent text-slate-600 border-transparent cursor-pointer hover:bg-slate-100 hover:border-slate-200'"
+            [disabled]="p === -1"
+            (click)="p !== -1 && goToPage(p)">
+            {{ p === -1 ? '…' : p }}
+          </button>
+        }
+
+        <button type="button"
+          class="inline-flex items-center justify-center min-w-8 h-8 px-1.5 text-[0.8125rem] text-slate-600 bg-transparent border border-transparent rounded-lg cursor-pointer transition-all duration-150 hover:bg-slate-100 hover:border-slate-200 disabled:opacity-35 disabled:cursor-default disabled:hover:bg-transparent! disabled:hover:border-transparent!"
+          [disabled]="currentPage() === totalPages()" (click)="goToPage(currentPage() + 1)">
+          <i class="pi pi-angle-right"></i>
+        </button>
+
+        <button type="button"
+          class="inline-flex items-center justify-center min-w-8 h-8 px-1.5 text-[0.8125rem] text-slate-600 bg-transparent border border-transparent rounded-lg cursor-pointer transition-all duration-150 hover:bg-slate-100 hover:border-slate-200 disabled:opacity-35 disabled:cursor-default disabled:hover:bg-transparent! disabled:hover:border-transparent!"
+          [disabled]="currentPage() === totalPages()" (click)="goToPage(totalPages())">
+          <i class="pi pi-angle-double-right"></i>
+        </button>
+
+      </div>
+    </div>
+  }
+
+} @else {
+  <ui-empty-state
+    [title]="emptyTitle()"
+    [description]="emptyDescription()"
+    [icon]="emptyIcon()" />
+}

@@ -1,0 +1,32 @@
+ui-table { display: block; }
+
+/*
+  The th/td elements inside the header, body and footer rows are provided
+  by the consumer via ng-template. Tailwind classes can't be applied to them
+  from here, so we style them with scoped descendant selectors.
+*/
+
+.ui-thead th {
+  padding: 0.75rem 1.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #1e293b;
+  text-align: left;
+  white-space: nowrap;
+  background: #ffffff;
+}
+
+.ui-tbody td {
+  padding: 0.9375rem 1.25rem;
+  font-size: 0.8125rem;
+  color: #475569;
+  vertical-align: middle;
+}
+
+.ui-tfoot td {
+  padding: 0.9375rem 1.25rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #1e293b;
+  vertical-align: middle;
+}

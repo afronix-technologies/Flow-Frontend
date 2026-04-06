@@ -1,7 +1,12 @@
 {
   "permissions": {
     "allow": [
-      "Bash(npx ng build:*)"
+      "Bash(npx ng build:*)",
+      "Skill(update-config)",
+      "Skill(update-config:*)"
+    ],
+    "additionalDirectories": [
+      "C:\\Users\\JohnOssai\\.claude"
     ]
   }
 }

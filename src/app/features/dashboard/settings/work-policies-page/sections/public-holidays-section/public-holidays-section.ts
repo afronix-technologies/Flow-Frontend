@@ -12,7 +12,7 @@ import { UiChip } from '@shared/ui/ui-chip/ui-chip';
 import { UiButton } from '@shared/ui/ui-button/ui-button';
 import { UiInput } from '@shared/ui/ui-input/ui-input';
 import { UiSelect, SelectOption } from '@shared/ui/ui-select/ui-select';
-import { UiTable, UiTableHeader, UiTableRow, UiTableFooter } from '@shared/ui/ui-table/ui-table';
+import { UiTable, UiTableHeader, UiTableRow } from '@shared/ui/ui-table/ui-table';
 import { UiTableActionMenu, TableActionItem } from '@shared/ui/ui-table/ui-table-action-menu';
 
 const NIGERIA_HOLIDAYS: PublicHoliday[] = [
@@ -37,7 +37,6 @@ const NIGERIA_HOLIDAYS: PublicHoliday[] = [
     UiTable,
     UiTableHeader,
     UiTableRow,
-    UiTableFooter,
     UiTableActionMenu,
   ],
   templateUrl: './public-holidays-section.html',

@@ -1,13 +1,13 @@
 import {
   Component,
   ChangeDetectionStrategy,
-  HostListener,
   ViewEncapsulation,
+  OnDestroy,
   input,
   signal,
-  ElementRef,
-  inject,
+  computed,
 } from '@angular/core';
+import { NgStyle } from '@angular/common';
 
 export interface TableActionItem {
   label: string;
@@ -19,16 +19,20 @@ export interface TableActionItem {
 @Component({
   selector: 'ui-table-action-menu',
   standalone: true,
+  imports: [NgStyle],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: `
-    <div class="uitam-wrap" (click)="$event.stopPropagation()">
-      <button type="button" class="uitam-trigger" (click)="toggle($event)">
+    <div class="uitam-wrap">
+      <button #triggerBtn type="button" class="uitam-trigger" (click)="toggle(triggerBtn)">
         <i class="pi pi-ellipsis-v"></i>
       </button>
 
-      @if (open()) {
-        <div class="uitam-dropdown" [style.top.px]="dropTop()" [style.left.px]="dropLeft()">
+      @if (showDropdown()) {
+        <div
+          class="uitam-dropdown"
+          [class.uitam-closing]="closing()"
+          [ngStyle]="dropdownPos()">
           @for (item of actions(); track item.label) {
             <button
               type="button"
@@ -46,9 +50,7 @@ export interface TableActionItem {
     </div>
   `,
   styles: [`
-    ui-table-action-menu {
-      display: inline-block;
-    }
+    ui-table-action-menu { display: inline-block; }
 
     .uitam-wrap {
       position: relative;
@@ -66,8 +68,8 @@ export interface TableActionItem {
       background: transparent;
       color: #94a3b8;
       cursor: pointer;
-      transition: background 0.15s, color 0.15s;
       font-size: 0.875rem;
+      transition: background 0.15s, color 0.15s;
     }
 
     .uitam-trigger:hover {
@@ -75,23 +77,36 @@ export interface TableActionItem {
       color: #475569;
     }
 
+    /* ── Dropdown ───────────────────────────────────────── */
     .uitam-dropdown {
       position: fixed;
-      min-width: 172px;
-      background: rgba(248, 250, 255, 0.55);
-      backdrop-filter: blur(20px) saturate(200%) brightness(1.08);
-      -webkit-backdrop-filter: blur(20px) saturate(200%) brightness(1.08);
-      border: 1px solid rgba(203, 213, 255, 0.55);
-      border-top: 1px solid rgba(255, 255, 255, 0.85);
-      border-radius: 14px;
-      box-shadow:
-        0 12px 40px rgba(99, 102, 241, 0.12),
-        0 2px 8px rgba(0, 0, 0, 0.08),
-        inset 0 1px 0 rgba(255, 255, 255, 0.9);
-      z-index: 9999;
+      min-width: 168px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.10);
+      z-index: 1000;
+      overflow: hidden;
       padding: 4px;
+      animation: uitam-fade-in 0.15s ease forwards;
     }
 
+    .uitam-dropdown.uitam-closing {
+      animation: uitam-fade-out 0.12s ease forwards;
+      pointer-events: none;
+    }
+
+    @keyframes uitam-fade-in {
+      from { opacity: 0; transform: scale(0.97); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes uitam-fade-out {
+      from { opacity: 1; }
+      to   { opacity: 0; }
+    }
+
+    /* ── Items ──────────────────────────────────────────── */
     .uitam-item {
       display: flex;
       align-items: center;
@@ -108,55 +123,96 @@ export interface TableActionItem {
       transition: background 0.12s;
     }
 
-    .uitam-item:hover {
-      background: rgba(241, 245, 249, 0.7);
-    }
+    .uitam-item:hover { background: #f8fafc; }
 
-    .uitam-item-icon {
-      font-size: 0.75rem;
-      color: #64748b;
-    }
+    .uitam-item-icon { font-size: 0.75rem; color: #64748b; }
 
-    .uitam-item-danger {
-      color: #ef4444;
-    }
-
-    .uitam-item-danger .uitam-item-icon {
-      color: #ef4444;
-    }
-
-    .uitam-item-danger:hover {
-      background: rgba(254, 242, 242, 0.7);
-    }
+    .uitam-item-danger                  { color: #ef4444; }
+    .uitam-item-danger .uitam-item-icon { color: #ef4444; }
+    .uitam-item-danger:hover            { background: #fef2f2; }
   `],
 })
-export class UiTableActionMenu {
-  actions = input.required<TableActionItem[]>();
+export class UiTableActionMenu implements OnDestroy {
+  private static current: UiTableActionMenu | null = null;
 
-  private readonly el = inject(ElementRef);
+  actions    = input.required<TableActionItem[]>();
+  open       = signal(false);
+  closing    = signal(false);
+  dropdownPos = signal<Record<string, string>>({});
 
-  open     = signal(false);
-  dropTop  = signal(0);
-  dropLeft = signal(0);
+  showDropdown = computed(() => this.open() || this.closing());
 
-  toggle(event: MouseEvent) {
-    if (this.open()) {
-      this.open.set(false);
-      return;
-    }
-    const btn = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    this.dropTop.set(btn.bottom + 6);
-    this.dropLeft.set(btn.right - 172);   // align right edge to button right
-    this.open.set(true);
+  // openUpward is now derived from dropdownPos, kept for compat
+  openUpward = signal(false);
+
+  private readonly CLOSE_MS = 120;
+  private closeTimer: ReturnType<typeof setTimeout> | null = null;
+  private openTimer:  ReturnType<typeof setTimeout> | null = null;
+  private readonly outsideClick = () => this.startClose();
+
+  toggle(btn: HTMLButtonElement) {
+    this.open() ? this.startClose() : this.startOpen(btn);
   }
 
   run(item: TableActionItem) {
     item.action();
-    this.open.set(false);
+    this.startClose();
   }
 
-  @HostListener('document:click')
-  onDocumentClick() {
+  forceClose() {
+    if (this.openTimer)  { clearTimeout(this.openTimer);  this.openTimer  = null; }
+    if (this.closeTimer) { clearTimeout(this.closeTimer); this.closeTimer = null; }
     this.open.set(false);
+    this.closing.set(false);
+    document.removeEventListener('click', this.outsideClick);
+  }
+
+  ngOnDestroy() {
+    if (this.openTimer)  clearTimeout(this.openTimer);
+    if (this.closeTimer) clearTimeout(this.closeTimer);
+    document.removeEventListener('click', this.outsideClick);
+    if (UiTableActionMenu.current === this) UiTableActionMenu.current = null;
+  }
+
+  private startOpen(btn: HTMLButtonElement) {
+    if (this.closeTimer) { clearTimeout(this.closeTimer); this.closeTimer = null; }
+
+    if (UiTableActionMenu.current && UiTableActionMenu.current !== this) {
+      UiTableActionMenu.current.forceClose();
+    }
+    UiTableActionMenu.current = this;
+
+    const rect = btn.getBoundingClientRect();
+    const openUp = window.innerHeight - rect.bottom < 220;
+    this.openUpward.set(openUp);
+
+    // Position the fixed dropdown aligned to the trigger button
+    const pos: Record<string, string> = {
+      right: `${window.innerWidth - rect.right}px`,
+    };
+    if (openUp) {
+      pos['bottom'] = `${window.innerHeight - rect.top + 4}px`;
+    } else {
+      pos['top'] = `${rect.bottom + 4}px`;
+    }
+    this.dropdownPos.set(pos);
+
+    this.closing.set(false);
+    this.open.set(true);
+    this.openTimer = setTimeout(() => {
+      this.openTimer = null;
+      document.addEventListener('click', this.outsideClick, { once: true });
+    }, 0);
+  }
+
+  private startClose() {
+    if (!this.open()) return;
+    document.removeEventListener('click', this.outsideClick);
+    this.closing.set(true);
+    this.closeTimer = setTimeout(() => {
+      this.open.set(false);
+      this.closing.set(false);
+      if (UiTableActionMenu.current === this) UiTableActionMenu.current = null;
+    }, this.CLOSE_MS);
   }
 }
