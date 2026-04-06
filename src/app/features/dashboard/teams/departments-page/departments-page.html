@@ -4,7 +4,10 @@
       [breadcrumbs]="['Settings', 'Teams and Department']"
       description="Manage your organizational structure and role permissions."
     />
-    <ui-button (click)="openModal()">+ Add Department</ui-button>
+    <ui-button (click)="openModal()">
+      <span slot="start" class="pi pi-plus text-sm"></span>
+      Add Department
+    </ui-button>
   </div>
 
   @if (error()) {
@@ -13,7 +16,7 @@
     </div>
   }
 
-  <section class="rounded-[2rem] border border-slate-200 bg-white p-4 sm:p-6">
+  <section class="rounded-[2rem] bg-white p-4 sm:p-6">
     <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
       <div class="inline-flex w-fit rounded-xl border border-slate-200 bg-slate-100 p-1">
         <button
@@ -78,9 +81,9 @@
       } @else if (viewMode() === 'card') {
         <div class="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
           @for (department of visibleDepartments(); track department.id) {
-            <article class="department-card rounded-[1.4rem] border border-slate-200 p-5">
-              <div class="flex items-start justify-between gap-3 pb-3">
-                <h3 class="font-display text-[1.35rem] font-bold text-slate-950">
+            <article class="department-card rounded-[1.2rem] p-5">
+              <div class="flex items-start justify-between gap-3 pb-2">
+                <h3 class="font-display text-[1.25rem] font-bold text-slate-900">
                   {{ department.name }}
                 </h3>
                 <button
@@ -94,50 +97,50 @@
 
               <div class="flex items-center gap-3 rounded-xl bg-white px-3 py-2">
                 <div
-                  class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white"
+                  class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white"
                   [style.background]="department.manager.avatarColor"
                 >
                   {{ initials(department.manager.fullName) }}
                 </div>
                 <div class="min-w-0">
-                  <p class="text-[1.2rem] font-semibold leading-tight text-slate-950">
+                  <p class="text-[1.05rem] font-semibold leading-tight text-slate-950">
                     {{ department.manager.fullName }}
                   </p>
                   <p class="truncate text-sm text-slate-500">{{ department.manager.roleTitle }}</p>
                 </div>
               </div>
 
-              <div class="mt-4 flex items-center gap-4 rounded-xl bg-slate-50 px-4 py-3 text-sm">
+              <div class="divider"></div>
+
+              <div class="flex items-center gap-4 rounded-xl bg-slate-50 px-4 py-3 text-sm">
                 <div class="flex-1">
                   <p class="text-slate-500">Members</p>
-                  <p class="mt-1 text-base font-semibold text-slate-950">{{ department.membersCount }}</p>
+                  <p class="mt-1 text-[0.95rem] font-semibold text-slate-950">{{ department.membersCount }}</p>
                 </div>
                 <div class="flex-1">
                   <p class="text-slate-500">Projects</p>
-                  <p class="mt-1 text-base font-semibold text-slate-950">
+                  <p class="mt-1 text-[0.95rem] font-semibold text-slate-950">
                     {{ department.activeProjectsCount }} active
                   </p>
                 </div>
                 <div class="flex-1">
                   <p class="text-slate-500">This week</p>
-                  <p class="mt-1 text-base font-semibold text-slate-950">
+                  <p class="mt-1 text-[0.95rem] font-semibold text-slate-950">
                     {{ department.weeklyHours | number }} hrs
                   </p>
                 </div>
               </div>
 
-              <div class="mt-4 flex items-end justify-between gap-4">
+              <div class="divider"></div>
+
+              <div class="flex items-end justify-between gap-4">
                 <div class="min-w-0">
-                  <p class="text-sm font-medium text-slate-600">Members Preview</p>
-                  <div class="mt-2 flex items-center">
-                    <div
-                      class="relative"
-                      [style.width.px]="memberStackWidth(previewMembers(department).length)"
-                    >
+                  <p class="text-sm font-semibold text-slate-700">Members Preview</p>
+                  <div class="mt-2 flex flex-wrap items-center gap-2">
+                    <div class="flex items-center">
                       @for (member of previewMembers(department); track member.id; let index = $index) {
                         <div
-                          class="absolute top-0 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white text-[11px] font-semibold text-white"
-                          [style.left.px]="memberLeftOffset(index)"
+                          class="flex h-9 w-9 -ml-2 first:ml-0 items-center justify-center rounded-full border-2 border-white text-[11px] font-semibold text-white"
                           [style.background]="member.avatarColor"
                           [style.zIndex]="20 - index"
                         >
@@ -145,7 +148,7 @@
                         </div>
                       }
                     </div>
-                    <span class="ml-3 text-sm text-slate-500">
+                    <span class="text-sm text-slate-500 whitespace-nowrap">
                       {{ extraMembersLabel(department.extraMembersCount) }}
                     </span>
                   </div>

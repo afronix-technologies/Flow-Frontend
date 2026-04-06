@@ -3,5 +3,12 @@
 }
 
 .department-card {
-  background: linear-gradient(180deg, #ffffff 0%, #f7fbff 100%);
+  background: #f8fafc; /* slate-50 */
+  min-height: 260px;
+}
+
+.divider {
+  height: 1px;
+  background: #e5e7eb;
+  margin: 12px 0;
 }

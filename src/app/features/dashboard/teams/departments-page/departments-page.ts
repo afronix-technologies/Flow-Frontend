@@ -174,15 +174,6 @@ export class DepartmentsPage implements OnInit {
     return count > 0 ? `+${count} more` : 'New team';
   }
 
-  memberLeftOffset(index: number): number {
-    return index * 18;
-  }
-
-  memberStackWidth(count: number): number {
-    if (!count) return 40;
-    return 40 + Math.max(0, count - 1) * 18;
-  }
-
   previewMembers(department: Department): DepartmentMemberPreview[] {
     return department.membersPreview.slice(0, 4);
   }
