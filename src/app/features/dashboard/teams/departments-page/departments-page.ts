@@ -22,6 +22,7 @@ import {
 import { PageHeader } from '@shared/ui/page-header/page-header';
 import { UiButton } from '@shared/ui/ui-button/ui-button';
 import { AddDepartmentModalComponent } from './components/add-department-modal/add-department-modal';
+import { AddMemberModalComponent } from './components/add-member-modal/add-member-modal';
 
 type DepartmentViewMode = 'card' | 'table';
 type DepartmentSortMode = 'name' | 'members' | 'projects';
@@ -29,7 +30,7 @@ type DepartmentSortMode = 'name' | 'members' | 'projects';
 @Component({
   selector: 'app-departments-page',
   standalone: true,
-  imports: [CommonModule, PageHeader, UiButton, AddDepartmentModalComponent],
+  imports: [CommonModule, PageHeader, UiButton, AddDepartmentModalComponent, AddMemberModalComponent],
   templateUrl: './departments-page.html',
   styleUrl: './departments-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -48,6 +49,9 @@ export class DepartmentsPage implements OnInit {
   readonly viewMode = signal<DepartmentViewMode>('card');
   readonly sortMode = signal<DepartmentSortMode>('name');
   readonly isModalOpen = signal(false);
+  readonly menuOpenId = signal<string | null>(null);
+  readonly isAddMemberOpen = signal(false);
+  readonly selectedDeptName = signal<string>('');
 
   readonly visibleDepartments = computed(() => {
     const query = this.searchQuery().trim().toLowerCase();
@@ -95,6 +99,10 @@ export class DepartmentsPage implements OnInit {
     this.loadData();
   }
 
+  toggleMenu(departmentId: string): void {
+    this.menuOpenId.update((current) => (current === departmentId ? null : departmentId));
+  }
+
   loadData(): void {
     const organizationId = this.organizationId();
 
@@ -120,6 +128,11 @@ export class DepartmentsPage implements OnInit {
 
   openModal(): void {
     this.isModalOpen.set(true);
+  }
+
+  openAddMemberModal(departmentName = ''): void {
+    this.selectedDeptName.set(departmentName);
+    this.isAddMemberOpen.set(true);
   }
 
   closeModal(): void {
@@ -176,6 +189,30 @@ export class DepartmentsPage implements OnInit {
 
   previewMembers(department: Department): DepartmentMemberPreview[] {
     return department.membersPreview.slice(0, 4);
+  }
+
+  cardActions() {
+    return [
+      { label: 'View members', icon: 'pi-users', action: 'view' },
+      { label: 'Add members', icon: 'pi-user-plus', action: 'add' },
+      { label: 'Suspend department', icon: 'pi-ban', action: 'suspend', danger: true },
+    ];
+  }
+
+  onMenuAction(action: string, department: Department): void {
+    switch (action) {
+      case 'add':
+        this.openAddMemberModal(department.name);
+        break;
+      default:
+        break;
+    }
+    this.toggleMenu(department.id);
+  }
+
+  closeAddMember(): void {
+    this.isAddMemberOpen.set(false);
+    this.selectedDeptName.set('');
   }
 
   private organizationId(): string {

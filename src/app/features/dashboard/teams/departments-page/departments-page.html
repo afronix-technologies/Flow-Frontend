@@ -4,10 +4,16 @@
       [breadcrumbs]="['Settings', 'Teams and Department']"
       description="Manage your organizational structure and role permissions."
     />
-    <ui-button (click)="openModal()">
-      <span slot="start" class="pi pi-plus text-sm"></span>
-      Add Department
-    </ui-button>
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <ui-button variant="outline" (click)="openAddMemberModal()">
+        <span slot="start" class="pi pi-user-plus text-sm"></span>
+        Add Member
+      </ui-button>
+      <ui-button (click)="openModal()">
+        <span slot="start" class="pi pi-plus text-sm"></span>
+        Add Department
+      </ui-button>
+    </div>
   </div>
 
   @if (error()) {
@@ -86,13 +92,33 @@
                 <h3 class="font-display text-[1.25rem] font-bold text-slate-900">
                   {{ department.name }}
                 </h3>
-                <button
-                  type="button"
-                  class="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-                  aria-label="Department actions"
-                >
-                  <i class="pi pi-ellipsis-v text-sm"></i>
-                </button>
+                <div class="relative">
+                  <button
+                    type="button"
+                    class="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                    aria-label="Department actions"
+                    (click)="toggleMenu(department.id)"
+                  >
+                    <i class="pi pi-ellipsis-v text-sm"></i>
+                  </button>
+                  @if (menuOpenId() === department.id) {
+                    <div
+                      class="absolute right-0 mt-2 w-44 rounded-lg border border-slate-200 bg-white shadow-sm z-20 overflow-hidden"
+                    >
+                      @for (item of cardActions(); track item.label) {
+                        <button
+                          type="button"
+                          class="flex w-full items-center gap-2 px-3 py-2 text-sm text-left transition hover:bg-slate-50"
+                          [class.text-rose-600]="item.danger"
+                          (click)="onMenuAction(item.action, department)"
+                        >
+                          <i class="pi text-xs" [ngClass]="item.icon"></i>
+                          <span>{{ item.label }}</span>
+                        </button>
+                      }
+                    </div>
+                  }
+                </div>
               </div>
 
               <div class="flex items-center gap-3 rounded-xl bg-white px-3 py-2">
@@ -227,4 +253,9 @@
   [saving]="saving()"
   (visibleChange)="closeModal()"
   (saveDepartment)="createDepartment($event)"
+/>
+<app-add-member-modal
+  [visible]="isAddMemberOpen()"
+  [departmentName]="selectedDeptName()"
+  (visibleChange)="closeAddMember()"
 />

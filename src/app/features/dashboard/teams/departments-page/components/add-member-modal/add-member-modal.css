@@ -1,0 +1,155 @@
+.member-modal .p-dialog-content {
+  padding: 0 !important;
+}
+
+.field-error {
+  min-height: 16px;
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 1rem;
+}
+
+.stepper {
+  position: relative;
+}
+
+.stepper::before {
+  content: '';
+  position: absolute;
+  left: 1.05rem;
+  top: 2.25rem;
+  bottom: 2.25rem;
+  width: 2px;
+  background: #cbd5e1;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  background: #ffffff;
+}
+
+.step.active .bullet {
+  background: #3b82f6;
+  color: #ffffff;
+}
+
+.step + .step {
+  margin-top: 1.5rem;
+}
+
+.bullet {
+  display: flex;
+  height: 2.25rem;
+  width: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #2563eb;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.bullet.muted {
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #94a3b8;
+}
+
+.step.muted .bullet i {
+  color: #94a3b8;
+}
+
+.role-card {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 1.5rem;
+  background: #ffffff;
+  padding: 1rem;
+  text-align: left;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.role-card:hover {
+  border-color: #94a3b8;
+}
+
+.role-card-active {
+  border-color: #0f172a;
+}
+
+.role-card-radio {
+  display: flex;
+  height: 2.25rem;
+  width: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid #94a3b8;
+  background: #ffffff;
+}
+
+.role-card-radio-active {
+  border-color: #0f172a;
+}
+
+.role-card-radio-dot {
+  height: 1rem;
+  width: 1rem;
+  border-radius: 9999px;
+  background: #64748b;
+  opacity: 0;
+}
+
+.role-card-radio-dot-active {
+  opacity: 1;
+  background: #0f172a;
+}
+
+.role-card-title {
+  margin-top: 0.875rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.role-card-description {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: #475569;
+}
+
+.role-card-permissions {
+  margin-top: 1rem;
+  border-radius: 1rem;
+  background: #f8fafc;
+  padding: 1rem;
+}
+
+.role-card-permission {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  color: #475569;
+}
+
+.role-card-permission + .role-card-permission {
+  margin-top: 0.625rem;
+}
+
+.notification-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.95rem;
+  color: #475569;
+}
+
+.notification-option input {
+  height: 1.1rem;
+  width: 1.1rem;
+  accent-color: #111827;
+}
