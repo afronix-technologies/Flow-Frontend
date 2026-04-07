@@ -25,12 +25,45 @@
           <i class="text-base" [ngClass]="['pi', metric.icon]"></i>
         </div>
         <p class="text-xs font-medium text-slate-500">{{ metric.label }}</p>
-        <p class="mt-1.5 text-[1.85rem] font-semibold tracking-tight" [class]="metricAccent(metric)">
-          {{ metric.value }}
+        <p class="mt-1.5 text-[1.85rem] font-semibold tracking-tight tabular-nums" [class]="metricAccent(metric)">
+          {{ liveMetricValue(metric.id, metric.value) }}
         </p>
       </article>
     }
   </section>
+
+  @if (roleDefinition().name !== 'employee') {
+  <section class="role-banner">
+    <div class="role-banner__intro">
+      <span class="role-banner__pill">{{ roleDefinition().displayName }}</span>
+      <div>
+        <h3 class="role-banner__title">{{ roleDefinition().displayName }} controls active</h3>
+        <p class="role-banner__description">{{ roleDefinition().description }}</p>
+      </div>
+    </div>
+
+    <div class="role-banner__stats">
+      @if (summaryConfig().showPendingApprovals) {
+        <div class="role-banner__stat">
+          <span class="role-banner__label">Pending approvals</span>
+          <span class="role-banner__value">{{ pendingApprovals().length }}</span>
+        </div>
+      }
+      @if (summaryConfig().showProjectHealth) {
+        <div class="role-banner__stat">
+          <span class="role-banner__label">Project alerts</span>
+          <span class="role-banner__value">{{ projectHealth().length }}</span>
+        </div>
+      }
+      @if (summaryConfig().showBillingSummary) {
+        <div class="role-banner__stat">
+          <span class="role-banner__label">Billable hours</span>
+          <span class="role-banner__value">{{ totalBillableHours() }}</span>
+        </div>
+      }
+    </div>
+  </section>
+  }
 
   <!-- Table section -->
   <section class="space-y-3">
@@ -142,8 +175,8 @@
             @for (day of weekDays(); track day.dateKey) {
               <td class="text-center">
                 <span class="text-xs font-bold tabular-nums"
-                  [class.text-blue-600]="(weekDayTotals()[day.dateKey] ?? 0) > 0"
-                  [class.text-slate-400]="(weekDayTotals()[day.dateKey] ?? 0) === 0"
+                  [class.text-blue-600]="weekDayTotals()[day.dateKey] > 0"
+                  [class.text-slate-400]="weekDayTotals()[day.dateKey] === 0"
                 >{{ weekDayTotalsFormatted()[day.dateKey] }}</span>
               </td>
             }
@@ -358,6 +391,280 @@
 
     </div>
   </section>
+
+  @if (
+    summaryConfig().showTeamLivePanel ||
+    summaryConfig().showPendingApprovals ||
+    summaryConfig().showAttendanceSnapshot ||
+    summaryConfig().showComplianceAlerts ||
+    summaryConfig().showOrgProductivityMetrics ||
+    summaryConfig().showProjectHealth ||
+    summaryConfig().showUserManagementShortcuts ||
+    summaryConfig().showBillingSummary
+  ) {
+  <section class="space-y-3.5">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h3 class="text-base font-semibold tracking-tight text-slate-900">
+          {{ roleDefinition().displayName }} overview
+        </h3>
+        <p class="text-xs text-slate-500">
+          Tailored visibility for {{ roleDefinition().displayName.toLowerCase() }} responsibilities.
+        </p>
+      </div>
+    </div>
+
+    <div class="grid gap-4 xl:grid-cols-12">
+      @if (summaryConfig().showAttendanceSnapshot) {
+      <article class="admin-card xl:col-span-4">
+        <div class="admin-card__header">
+          <div>
+            <h4 class="admin-card__title">Attendance Snapshot</h4>
+            <p class="admin-card__description">Live attendance signals across the organisation.</p>
+          </div>
+        </div>
+
+        <div class="grid gap-2.5 sm:grid-cols-3 xl:grid-cols-1">
+          @for (metric of attendanceSnapshot(); track trackMetric($index, metric)) {
+            <div class="mini-stat">
+              <div class="mini-stat__icon">
+                <i class="pi text-[0.7rem]" [ngClass]="['pi', metric.icon]"></i>
+              </div>
+              <div>
+                <p class="mini-stat__label">{{ metric.label }}</p>
+                <p class="mini-stat__value" [class]="metricAccent(metric)">{{ metric.value }}</p>
+              </div>
+            </div>
+          }
+        </div>
+      </article>
+      }
+
+      @if (summaryConfig().showTeamLivePanel) {
+      <article class="admin-card xl:col-span-4">
+        <div class="admin-card__header">
+          <div>
+            <h4 class="admin-card__title">Team Activity</h4>
+            <p class="admin-card__description">People currently active across ongoing work.</p>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          @for (person of teamLiveMembers(); track trackPerson($index, person)) {
+            <div class="person-row">
+              <div class="person-row__identity">
+                <span class="person-row__avatar">{{ person.fullName.charAt(0) }}</span>
+                <div class="min-w-0">
+                  <p class="person-row__name">{{ person.fullName }}</p>
+                  <p class="person-row__meta">{{ person.roleLabel }}</p>
+                </div>
+              </div>
+              <span class="person-row__pill" [class]="personTone(person)">{{ person.statusLabel }}</span>
+            </div>
+          }
+        </div>
+      </article>
+      }
+
+      @if (summaryConfig().showPendingApprovals) {
+      <article class="admin-card xl:col-span-4">
+        <div class="admin-card__header">
+          <div>
+            <h4 class="admin-card__title">Pending Approvals</h4>
+            <p class="admin-card__description">Requests needing quick review and follow-up.</p>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          @for (person of pendingApprovals(); track trackPerson($index, person)) {
+            <div class="person-row">
+              <div class="person-row__identity">
+                <span class="person-row__avatar person-row__avatar--muted">{{ person.fullName.charAt(0) }}</span>
+                <div class="min-w-0">
+                  <p class="person-row__name">{{ person.fullName }}</p>
+                  <p class="person-row__meta">{{ person.roleLabel }}</p>
+                </div>
+              </div>
+              <span class="person-row__pill" [class]="personTone(person)">{{ person.statusLabel }}</span>
+            </div>
+          }
+        </div>
+      </article>
+      }
+
+      @if (summaryConfig().showComplianceAlerts) {
+      <article class="admin-card xl:col-span-5">
+        <div class="admin-card__header">
+          <div>
+            <h4 class="admin-card__title">Compliance Alerts</h4>
+            <p class="admin-card__description">Items that may need HR or manager intervention.</p>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          @for (alert of complianceAlerts(); track trackAlert($index, alert)) {
+            <div class="alert-row">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <p class="truncate text-sm font-semibold text-slate-900">{{ alert.title }}</p>
+                  <span class="rounded-full px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.08em]"
+                    [class]="alertTone(alert)">
+                    {{ alert.severity }}
+                  </span>
+                </div>
+                <p class="mt-1 text-xs leading-relaxed text-slate-500">{{ alert.detail }}</p>
+              </div>
+            </div>
+          }
+        </div>
+      </article>
+      }
+
+      @if (summaryConfig().showOrgProductivityMetrics) {
+      <article class="admin-card xl:col-span-7">
+        <div class="admin-card__header">
+          <div>
+            <h4 class="admin-card__title">Organisation Productivity</h4>
+            <p class="admin-card__description">Billable versus non-billable performance across all projects.</p>
+          </div>
+        </div>
+
+        @if (productivityBreakdown(); as productivity) {
+          <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <div class="mini-stat mini-stat--plain">
+              <p class="mini-stat__label">Billable Hours</p>
+              <p class="mini-stat__value text-emerald-600">{{ productivity.billableHours }}</p>
+            </div>
+            <div class="mini-stat mini-stat--plain">
+              <p class="mini-stat__label">Non-billable Hours</p>
+              <p class="mini-stat__value text-slate-700">{{ productivity.nonBillableHours }}</p>
+            </div>
+            <div class="mini-stat mini-stat--plain">
+              <p class="mini-stat__label">Utilization</p>
+              <p class="mini-stat__value text-blue-600">{{ productivity.utilizationRate }}</p>
+            </div>
+            <div class="mini-stat mini-stat--plain">
+              <p class="mini-stat__label">Active Projects</p>
+              <p class="mini-stat__value text-slate-900">{{ productivity.activeProjects }}</p>
+            </div>
+          </div>
+
+          <div class="mt-4 space-y-2">
+            <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+              <span>Billable workload share</span>
+              <span>{{ productivity.utilizationRate }}</span>
+            </div>
+            <div class="h-2 rounded-full bg-slate-100">
+              <div class="h-full rounded-full bg-blue-500" [style.width]="productivity.utilizationRate"></div>
+            </div>
+          </div>
+        }
+      </article>
+      }
+
+      @if (summaryConfig().showProjectHealth) {
+      <article class="admin-card xl:col-span-6">
+        <div class="admin-card__header">
+          <div>
+            <h4 class="admin-card__title">Project Health</h4>
+            <p class="admin-card__description">Projects with no activity this week or requiring attention.</p>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          @for (item of projectHealth(); track trackProjectHealth($index, item)) {
+            <div class="stack-row">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <p class="truncate text-sm font-semibold text-slate-900">{{ item.name }}</p>
+                  <span class="rounded-full px-2 py-0.5 text-[0.65rem] font-semibold" [class]="projectHealthTone(item)">
+                    {{ item.statusLabel }}
+                  </span>
+                </div>
+                <p class="mt-1 text-xs text-slate-500">{{ item.clientName }}</p>
+              </div>
+              <p class="text-xs font-medium text-slate-500">{{ item.lastActivityLabel }}</p>
+            </div>
+          }
+        </div>
+      </article>
+      }
+
+      @if (summaryConfig().showUserManagementShortcuts) {
+      <article class="admin-card xl:col-span-6">
+        <div class="admin-card__header">
+          <div>
+            <h4 class="admin-card__title">User Management Shortcuts</h4>
+            <p class="admin-card__description">Quick access to add or remove employees from projects.</p>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          @for (item of projectStaffShortcuts(); track trackShortcut($index, item)) {
+            <div class="space-y-2.5 rounded-2xl bg-slate-50 p-3">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <p class="text-sm font-semibold text-slate-900">{{ item.projectName }}</p>
+                  <p class="mt-1 text-xs text-slate-500">
+                    {{ item.assignedMembers }} assigned
+                    <span class="text-slate-300">•</span>
+                    {{ item.openSlots }} open slot{{ item.openSlots !== 1 ? 's' : '' }}
+                  </p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <ui-button variant="outline" size="sm">Remove</ui-button>
+                  <ui-button variant="primary" size="sm">Add Member</ui-button>
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-[0.7rem] font-medium text-slate-500">
+                  <span>Coverage</span>
+                  <span>{{ item.assignedMembers }}/{{ item.assignedMembers + item.openSlots }}</span>
+                </div>
+                <div class="h-2 rounded-full bg-white">
+                  <div class="h-full rounded-full bg-slate-900" [style.width]="staffCoverageWidth(item)"></div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </article>
+      }
+
+      @if (summaryConfig().showBillingSummary) {
+      <article class="admin-card xl:col-span-12">
+        <div class="admin-card__header">
+          <div>
+            <h4 class="admin-card__title">Billing Summary</h4>
+            <p class="admin-card__description">Total billable hours across all clients for the active period.</p>
+          </div>
+          <div class="rounded-2xl bg-blue-50 px-3 py-2 text-right">
+            <p class="text-[0.65rem] font-semibold uppercase tracking-[0.08em] text-blue-600">Total billable</p>
+            <p class="text-lg font-semibold tracking-tight text-slate-900">{{ totalBillableHours() }}</p>
+          </div>
+        </div>
+
+        <div class="grid gap-3 md:grid-cols-3">
+          @for (item of billingSummary(); track trackById($index, item)) {
+            <div class="rounded-2xl bg-slate-50 p-3">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <p class="text-sm font-semibold text-slate-900">{{ item.clientName }}</p>
+                  <p class="mt-1 text-xs text-slate-500">{{ item.periodLabel }}</p>
+                </div>
+                <span class="rounded-full bg-white px-2.5 py-1 text-[0.7rem] font-semibold text-slate-700">
+                  {{ item.billableHours }}
+                </span>
+              </div>
+            </div>
+          }
+        </div>
+      </article>
+      }
+    </div>
+  </section>
+  }
 
   <!-- Bottom cards -->
   <section class="grid gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(280px,0.9fr)]">

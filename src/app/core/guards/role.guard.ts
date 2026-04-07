@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 
-import { AuthService } from '@core/services/auth.service';
+import { RbacService } from '@core/services/rbac.service';
 
 /**
  * Factory that creates a guard restricting access to specific roles.
@@ -20,15 +20,10 @@ import { AuthService } from '@core/services/auth.service';
  */
 export function roleGuard(...allowedRoles: string[]): CanActivateFn {
   return () => {
-    const authService = inject(AuthService);
+    const rbacService = inject(RbacService);
     const router = inject(Router);
 
-    const user = authService.getCurrentUser();
-    const userRole = user?.role?.toUpperCase() ?? '';
-
-    const normalised = allowedRoles.map((r) => r.toUpperCase());
-
-    if (normalised.includes(userRole)) {
+    if (rbacService.hasAnyBackendRole(...allowedRoles)) {
       return true;
     }
 

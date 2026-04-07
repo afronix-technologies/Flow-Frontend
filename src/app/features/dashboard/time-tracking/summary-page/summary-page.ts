@@ -10,8 +10,16 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-import { TimeTrackingEntry, TimeTrackingMetric } from '@core/models/time-tracking.models';
-import { TimeTrackingSummary } from '@core/models/time-tracking.models';
+import {
+  ComplianceAlert,
+  ProjectHealthItem,
+  ProjectStaffShortcut,
+  TimeTrackingEntry,
+  TimeTrackingMetric,
+  TimeTrackingPerson,
+  TimeTrackingSummary,
+} from '@core/models/time-tracking.models';
+import { RbacService } from '@core/services/rbac.service';
 import { TimeTrackingService } from '@core/services/time-tracking/time-tracking.service';
 import { parseDurationToMins, formatMins } from '@core/utils/time-format.utils';
 import { UiButton } from '@shared/ui/ui-button/ui-button';
@@ -46,6 +54,7 @@ import { EntryTimerService } from './services/entry-timer.service';
 })
 export class SummaryPage {
   private readonly timeTrackingService = inject(TimeTrackingService);
+  private readonly rbacService = inject(RbacService);
   private readonly elementRef = inject(ElementRef<HTMLElement>);
   protected readonly timer = inject(EntryTimerService);
 
@@ -61,10 +70,20 @@ export class SummaryPage {
   protected readonly editEntry            = signal<TimeTrackingEntry | null>(null);
 
   // ── Server data ───────────────────────────────────────
-  private readonly summary = signal<TimeTrackingSummary | null>(null);
+  protected readonly summary = signal<TimeTrackingSummary | null>(null);
 
   // ── Derived ───────────────────────────────────────────
+  protected readonly roleDefinition = computed(() => this.rbacService.getCurrentDefinition());
+  protected readonly summaryConfig = computed(() => this.rbacService.getSummaryPageConfig());
   protected readonly metricCards      = computed(() => this.summary()?.metrics ?? []);
+  protected readonly attendanceSnapshot = computed(() => this.summary()?.attendanceSnapshot ?? []);
+  protected readonly teamLiveMembers = computed(() => this.summary()?.teamLiveMembers ?? []);
+  protected readonly pendingApprovals = computed(() => this.summary()?.pendingApprovals ?? []);
+  protected readonly complianceAlerts = computed(() => this.summary()?.complianceAlerts ?? []);
+  protected readonly projectHealth = computed(() => this.summary()?.projectHealth ?? []);
+  protected readonly projectStaffShortcuts = computed(() => this.summary()?.projectStaffShortcuts ?? []);
+  protected readonly billingSummary = computed(() => this.summary()?.billingSummary ?? []);
+  protected readonly productivityBreakdown = computed(() => this.summary()?.productivityBreakdown ?? null);
   protected readonly entries          = computed(() => {
     const key = this.selectedDate() ? this.dateKey(this.selectedDate()!) : null;
     return (this.summary()?.entries ?? []).filter((e) => e.entryDate === key);
@@ -138,6 +157,35 @@ export class SummaryPage {
     return result;
   });
 
+  protected readonly liveMetrics = computed(() => {
+    const entries = this.entries();
+
+    let totalSecs    = 0;
+    let billableSecs = 0;
+
+    for (const entry of entries) {
+      const secs = this.timer.entrySeconds(entry);
+      totalSecs += secs;
+      if (entry.billingType === 'Billable') billableSecs += secs;
+    }
+
+    const runningCount   = entries.filter((e) => this.timer.isRunning(e.id)).length;
+    const billableCount  = entries.filter((e) => e.billingType === 'Billable').length;
+    const productivity   = totalSecs > 0 ? Math.round((billableSecs / totalSecs) * 100) : 0;
+    const totalHrs       = totalSecs / 3600;
+
+    return {
+      projects:     String(runningCount),
+      hours:        totalSecs < 60
+                      ? `${totalSecs}s`
+                      : totalHrs < 1
+                        ? `${Math.floor(totalSecs / 60)}mins`
+                        : `${totalHrs.toFixed(1)}hrs`,
+      billable:     String(billableCount),
+      productivity: `${productivity}%`,
+    };
+  });
+
   protected readonly entryTotals = computed(() => {
     const all = this.entries();
     const total    = all.reduce((s, e) => s + parseDurationToMins(e.duration), 0);
@@ -149,6 +197,14 @@ export class SummaryPage {
       nonBillable: formatMins(total - billable),
       count: all.length,
     };
+  });
+
+  protected readonly totalBillableHours = computed(() => {
+    const totalMinutes = this.billingSummary().reduce(
+      (sum, item) => sum + parseDurationToMins(item.billableHours),
+      0,
+    );
+    return formatMins(totalMinutes);
   });
 
   constructor() {
@@ -185,12 +241,16 @@ export class SummaryPage {
     }
   }
 
+  protected stopEntry(entryId: string): void {
+    this.timer.stop(entryId);
+  }
+
   protected toggleCalendar(event: Event): void {
     event.stopPropagation();
     this.isCalendarOpen.update((v) => !v);
   }
 
-  protected onDateSelected(date: Date | null): void {
+  protected onDateChange(date: Date | null): void {
     if (!date) return;
     this.selectedDate.set(date);
     this.isCalendarOpen.set(false);
@@ -218,11 +278,60 @@ export class SummaryPage {
       : 'bg-slate-100 text-slate-600';
   }
 
+  protected personTone(person: TimeTrackingPerson): string {
+    return person.accentClass ?? 'bg-slate-100 text-slate-700';
+  }
+
+  protected alertTone(alert: ComplianceAlert): string {
+    switch (alert.severity) {
+      case 'high':
+        return 'bg-rose-50 text-rose-700';
+      case 'medium':
+        return 'bg-amber-50 text-amber-700';
+      default:
+        return 'bg-slate-100 text-slate-600';
+    }
+  }
+
+  protected projectHealthTone(item: ProjectHealthItem): string {
+    return item.statusLabel.toLowerCase().includes('risk')
+      ? 'bg-rose-50 text-rose-700'
+      : 'bg-amber-50 text-amber-700';
+  }
+
+  protected staffCoverageWidth(item: ProjectStaffShortcut): string {
+    const total = item.assignedMembers + item.openSlots;
+    if (total <= 0) return '0%';
+    return `${Math.round((item.assignedMembers / total) * 100)}%`;
+  }
+
+  protected liveMetricValue(metricId: string, fallback: string): string {
+    const live = this.liveMetrics();
+    return (live as Record<string, string>)[metricId] ?? fallback;
+  }
+
   protected entryStatusLabel(entryId: string): string {
     return this.timer.isRunning(entryId) ? 'Running' : 'Not Started';
   }
 
+  protected isRunning(entryId: string): boolean {
+    return this.timer.isRunning(entryId);
+  }
+
+  protected entryDuration(entry: TimeTrackingEntry): string {
+    return this.timer.entryDuration(entry);
+  }
+
+  protected tooltipFor(entryId: string): string | null {
+    return this.timer.tooltipFor(entryId);
+  }
+
   protected trackById(_i: number, item: { id: string }): string { return item.id; }
+  protected trackMetric(_i: number, item: TimeTrackingMetric): string { return item.id; }
+  protected trackPerson(_i: number, item: TimeTrackingPerson): string { return item.id; }
+  protected trackAlert(_i: number, item: ComplianceAlert): string { return item.id; }
+  protected trackProjectHealth(_i: number, item: ProjectHealthItem): string { return item.id; }
+  protected trackShortcut(_i: number, item: ProjectStaffShortcut): string { return item.id; }
 
   // ── Private helpers ───────────────────────────────────
 

@@ -61,13 +61,16 @@ export class EntryTimerService implements OnDestroy {
     return this.durationOverrides().get(entry.id) ?? entry.duration;
   }
 
-  tooltipFor(entryId: string): string | null {
-    return this.stoppedTooltips().get(entryId) ?? null;
+  /** Returns the current elapsed seconds for an entry — running, overridden, or static. */
+  entrySeconds(entry: TimeTrackingEntry): number {
+    const running = this.runningEntries().get(entry.id);
+    if (running !== undefined) return running;
+    const override = this.durationOverrides().get(entry.id);
+    return parseDurationToMins(override ?? entry.duration) * 60;
   }
 
-  /** Pre-seeds elapsed time from an entry's stored duration (for the modal). */
-  initialSecondsFor(entry: TimeTrackingEntry): number {
-    return parseDurationToMins(entry.duration) * 60;
+  tooltipFor(entryId: string): string | null {
+    return this.stoppedTooltips().get(entryId) ?? null;
   }
 
   private ensureTimer(): void {

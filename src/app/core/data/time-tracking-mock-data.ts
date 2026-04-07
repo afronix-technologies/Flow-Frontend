@@ -21,6 +21,11 @@ export const TIME_TRACKING_SUMMARY_MOCK: TimeTrackingSummary = {
       accentClass: 'text-rose-500',
     },
   ],
+  attendanceSnapshot: [
+    { id: 'clocked-in', label: 'Clocked In Now', value: '42', icon: 'pi-users' },
+    { id: 'late', label: 'Late Clock-ins', value: '6', icon: 'pi-exclamation-circle', accentClass: 'text-amber-500' },
+    { id: 'conflicts', label: 'Attendance Conflicts', value: '3', icon: 'pi-shield', accentClass: 'text-rose-500' },
+  ],
   quickActions: [
     { value: 'quick-actions', label: 'Quick Actions' },
     { value: 'resume-last-task', label: 'Resume last task' },
@@ -84,6 +89,42 @@ export const TIME_TRACKING_SUMMARY_MOCK: TimeTrackingSummary = {
       billingType: 'Non Billable',
       status: 'idle',
     },
+  ],
+  teamLiveMembers: [
+    { id: 'live-1', fullName: 'Grace Adeyemi', roleLabel: 'HR Lead', statusLabel: 'Clocked in 08:02', accentClass: 'bg-emerald-50 text-emerald-700' },
+    { id: 'live-2', fullName: 'James Paul', roleLabel: 'Engineering Manager', statusLabel: 'In meeting', accentClass: 'bg-blue-50 text-blue-700' },
+    { id: 'live-3', fullName: 'Deborah Johnson', roleLabel: 'Marketing Lead', statusLabel: 'Reviewing tasks', accentClass: 'bg-violet-50 text-violet-700' },
+  ],
+  pendingApprovals: [
+    { id: 'approval-1', fullName: 'Joseph Martins', roleLabel: 'IT & Infrastructure', statusLabel: 'Timesheet pending', accentClass: 'bg-amber-50 text-amber-700' },
+    { id: 'approval-2', fullName: 'Chinedu Okafor', roleLabel: 'Customer Support', statusLabel: 'Overtime request', accentClass: 'bg-rose-50 text-rose-700' },
+    { id: 'approval-3', fullName: 'Tunde Lawal', roleLabel: 'Product', statusLabel: 'Leave overlap flagged', accentClass: 'bg-slate-100 text-slate-600' },
+  ],
+  complianceAlerts: [
+    { id: 'alert-1', title: 'Missing time logs', detail: '4 employees have under 6 logged hours today.', severity: 'medium' },
+    { id: 'alert-2', title: 'Overtime threshold', detail: 'Engineering exceeded overtime threshold by 12%.', severity: 'high' },
+    { id: 'alert-3', title: 'Attendance mismatch', detail: '3 users are clocked in without active tasks.', severity: 'low' },
+  ],
+  productivityBreakdown: {
+    billableHours: '182.4hrs',
+    nonBillableHours: '61.8hrs',
+    utilizationRate: '75%',
+    activeProjects: 14,
+  },
+  projectHealth: [
+    { id: 'health-1', name: 'Client Onboarding Portal', clientName: 'MoniePoint', lastActivityLabel: 'No activity for 6 days', statusLabel: 'Needs attention' },
+    { id: 'health-2', name: 'Payments Reconciliation', clientName: 'GTBank', lastActivityLabel: 'No activity for 9 days', statusLabel: 'At risk' },
+    { id: 'health-3', name: 'Internal HR Dashboard', clientName: 'Afronix', lastActivityLabel: 'No activity for 5 days', statusLabel: 'Needs attention' },
+  ],
+  projectStaffShortcuts: [
+    { id: 'staff-1', projectName: 'Google-Marketing Development', assignedMembers: 6, openSlots: 2 },
+    { id: 'staff-2', projectName: '3123-Nigeria Integrated System', assignedMembers: 8, openSlots: 1 },
+    { id: 'staff-3', projectName: 'Customer Portal Refresh', assignedMembers: 4, openSlots: 3 },
+  ],
+  billingSummary: [
+    { id: 'bill-1', clientName: 'Flutterwave', billableHours: '72.5hrs', periodLabel: 'This period' },
+    { id: 'bill-2', clientName: 'MoniePoint', billableHours: '54.2hrs', periodLabel: 'This period' },
+    { id: 'bill-3', clientName: 'GTBank', billableHours: '39.8hrs', periodLabel: 'This period' },
   ],
   ctaTitle: 'Make sure to fill your timesheet today John',
   ctaDescription: 'We will send a project request to your organization',

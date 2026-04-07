@@ -33,12 +33,36 @@ export interface AuthResponseDto {
 /**
  * Simplified User response object from API
  */
+export interface UserRolePermission {
+  id: string;
+  code: string;
+  module: string;
+  action: string;
+  description: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UserRole {
+  id: string;
+  name: string;
+  displayName: string;
+  description: string;
+  isDefault: boolean;
+  isSystemRole: boolean;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+  permissions?: UserRolePermission[];
+}
+
 export interface UserResponse {
   id: string;
   email: string;
   firstName: string;
   lastName: string;
-  role: string;
+  role: string | UserRole;
 }
 
 /**

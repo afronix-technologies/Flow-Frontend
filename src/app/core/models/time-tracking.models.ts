@@ -6,6 +6,50 @@ export interface TimeTrackingMetric {
   accentClass?: string;
 }
 
+export interface TimeTrackingPerson {
+  id: string;
+  fullName: string;
+  roleLabel: string;
+  statusLabel: string;
+  accentClass?: string;
+}
+
+export interface ProductivityBreakdown {
+  billableHours: string;
+  nonBillableHours: string;
+  utilizationRate: string;
+  activeProjects: number;
+}
+
+export interface ComplianceAlert {
+  id: string;
+  title: string;
+  detail: string;
+  severity: 'low' | 'medium' | 'high';
+}
+
+export interface ProjectHealthItem {
+  id: string;
+  name: string;
+  clientName: string;
+  lastActivityLabel: string;
+  statusLabel: string;
+}
+
+export interface ProjectStaffShortcut {
+  id: string;
+  projectName: string;
+  assignedMembers: number;
+  openSlots: number;
+}
+
+export interface BillingSummaryItem {
+  id: string;
+  clientName: string;
+  billableHours: string;
+  periodLabel: string;
+}
+
 export interface TimeTrackingEntry {
   id: string;
   entryDate: string;
@@ -22,10 +66,18 @@ export interface TimeTrackingSummary {
   currentDate: string;
   currentDateLabel: string;
   metrics: TimeTrackingMetric[];
+  attendanceSnapshot: TimeTrackingMetric[];
   quickActions: TimeTrackingOption[];
   taskViews: TimeTrackingOption[];
   startTaskProjects: TimeTrackingOption[];
   entries: TimeTrackingEntry[];
+  teamLiveMembers: TimeTrackingPerson[];
+  pendingApprovals: TimeTrackingPerson[];
+  complianceAlerts: ComplianceAlert[];
+  productivityBreakdown: ProductivityBreakdown;
+  projectHealth: ProjectHealthItem[];
+  projectStaffShortcuts: ProjectStaffShortcut[];
+  billingSummary: BillingSummaryItem[];
   ctaTitle: string;
   ctaDescription: string;
   ctaActionLabel: string;
