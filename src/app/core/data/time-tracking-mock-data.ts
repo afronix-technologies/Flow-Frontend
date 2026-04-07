@@ -29,8 +29,8 @@ export const TIME_TRACKING_SUMMARY_MOCK: TimeTrackingSummary = {
   ],
   taskViews: [
     { value: 'list', label: 'List' },
-    { value: 'day', label: 'Day', disabled: true },
-    { value: 'week', label: 'Week', disabled: true },
+    { value: 'day', label: 'Day' },
+    { value: 'week', label: 'Week' },
     { value: 'calendar', label: 'Calendar', disabled: true },
   ],
   startTaskProjects: [

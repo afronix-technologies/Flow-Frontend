@@ -1,0 +1,96 @@
+<p-dialog
+  [visible]="visible()"
+  (visibleChange)="close()"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  [showHeader]="false"
+  appendTo="body"
+  styleClass="edit-entry-modal overflow-hidden !rounded-[2rem] border border-slate-200 shadow-lg"
+  [style]="{ width: '92vw', maxWidth: '34rem' }"
+  contentStyleClass="!p-0 bg-white"
+  maskStyleClass="bg-slate-950/40 backdrop-blur-[3px]"
+>
+  @if (entry(); as e) {
+    <div class="px-5 py-5 sm:px-6 sm:py-6 space-y-4">
+
+      <!-- Title -->
+      <h2 class="text-[1.35rem] font-bold text-slate-900 leading-snug tracking-tight">
+        Edit Entry for {{ entryDateLabel() }}
+      </h2>
+
+      <!-- Select Project -->
+      <div class="space-y-1.5">
+        <label class="text-sm font-semibold text-slate-800">Select Project</label>
+        <ui-select
+          [options]="projectOptions()"
+          placeholder="Choose a project"
+          [ngModel]="selectedProject()"
+          (ngModelChange)="selectedProject.set($event)"
+        />
+      </div>
+
+      <!-- Default Project info box -->
+      <div class="rounded-2xl bg-slate-50 border border-slate-100 px-4 py-3 space-y-0.5">
+        <p class="text-[0.7rem] font-semibold text-slate-400 uppercase tracking-wider">Default Project</p>
+        <p class="text-sm font-semibold text-slate-900">{{ e.projectName }}</p>
+        <p class="text-xs text-slate-500 leading-snug">{{ e.taskSummary }}</p>
+      </div>
+
+      <!-- Additional Notes + Time Recording -->
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-start">
+
+        <!-- Additional Notes -->
+        <div class="flex-1 space-y-1.5">
+          <label class="text-sm font-semibold text-slate-800">Additional Notes</label>
+          <textarea
+            rows="4"
+            placeholder="Enter notes for this log"
+            [ngModel]="notes()"
+            (ngModelChange)="notes.set($event)"
+            class="w-full resize-none rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-4 focus:ring-blue-100"
+          ></textarea>
+        </div>
+
+        <!-- Time Recording -->
+        <div class="space-y-1.5">
+          <label class="text-sm font-semibold text-slate-800">Time Recording</label>
+          <div class="flex items-center gap-2">
+            <div class="flex h-[6.5rem] w-[5.5rem] items-center justify-center rounded-2xl border border-slate-200 bg-white">
+              <input
+                type="number"
+                min="0"
+                max="23"
+                [ngModel]="hours()"
+                (ngModelChange)="hours.set($event)"
+                class="w-full bg-transparent text-center text-[2rem] font-semibold text-slate-900 outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              />
+            </div>
+            <div class="flex h-[6.5rem] w-[5.5rem] items-center justify-center rounded-2xl border border-slate-200 bg-white">
+              <input
+                type="number"
+                min="0"
+                max="59"
+                [ngModel]="minutes()"
+                (ngModelChange)="minutes.set($event)"
+                class="w-full bg-transparent text-center text-[2rem] font-semibold text-slate-900 outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:items-center">
+        <ui-button variant="outline" [fullWidth]="true" (click)="close()">
+          Cancel
+        </ui-button>
+        <ui-button variant="primary" [fullWidth]="true" (click)="submit()">
+          Update
+        </ui-button>
+      </div>
+
+    </div>
+  }
+</p-dialog>
