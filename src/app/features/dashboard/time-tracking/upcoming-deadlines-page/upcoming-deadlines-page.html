@@ -1,0 +1,70 @@
+@if (overview(); as data) {
+<div class="space-y-4 lg:space-y-5">
+  <page-header [breadcrumbs]="data.breadcrumbs" [description]="data.description" />
+
+  <section class="grid gap-3 md:grid-cols-3">
+    @for (metric of metrics(); track trackMetric($index, metric)) {
+    <article class="rounded-[1.35rem] bg-white p-4">
+      <div class="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+        <i [ngClass]="['pi', metric.icon]"></i>
+      </div>
+      <p class="text-xs font-medium text-slate-500">{{ metric.label }}</p>
+      <p class="mt-1.5 text-[1.85rem] font-semibold tracking-tight text-slate-900">{{ metric.value }}</p>
+    </article>
+    }
+  </section>
+
+  <section class="rounded-[1.35rem] border border-slate-100 bg-white p-4">
+    <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div>
+        <h2 class="text-xl font-semibold tracking-tight text-slate-900">Upcoming Deadlines</h2>
+        <p class="mt-1 text-xs text-slate-500">Review urgent deadlines and time-sensitive work across the team.</p>
+      </div>
+
+      <div class="flex gap-3">
+        <ui-button [variant]="'outline'" [size]="'sm'">Calendar View</ui-button>
+        <ui-button [variant]="'primary'" [size]="'sm'">Create Reminder</ui-button>
+      </div>
+    </div>
+
+    <div class="space-y-3">
+      @for (request of requests(); track trackRequest($index, request)) {
+      <article class="rounded-[1rem] border border-slate-100 bg-slate-50 p-4">
+        <div class="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-center gap-3">
+              <h3 class="text-base font-semibold text-slate-900">{{ request.employeeName }}</h3>
+              <span class="rounded-full bg-white px-2.5 py-1 text-[0.7rem] font-semibold text-slate-500">
+                {{ request.department }}
+              </span>
+              <span class="rounded-full px-2.5 py-1 text-[0.7rem] font-semibold" [class]="statusClass(request.status)">
+                {{ request.status }}
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 text-xs text-slate-500">
+              <span>{{ request.requestType }}</span>
+              <span class="h-1 w-1 rounded-full bg-slate-300"></span>
+              <span>{{ request.submittedAt }}</span>
+            </div>
+
+            <p class="max-w-2xl text-xs text-slate-600">{{ request.summary }}</p>
+          </div>
+
+          <div class="flex gap-3">
+            <ui-button [variant]="'outline'" [size]="'sm'">Snooze</ui-button>
+            <ui-button [variant]="'primary'" [size]="'sm'">Open</ui-button>
+          </div>
+        </div>
+      </article>
+      }
+    </div>
+  </section>
+</div>
+} @else {
+<div class="grid gap-4 md:grid-cols-3">
+  @for (_card of [1, 2, 3]; track $index) {
+  <div class="h-40 animate-pulse rounded-[1.75rem] bg-slate-100"></div>
+  }
+</div>
+}

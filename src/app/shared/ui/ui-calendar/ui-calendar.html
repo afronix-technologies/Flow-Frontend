@@ -1,0 +1,35 @@
+<div class="ui-calendar">
+  <div class="ui-calendar__header">
+    <h3 class="ui-calendar__title">{{ monthLabel() }}</h3>
+
+    <div class="ui-calendar__actions">
+      <button type="button" class="ui-calendar__nav" (click)="goToPreviousMonth()" aria-label="Previous month">
+        <i class="pi pi-arrow-left"></i>
+      </button>
+      <button type="button" class="ui-calendar__nav" (click)="goToNextMonth()" aria-label="Next month">
+        <i class="pi pi-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="ui-calendar__weekdays">
+    @for (label of weekdayLabels; track $index) {
+      <span class="ui-calendar__weekday">{{ label }}</span>
+    }
+  </div>
+
+  <div class="ui-calendar__grid">
+    @for (cell of cells(); track cell.date.toISOString()) {
+      <button
+        type="button"
+        class="ui-calendar__day"
+        [class.ui-calendar__day--muted]="!cell.isCurrentMonth"
+        [class.ui-calendar__day--selected]="cell.isSelected"
+        [class.ui-calendar__day--today]="cell.isToday && !cell.isSelected"
+        (click)="selectDate(cell.date)"
+      >
+        {{ cell.dayNumber }}
+      </button>
+    }
+  </div>
+</div>

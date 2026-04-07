@@ -2,8 +2,10 @@
 
 @import 'tailwindcss';
 
+
 @layer base {
   /* Gilroy font family */
+  /*
   @font-face {
     font-family: 'Gilroy';
     src: url('/fonts/gilroy/Gilroy-Thin.ttf') format('truetype');
@@ -74,8 +76,10 @@
     font-style: normal;
     font-display: swap;
   }
+  */
 
   /* Serotiva font family */
+  /*
   @font-face {
     font-family: 'Serotiva';
     src: url('/fonts/Serotiva-Light-BF663985093a1e5.otf') format('opentype');
@@ -118,11 +122,12 @@
     font-style: normal;
     font-display: swap;
   }
+  */
 }
 
 @theme {
-  --font-sans: 'Serotiva', system-ui, sans-serif;
-  --font-display: 'Serotiva', 'Gilroy', system-ui, sans-serif;
+  --font-sans: 'Geist', system-ui, sans-serif;
+  --font-display: 'Geist', system-ui, sans-serif;
   --color-brand-primary: #2563eb;
   --color-brand-secondary: #4f46e5;
   --color-brand-accent: #14b8a6;

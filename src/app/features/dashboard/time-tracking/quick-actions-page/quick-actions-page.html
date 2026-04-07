@@ -1,0 +1,129 @@
+@if (overview(); as data) {
+  <div class="space-y-4 lg:space-y-5">
+    <page-header
+      [breadcrumbs]="data.breadcrumbs"
+      [description]="data.description"
+    />
+
+    <section class="grid gap-3 md:grid-cols-3">
+      @for (balance of balances(); track trackBalance($index, balance)) {
+        <article class="rounded-[1.35rem] border border-slate-100 bg-white p-4">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="text-xs font-medium text-slate-500">{{ balance.label }}</p>
+              <p class="mt-2 text-[1.9rem] font-semibold tracking-tight text-slate-900">
+                {{ remainingDays(balance) }}
+              </p>
+              <p class="mt-1 text-xs text-slate-500">days remaining</p>
+            </div>
+
+            <span class="rounded-full px-3 py-1 text-xs font-semibold" [class]="balance.accentClass">
+              {{ balance.usedDays }} used
+            </span>
+          </div>
+
+          <div class="mt-4 h-1.5 rounded-full bg-slate-100">
+            <div
+              class="h-full rounded-full bg-slate-900"
+              [style.width.%]="(balance.usedDays / balance.totalDays) * 100"
+            ></div>
+          </div>
+        </article>
+      }
+    </section>
+
+    <section class="grid gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(320px,0.9fr)]">
+      <article class="rounded-[1.35rem] border border-slate-100 bg-white p-4">
+        <div class="mb-4 flex items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-semibold tracking-tight text-slate-900">Quick Actions Queue</h2>
+            <p class="mt-1 text-xs text-slate-500">Keep the most common task and request shortcuts within reach.</p>
+          </div>
+          <ui-button [variant]="'secondary'" [size]="'sm'">Export</ui-button>
+        </div>
+
+        <div class="overflow-hidden rounded-[1rem] border border-slate-100">
+          <div class="grid grid-cols-[1.3fr_1fr_110px_120px] gap-4 bg-slate-50 px-4 py-3 text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-slate-500">
+            <span>Action Type</span>
+            <span>Timing</span>
+            <span>Status</span>
+            <span>Owner</span>
+          </div>
+
+          <div class="divide-y divide-slate-100">
+            @for (request of requests(); track trackRequest($index, request)) {
+              <div class="grid grid-cols-[1.3fr_1fr_110px_120px] gap-4 px-4 py-3">
+                <div>
+                  <p class="text-sm font-medium text-slate-900">{{ request.leaveType }}</p>
+                  <p class="mt-0.5 text-xs text-slate-500">{{ request.durationLabel }}</p>
+                </div>
+                <p class="text-xs text-slate-600">{{ request.dateRange }}</p>
+                <div>
+                  <span class="inline-flex rounded-full px-3 py-1 text-xs font-semibold" [class]="statusClass(request.status)">
+                    {{ request.status }}
+                  </span>
+                </div>
+                <p class="text-xs text-slate-600">{{ request.approver }}</p>
+              </div>
+            }
+          </div>
+        </div>
+      </article>
+
+      <article class="rounded-[1.35rem] border border-slate-100 bg-white p-4">
+        <div class="mb-4">
+          <h2 class="text-xl font-semibold tracking-tight text-slate-900">Create Quick Action</h2>
+          <p class="mt-1 text-xs text-slate-500">Prepare a shortcut action for common time-tracking workflows.</p>
+        </div>
+
+        <div class="space-y-3">
+          <ui-select
+            label="Action Type"
+            placeholder="Select an action type"
+            [options]="leaveTypes()"
+            [ngModel]="selectedLeaveType()"
+            (ngModelChange)="selectedLeaveType.set($event)"
+          />
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <ui-input
+              label="Start Time"
+              type="date"
+              [ngModel]="startDate()"
+              (ngModelChange)="startDate.set($event)"
+            />
+
+            <ui-input
+              label="End Time"
+              type="date"
+              [ngModel]="endDate()"
+              (ngModelChange)="endDate.set($event)"
+            />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="text-xs font-medium text-slate-700">Instructions</label>
+            <textarea
+              rows="4"
+              class="w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-2.5 text-xs text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+              placeholder="Add a short note for this quick action"
+              [ngModel]="reason()"
+              (ngModelChange)="reason.set($event)"
+            ></textarea>
+          </div>
+
+          <div class="flex gap-3 pt-1">
+            <ui-button [variant]="'outline'" [size]="'sm'" [fullWidth]="true">Save Draft</ui-button>
+            <ui-button [variant]="'primary'" [size]="'sm'" [fullWidth]="true">Save Action</ui-button>
+          </div>
+        </div>
+      </article>
+    </section>
+  </div>
+} @else {
+  <div class="grid gap-4 md:grid-cols-3">
+    @for (_card of [1, 2, 3]; track $index) {
+      <div class="h-40 animate-pulse rounded-[1.75rem] bg-slate-100"></div>
+    }
+  </div>
+}

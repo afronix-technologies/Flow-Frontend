@@ -1,29 +1,43 @@
 import { Routes } from '@angular/router';
 
-import { roleGuard } from '@core/guards/role.guard';
-
 export const TIME_TRACKING_ROUTES: Routes = [
   {
     path: '',
-    redirectTo: 'attendance',
+    redirectTo: 'summary',
     pathMatch: 'full',
   },
   {
-    path: 'attendance',
+    path: 'summary',
     loadComponent: () =>
-      import('./attendance-page/attendance-page').then(
-        (m) => m.AttendancePage,
+      import('./summary-page/summary-page').then(
+        (m) => m.SummaryPage,
+      ),
+  },
+  {
+    path: 'attendance',
+    redirectTo: 'summary',
+    pathMatch: 'full',
+  },
+  {
+    path: 'quick-actions',
+    loadComponent: () =>
+      import('./quick-actions-page/quick-actions-page').then((m) => m.QuickActionsPage),
+  },
+  {
+    path: 'upcoming-deadlines',
+    loadComponent: () =>
+      import('./upcoming-deadlines-page/upcoming-deadlines-page').then(
+        (m) => m.UpcomingDeadlinesPage,
       ),
   },
   {
     path: 'leave',
-    loadComponent: () =>
-      import('./leave-page/leave-page').then((m) => m.LeavePage),
+    redirectTo: 'quick-actions',
+    pathMatch: 'full',
   },
   {
     path: 'approvals',
-    canActivate: [roleGuard('ADMIN', 'OWNER', 'MANAGER')],
-    loadComponent: () =>
-      import('./approvals-page/approvals-page').then((m) => m.ApprovalsPage),
+    redirectTo: 'upcoming-deadlines',
+    pathMatch: 'full',
   },
 ];

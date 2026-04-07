@@ -58,8 +58,17 @@ export const ADMIN_SIDEBAR_CONFIG: SidebarConfig = {
       label: 'Time Tracking',
       route: '/dashboard/time-tracking',
       children: [
-        { key: 'attendance', label: 'Attendance', route: '/dashboard/time-tracking/attendance' },
-        { key: 'leave', label: 'Leave', route: '/dashboard/time-tracking/leave' },
+        { key: 'summary', label: 'Summary', route: '/dashboard/time-tracking/summary' },
+        {
+          key: 'quick-actions',
+          label: 'Quick Actions',
+          route: '/dashboard/time-tracking/quick-actions',
+        },
+        {
+          key: 'upcoming-deadlines',
+          label: 'Upcoming Deadlines',
+          route: '/dashboard/time-tracking/upcoming-deadlines',
+        },
       ],
     },
     {
@@ -118,8 +127,17 @@ export const HRM_EMPLOYEE_SIDEBAR_CONFIG: SidebarConfig = {
       label: 'Time Tracking',
       route: '/dashboard/time-tracking',
       children: [
-        { key: 'attendance', label: 'Attendance', route: '/dashboard/time-tracking/attendance' },
-        { key: 'leave', label: 'Leave Requests', route: '/dashboard/time-tracking/leave' },
+        { key: 'summary', label: 'Summary', route: '/dashboard/time-tracking/summary' },
+        {
+          key: 'quick-actions',
+          label: 'Quick Actions',
+          route: '/dashboard/time-tracking/quick-actions',
+        },
+        {
+          key: 'upcoming-deadlines',
+          label: 'Upcoming Deadlines',
+          route: '/dashboard/time-tracking/upcoming-deadlines',
+        },
       ],
     },
     {
@@ -193,9 +211,17 @@ export const MANAGEMENT_SIDEBAR_CONFIG: SidebarConfig = {
       label: 'Time Tracking',
       route: '/dashboard/time-tracking',
       children: [
-        { key: 'attendance', label: 'Attendance', route: '/dashboard/time-tracking/attendance' },
-        { key: 'leave', label: 'Leave Management', route: '/dashboard/time-tracking/leave' },
-        { key: 'approvals', label: 'Approvals', route: '/dashboard/time-tracking/approvals' },
+        { key: 'summary', label: 'Summary', route: '/dashboard/time-tracking/summary' },
+        {
+          key: 'quick-actions',
+          label: 'Quick Actions',
+          route: '/dashboard/time-tracking/quick-actions',
+        },
+        {
+          key: 'upcoming-deadlines',
+          label: 'Upcoming Deadlines',
+          route: '/dashboard/time-tracking/upcoming-deadlines',
+        },
       ],
     },
     {
