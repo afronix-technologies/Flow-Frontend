@@ -68,4 +68,16 @@
       </div>
     </div>
   </div>
+
+  <!-- Footer -->
+  <div class="flex items-center gap-3 mt-6 pt-4 border-t border-slate-100">
+    <ui-button variant="primary" size="sm" [loading]="saving()" [disabled]="loading()" (click)="save()">
+      Save Changes
+    </ui-button>
+    @if (saved()) {
+      <span class="flex items-center gap-1.5 text-sm text-emerald-600">
+        <i class="pi pi-check-circle text-xs"></i> Saved
+      </span>
+    }
+  </div>
 </ui-card>

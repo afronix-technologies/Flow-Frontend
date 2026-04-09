@@ -5,42 +5,54 @@ import {
   DestroyRef,
   inject,
   OnInit,
-  output,
   signal,
 } from '@angular/core';
 import { ReactiveFormsModule, FormGroup, FormControl } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePicker } from 'primeng/datepicker';
 
-import { DayOfWeek, WorkSchedule } from '@core/models/work-policy.models';
+import { DayOfWeek, WorkSchedule, UpdateWorkScheduleDto } from '@core/models/work-policy.models';
+import { WorkPolicyService } from '@core/services/settings/work-policy.service';
+import { AuthService } from '@core/services/auth.service';
 import { UiDayPicker } from '@shared/ui/ui-day-picker/ui-day-picker';
 import { UiCard } from '@shared/ui/ui-card/ui-card';
+import { UiButton } from '@shared/ui/ui-button/ui-button';
 
-function createTime(hours: number, minutes: number): Date {
+function timeStringToDate(time: string): Date {
+  const [h, m] = time.split(':').map(Number);
   const d = new Date();
-  d.setHours(hours, minutes, 0, 0);
+  d.setHours(h ?? 8, m ?? 0, 0, 0);
   return d;
+}
+
+function dateToTimeString(date: Date): string {
+  return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
 }
 
 @Component({
   selector: 'app-work-schedule-section',
   standalone: true,
-  imports: [ReactiveFormsModule, UiDayPicker, UiCard, DatePicker],
+  imports: [ReactiveFormsModule, UiDayPicker, UiCard, UiButton, DatePicker],
   templateUrl: './work-schedule-section.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkScheduleSection implements OnInit {
-  scheduleChange = output<WorkSchedule>();
+  private readonly service     = inject(WorkPolicyService);
+  private readonly authService = inject(AuthService);
+  private readonly destroyRef  = inject(DestroyRef);
 
-  private readonly destroyRef = inject(DestroyRef);
+  private get orgId(): string {
+    return this.authService.getCurrentOrganization()?.id ?? 'demo-org';
+  }
+
+  readonly loading = signal(false);
+  readonly saving  = signal(false);
+  readonly saved   = signal(false);
 
   form = new FormGroup({
-    workDays: new FormControl<DayOfWeek[]>(
-      ['mon', 'tue', 'wed', 'thu', 'fri'],
-      { nonNullable: true },
-    ),
-    startTime: new FormControl<Date>(createTime(8, 0), { nonNullable: true }),
-    endTime: new FormControl<Date>(createTime(17, 30), { nonNullable: true }),
+    workDays:  new FormControl<DayOfWeek[]>(['mon', 'tue', 'wed', 'thu', 'fri'], { nonNullable: true }),
+    startTime: new FormControl<Date>(timeStringToDate('08:00'), { nonNullable: true }),
+    endTime:   new FormControl<Date>(timeStringToDate('17:00'), { nonNullable: true }),
   });
 
   private formSnapshot = signal(this.form.getRawValue());
@@ -86,11 +98,49 @@ export class WorkScheduleSection implements OnInit {
   });
 
   ngOnInit(): void {
+    this.loading.set(true);
+    this.service.getWorkSchedule(this.orgId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (data) => {
+          this.form.patchValue({
+            workDays:  data.workDays,
+            startTime: timeStringToDate(data.startTime),
+            endTime:   timeStringToDate(data.endTime),
+          });
+          this.formSnapshot.set(this.form.getRawValue());
+          this.loading.set(false);
+        },
+        error: () => this.loading.set(false),
+      });
+
     this.form.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
         this.formSnapshot.set(this.form.getRawValue());
-        this.scheduleChange.emit(this.form.getRawValue());
+        this.saved.set(false);
+      });
+  }
+
+  save(): void {
+    if (this.saving()) return;
+    const val = this.form.getRawValue();
+    const dto: UpdateWorkScheduleDto = {
+      workDays:  val.workDays,
+      startTime: dateToTimeString(val.startTime),
+      endTime:   dateToTimeString(val.endTime),
+    };
+
+    this.saving.set(true);
+    this.service.updateWorkSchedule(this.orgId, dto)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.saving.set(false);
+          this.saved.set(true);
+          setTimeout(() => this.saved.set(false), 3000);
+        },
+        error: () => this.saving.set(false),
       });
   }
 

@@ -3,8 +3,11 @@
   <div class="flex items-center justify-between mb-4">
     <h2 class="text-base font-semibold text-slate-900">Public Holidays</h2>
     <div class="flex items-center gap-3">
-      <ui-select [options]="countryOptions" [formControl]="countryControl" />
-      <ui-button variant="primary" (click)="toggleAddForm()">
+      <ui-select [options]="countryOptions()" [formControl]="countryControl" />
+      <ui-button variant="outline" size="sm" [loading]="importing()" (click)="importHolidays()">
+        Import Holidays
+      </ui-button>
+      <ui-button variant="primary" size="sm" (click)="toggleAddForm()">
         Custom Holiday
       </ui-button>
     </div>
@@ -40,7 +43,7 @@
       { label: 'Custom',    value: 'custom'    }
     ]"
     emptyTitle="No holidays configured"
-    emptyDescription="Add custom holidays or select a country to load defaults"
+    emptyDescription="Import a country's public holidays or add a custom one"
     emptyIcon="pi-calendar">
 
     <ng-template uiTableHeader>
@@ -76,10 +79,4 @@
     </ng-template>
 
   </ui-table>
-
-  <!-- Footer actions -->
-  <div class="flex items-center gap-3 mt-4 pt-4 border-t border-slate-100">
-    <ui-button variant="primary" size="sm">Save Changes</ui-button>
-    <ui-button variant="outline" size="sm">Reset to Default</ui-button>
-  </div>
 </ui-card>

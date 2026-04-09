@@ -1,12 +1,23 @@
 import {
   Component,
   ChangeDetectionStrategy,
+  DestroyRef,
+  inject,
+  OnInit,
   signal,
 } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ReactiveFormsModule, FormGroup, FormControl } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { PublicHoliday, HolidayType } from '@core/models/work-policy.models';
+import {
+  HolidayCountry,
+  HolidayType,
+  PublicHoliday,
+  CreateHolidayDto,
+} from '@core/models/work-policy.models';
+import { WorkPolicyService } from '@core/services/settings/work-policy.service';
+import { AuthService } from '@core/services/auth.service';
 import { UiCard } from '@shared/ui/ui-card/ui-card';
 import { UiChip } from '@shared/ui/ui-chip/ui-chip';
 import { UiButton } from '@shared/ui/ui-button/ui-button';
@@ -14,14 +25,6 @@ import { UiInput } from '@shared/ui/ui-input/ui-input';
 import { UiSelect, SelectOption } from '@shared/ui/ui-select/ui-select';
 import { UiTable, UiTableHeader, UiTableRow } from '@shared/ui/ui-table/ui-table';
 import { UiTableActionMenu, TableActionItem } from '@shared/ui/ui-table/ui-table-action-menu';
-
-const NIGERIA_HOLIDAYS: PublicHoliday[] = [
-  { id: '1', date: '2026-01-01', name: "New Year's Day", type: 'national', enabled: true },
-  { id: '2', date: '2026-04-10', name: 'Eid al Fitr', type: 'religious', enabled: true },
-  { id: '3', date: '2026-06-12', name: 'Democracy Day', type: 'national', enabled: true },
-  { id: '4', date: '2026-10-01', name: 'Independence Day', type: 'national', enabled: true },
-  { id: '5', date: '2026-12-25', name: 'Christmas Day', type: 'religious', enabled: true },
-];
 
 @Component({
   selector: 'app-public-holidays-section',
@@ -42,77 +45,120 @@ const NIGERIA_HOLIDAYS: PublicHoliday[] = [
   templateUrl: './public-holidays-section.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PublicHolidaysSection {
-  holidays = signal<PublicHoliday[]>(NIGERIA_HOLIDAYS);
-  showAddForm = signal(false);
+export class PublicHolidaysSection implements OnInit {
+  private readonly service     = inject(WorkPolicyService);
+  private readonly authService = inject(AuthService);
+  private readonly destroyRef  = inject(DestroyRef);
 
-  readonly countryOptions: SelectOption[] = [
-    { value: 'nigeria', label: 'Nigeria' },
-    { value: 'ghana', label: 'Ghana' },
-    { value: 'kenya', label: 'Kenya' },
-    { value: 'south-africa', label: 'South Africa' },
-  ];
+  private get orgId(): string {
+    return this.authService.getCurrentOrganization()?.id ?? 'demo-org';
+  }
 
-  readonly holidayTypeOptions: SelectOption[] = [
-    { value: 'custom', label: 'Custom' },
-    { value: 'national', label: 'National' },
-    { value: 'religious', label: 'Religious' },
-  ];
+  readonly holidays       = signal<PublicHoliday[]>([]);
+  readonly countryOptions = signal<SelectOption[]>([]);
+  readonly showAddForm    = signal(false);
+  readonly loading        = signal(false);
+  readonly importing      = signal(false);
 
-  countryControl = new FormControl('nigeria', { nonNullable: true });
+  countryControl = new FormControl('NG', { nonNullable: true });
 
   addForm = new FormGroup({
-    name: new FormControl('', { nonNullable: true }),
-    date: new FormControl('', { nonNullable: true }),
+    name: new FormControl('',         { nonNullable: true }),
+    date: new FormControl('',         { nonNullable: true }),
     type: new FormControl<HolidayType>('custom', { nonNullable: true }),
   });
 
-  toggleHoliday(id: string): void {
-    this.holidays.update((list) =>
-      list.map((h) => (h.id === id ? { ...h, enabled: !h.enabled } : h)),
-    );
+  readonly holidayTypeOptions: SelectOption[] = [
+    { value: 'custom',    label: 'Custom'    },
+    { value: 'national',  label: 'National'  },
+    { value: 'religious', label: 'Religious' },
+  ];
+
+  ngOnInit(): void {
+    // Load countries
+    this.service.getCountries()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((countries: HolidayCountry[]) => {
+        this.countryOptions.set(
+          countries.map((c) => ({ value: c.countryCode, label: c.name })),
+        );
+      });
+
+    // Load existing holidays
+    this.loading.set(true);
+    this.service.listHolidays(this.orgId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next:  (data) => { this.holidays.set(data); this.loading.set(false); },
+        error: ()     => this.loading.set(false),
+      });
   }
 
-  removeHoliday(id: string): void {
-    this.holidays.update((list) => list.filter((h) => h.id !== id));
+  importHolidays(): void {
+    if (this.importing()) return;
+    this.importing.set(true);
+    this.service.importHolidays(this.orgId, { country: this.countryControl.value })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next:  (res) => { this.holidays.set(res.holidays); this.importing.set(false); },
+        error: ()    => this.importing.set(false),
+      });
+  }
+
+  toggleHoliday(holiday: PublicHoliday): void {
+    this.service.updateHoliday(this.orgId, holiday.id, { enabled: !holiday.enabled })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((updated) => {
+        this.holidays.update((list) =>
+          list.map((h) => (h.id === updated.id ? updated : h)),
+        );
+      });
+  }
+
+  removeHoliday(holiday: PublicHoliday): void {
+    // Only custom holidays can be deleted — others should just be toggled off
+    if (holiday.type !== 'custom') {
+      this.toggleHoliday({ ...holiday, enabled: true }); // disable instead
+      return;
+    }
+    this.service.deleteHoliday(this.orgId, holiday.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.holidays.update((list) => list.filter((h) => h.id !== holiday.id));
+      });
   }
 
   toggleAddForm(): void {
     this.showAddForm.update((v) => !v);
-    if (!this.showAddForm()) {
-      this.addForm.reset();
-    }
+    if (!this.showAddForm()) this.addForm.reset();
   }
 
   addCustomHoliday(): void {
     const { name, date, type } = this.addForm.getRawValue();
     if (!name.trim() || !date) return;
 
-    const holiday: PublicHoliday = {
-      id: crypto.randomUUID(),
-      date,
-      name: name.trim(),
-      type,
-      enabled: true,
-    };
-
-    this.holidays.update((list) => [...list, holiday]);
-    this.addForm.reset();
-    this.showAddForm.set(false);
+    const dto: CreateHolidayDto = { name: name.trim(), date, type };
+    this.service.createHoliday(this.orgId, dto)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((created) => {
+        this.holidays.update((list) => [...list, created]);
+        this.addForm.reset();
+        this.showAddForm.set(false);
+      });
   }
 
   rowActions(holiday: PublicHoliday): TableActionItem[] {
     return [
       {
-        label: holiday.enabled ? 'Disable' : 'Enable',
-        icon: holiday.enabled ? 'pi-eye-slash' : 'pi-eye',
-        action: () => this.toggleHoliday(holiday.id),
+        label:  holiday.enabled ? 'Disable' : 'Enable',
+        icon:   holiday.enabled ? 'pi-eye-slash' : 'pi-eye',
+        action: () => this.toggleHoliday(holiday),
       },
       {
-        label: 'Remove',
-        icon: 'pi-trash',
+        label:  holiday.type === 'custom' ? 'Delete' : 'Disable',
+        icon:   'pi-trash',
         danger: true,
-        action: () => this.removeHoliday(holiday.id),
+        action: () => this.removeHoliday(holiday),
       },
     ];
   }
