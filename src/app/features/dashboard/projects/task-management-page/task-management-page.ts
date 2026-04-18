@@ -35,10 +35,10 @@ export class TaskManagementPage implements OnInit {
 
   loadTasks(): void {
     this.loading.set(true);
-    // Mock project ID for testing
+    const orgId = 'org-123';
     const projectId = 'proj-101'; 
     
-    this.projectService.getTasks(projectId)
+    this.projectService.getTasks(orgId, projectId)
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe(tasks => this.tasks.set(tasks));
   }

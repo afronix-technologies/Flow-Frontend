@@ -35,7 +35,7 @@ export class ProjectDetailsPage implements OnInit {
           project: this.projectService.getProjects(orgId).pipe(
             map(projects => projects.find(p => p.id === id) || null)
           ),
-          tasks: this.projectService.getTasks(id)
+          tasks: this.projectService.getTasks(orgId, id)
         });
       }),
       finalize(() => this.loading.set(false))
