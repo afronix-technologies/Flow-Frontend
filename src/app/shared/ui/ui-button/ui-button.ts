@@ -31,7 +31,7 @@ export class UiButton {
     };
 
     const variantClasses = {
-      primary: 'bg-blue-600 text-white hover:bg-blue-700 shadow-sm focus:ring-blue-500',
+      primary: 'bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500',
       secondary: 'bg-blue-50 text-blue-700 hover:bg-blue-100 focus:ring-blue-500',
       outline:
         'border border-slate-300 bg-transparent text-slate-700 hover:bg-slate-50 focus:ring-slate-400',

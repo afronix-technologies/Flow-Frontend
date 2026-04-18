@@ -1,0 +1,43 @@
+<page-header 
+  [breadcrumbs]="['', 'Dashboard', 'Project Calendar']"
+  description="Visualize timelines and milestones across your organization." />
+
+<div class="space-y-6 pb-6 mt-4">
+  <!-- Header Action -->
+  <section class="flex justify-end">
+    <ui-button variant="outline" size="sm">Today</ui-button>
+  </section>
+
+  <!-- Empty State Calendar Placeholder -->
+  <article class="flex flex-col items-center justify-center min-h-[500px] p-12 bg-white rounded-[2rem] border border-slate-100 overflow-hidden relative">
+    
+    <!-- Decorative background elements -->
+    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 via-emerald-500 to-amber-500"></div>
+
+    <div class="text-center max-w-md space-y-6">
+      <div class="mx-auto w-24 h-24 rounded-full bg-slate-50 flex items-center justify-center text-slate-300 relative">
+        <i class="pi pi-calendar text-4xl"></i>
+        <div class="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-emerald-500 border-4 border-white flex items-center justify-center">
+            <i class="pi pi-check text-[0.6rem] text-white"></i>
+        </div>
+      </div>
+      
+      <div class="space-y-2">
+        <h3 class="text-xl font-bold text-slate-900 tracking-tight">Timeline View Coming Soon</h3>
+        <p class="text-sm text-slate-500 leading-relaxed">
+          We're finalizing the high-performance calendar view. Soon you'll be able to drag-and-drop tasks 
+          and visualize project dependencies in real-time.
+        </p>
+      </div>
+
+      <div class="pt-4 flex items-center justify-center gap-3">
+        <div class="h-8 w-24 rounded-full bg-slate-50 border border-slate-100 flex items-center justify-center text-[0.65rem] font-bold text-slate-400 uppercase tracking-widest">
+            April 2026
+        </div>
+        <div class="h-8 w-8 rounded-full bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400">
+            <i class="pi pi-chevron-right text-[0.6rem]"></i>
+        </div>
+      </div>
+    </div>
+  </article>
+</div>

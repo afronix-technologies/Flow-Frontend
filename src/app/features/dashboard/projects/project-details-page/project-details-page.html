@@ -1,0 +1,140 @@
+<page-header 
+  [breadcrumbs]="['', 'Dashboard', 'Project Overview', project()?.projectCode || 'Project Details']"
+  description="Visualize project timelines and active contributor progress." />
+
+<div class="space-y-6 pb-6 mt-4">
+  <!-- Back Navigation & Actions -->
+  <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="flex items-center gap-4">
+      <ui-button variant="outline" size="sm" routerLink="/dashboard/projects">
+        <i slot="start" class="pi pi-arrow-left"></i> Back to Overview
+      </ui-button>
+    </div>
+    <div class="flex items-center gap-2">
+      <ui-button variant="outline" size="sm">Edit Project</ui-button>
+    </div>
+  </section>
+
+  @if (loading()) {
+    <div class="h-96 animate-pulse rounded-[2rem] bg-white border border-slate-100"></div>
+  } @else if (project(); as p) {
+    
+    <!-- Project Summary Header -->
+    <article class="p-8 bg-white rounded-[2rem] border border-slate-100 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-start justify-between gap-6">
+        <div class="max-w-2xl space-y-2">
+          <h1 class="text-3xl font-bold text-slate-900 tracking-tight">{{ p.name }}</h1>
+          <p class="text-slate-500 leading-relaxed">{{ p.description }}</p>
+        </div>
+        <div class="flex flex-col items-end gap-2">
+          <span class="px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest"
+            [ngClass]="{
+              'bg-emerald-50 text-emerald-600': p.health === 'On Track',
+              'bg-amber-50 text-amber-600': p.health === 'At Risk',
+              'bg-rose-50 text-rose-600': p.health === 'Critical'
+            }">
+            {{ p.health }} Status
+          </span>
+          <p class="text-xs text-slate-400">Last activity: {{ p.lastActivityAt | date:'medium' }}</p>
+        </div>
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-3 pt-6 border-t border-slate-50">
+        <div class="space-y-1">
+          <p class="text-[0.65rem] font-bold text-slate-400 uppercase tracking-widest">Client</p>
+          <p class="font-semibold text-slate-900">{{ p.clientName || 'Internal Organization' }}</p>
+        </div>
+        <div class="space-y-1">
+          <p class="text-[0.65rem] font-bold text-slate-400 uppercase tracking-widest">Team Size</p>
+          <p class="font-semibold text-slate-900">{{ p.teamMemberCount }} Active Members</p>
+        </div>
+        <div class="space-y-2">
+          <div class="flex justify-between text-[0.65rem] font-bold text-slate-400 uppercase tracking-widest">
+            <span>Progress</span>
+            <span>{{ p.completionPercentage }}%</span>
+          </div>
+          <div class="h-2 w-full bg-slate-50 rounded-full overflow-hidden">
+            <div class="h-full bg-slate-900" [style.width.%]="p.completionPercentage"></div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Tasks & Activity -->
+    <section class="grid gap-6 lg:grid-cols-3">
+      <!-- Recent Tasks -->
+      <article class="lg:col-span-2 p-8 bg-white rounded-[2rem] border border-slate-100">
+        <div class="flex items-center justify-between mb-6">
+          <h3 class="text-lg font-bold text-slate-900 tracking-tight">Recent Project Tasks</h3>
+          <ui-button variant="outline" size="sm">See All Tasks</ui-button>
+        </div>
+
+        <ui-table [data]="tasks()">
+          <ng-template uiTableHeader>
+            <th>Task Title</th>
+            <th>Assignee</th>
+            <th>Status</th>
+            <th>Due Date</th>
+          </ng-template>
+
+          <ng-template uiTableRow let-task>
+            <td><span class="font-medium text-slate-900 truncate">{{ task.title }}</span></td>
+            <td>
+              <div class="flex items-center gap-2">
+                <span class="h-6 w-6 rounded-full bg-slate-100 flex items-center justify-center text-[0.6rem] font-bold text-slate-600">
+                  {{ task.assigneeName.charAt(0) }}
+                </span>
+                <span class="text-sm">{{ task.assigneeName }}</span>
+              </div>
+            </td>
+            <td>
+              <span class="px-2 py-0.5 rounded-full text-[0.65rem] font-semibold"
+                [ngClass]="{
+                  'bg-emerald-50 text-emerald-600': task.status === 'Done',
+                  'bg-blue-50 text-blue-600': task.status === 'In Progress',
+                  'bg-slate-100 text-slate-500': task.status === 'Todo'
+                }">
+                {{ task.status }}
+              </span>
+            </td>
+            <td class="text-xs text-slate-500">{{ task.dueDate || 'No date' }}</td>
+          </ng-template>
+        </ui-table>
+      </article>
+
+      <!-- Team List Segment -->
+      <article class="p-8 bg-white rounded-[2rem] border border-slate-100 space-y-6">
+
+        <h3 class="text-lg font-bold text-slate-900 tracking-tight">Project Team</h3>
+        <div class="space-y-4">
+          <!-- Mock team members -->
+          @for (i of [1,2,3,4]; track i) {
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="h-9 w-9 rounded-full bg-slate-50 border border-slate-100 flex items-center justify-center font-bold text-slate-400">
+                  {{ i }}
+                </div>
+                <div>
+                  <p class="text-sm font-semibold text-slate-900 tracking-tight">Member Name {{ i }}</p>
+                  <p class="text-xs text-slate-500">Project Contributor</p>
+                </div>
+              </div>
+              <i class="pi pi-envelope text-slate-400 text-xs"></i>
+            </div>
+          }
+        </div>
+        <ui-button variant="outline" size="sm" class="w-full">Manage Team</ui-button>
+      </article>
+    </section>
+
+  } @else {
+    <div class="flex flex-col items-center justify-center p-24 text-center space-y-4">
+      <div class="h-16 w-16 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center">
+        <i class="pi pi-times-circle text-2xl"></i>
+      </div>
+      <h3 class="text-xl font-bold text-slate-900 tracking-tight">Project Not Found</h3>
+      <p class="text-slate-500 max-w-xs mx-auto">The project you're looking for doesn't exist or you don't have access.</p>
+      <ui-button variant="primary" routerLink="/dashboard/projects">Back to Overview</ui-button>
+    </div>
+  }
+</div>

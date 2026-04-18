@@ -10,7 +10,7 @@
     [class.translate-x-0]="!isMobile() || sidebarOpen()" class="transition-transform duration-300 ease-in-out" />
 
   <!-- Main Content Area -->
-  <main class="flex-1 overflow-y-auto overflow-x-hidden bg-slate-50/60 border border-white rounded-2xl m-2 min-w-0">
+  <main class="flex-1 overflow-y-auto overflow-x-hidden bg-slate-100 border border-white rounded-2xl m-2 min-w-0">
     <dashboard-header [showMenuButton]="isMobile()" (menuClick)="toggleSidebar()" />
     <div class="px-2 md:px-6 pb-6">
       <router-outlet />

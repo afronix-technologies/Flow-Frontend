@@ -18,7 +18,7 @@
     <!-- Collapse toggle button -->
     @if (selectedGroup()?.children?.length) {
     <button type="button"
-      class="absolute bottom-4 z-10 flex items-center justify-center w-7 h-7 rounded-full bg-blue-500 text-white cursor-pointer hover:bg-blue-600 transition-all duration-200 shadow-md"
+      class="absolute bottom-4 z-10 flex items-center justify-center w-7 h-7 rounded-full bg-blue-500 text-white cursor-pointer hover:bg-blue-600 transition-all duration-200"
       [style.left.px]="isSubmenuVisible() ? 278 : 58" [style.transition]="'left 300ms ease-in-out'"
       (click)="toggleSubmenu()" [attr.aria-label]="isSubmenuVisible() ? 'Collapse submenu' : 'Expand submenu'">
       <i class="pi text-xs" [class.pi-chevron-left]="isSubmenuVisible()"

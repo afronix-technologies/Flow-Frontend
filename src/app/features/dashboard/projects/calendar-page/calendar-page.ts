@@ -1,16 +1,14 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { UiButton } from '@shared/ui/ui-button/ui-button';
+import { PageHeader } from '@shared/ui/page-header/page-header';
 
 @Component({
   selector: 'app-calendar-page',
   standalone: true,
+  imports: [CommonModule, UiButton, PageHeader],
+  templateUrl: './calendar-page.html',
+  styleUrls: ['./calendar-page.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div class="space-y-6">
-      <div>
-        <h1 class="text-xl font-semibold text-slate-900">Calendar</h1>
-        <p class="text-sm text-slate-500 mt-1">View project calendar and deadlines</p>
-      </div>
-    </div>
-  `,
 })
 export class CalendarPage {}

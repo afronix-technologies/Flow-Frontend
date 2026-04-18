@@ -31,10 +31,25 @@ export const SETTINGS_ROUTES: Routes = [
       import('../teams/departments-page/departments-page').then((m) => m.DepartmentsPage),
   },
   {
-    path: 'teams-management',
-    canActivate: [roleGuard('ADMIN', 'OWNER', 'MANAGER')],
-    loadComponent: () =>
-      import('../teams/departments-page/departments-page').then((m) => m.DepartmentsPage),
+    path: 'project-management',
+    canActivate: [roleGuard('ADMIN', 'OWNER', 'HR')],
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('../projects/overview-page/overview-page').then((m) => m.ProjectOverviewPage),
+      },
+      {
+        path: 'create',
+        loadComponent: () =>
+          import('../projects/create-page/create-page').then((m) => m.ProjectCreatePage),
+      },
+      {
+        path: 'reports',
+        loadComponent: () =>
+          import('../projects/reports-page/reports-page').then((m) => m.ProjectReportsPage),
+      },
+    ]
   },
   {
     path: 'privacy',

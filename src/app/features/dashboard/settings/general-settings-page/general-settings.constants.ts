@@ -78,3 +78,10 @@ export const LANGUAGE_OPTIONS: SelectOption[] = [
   { value: 'es', label: 'Spanish' },
   { value: 'pt', label: 'Portuguese' },
 ];
+
+export const DURATION_UNIT_OPTIONS: SelectOption[] = [
+  { value: 'Days', label: 'Days' },
+  { value: 'Weeks', label: 'Weeks' },
+  { value: 'Months', label: 'Months' },
+  { value: 'Years', label: 'Years' },
+];

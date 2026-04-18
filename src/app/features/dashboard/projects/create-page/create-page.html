@@ -1,0 +1,201 @@
+<page-header 
+  [breadcrumbs]="['', 'Settings', 'Project Management', 'Create Project']"
+  description="Define properties and access for a new project or internal category." />
+
+<div class="pb-12 mt-4">
+  <div class="grid lg:grid-cols-3 gap-6">
+    
+    <!-- Left Column: Stepper -->
+    <aside class="lg:col-span-1">
+      <div class="sticky top-8 space-y-6">
+        <div class="space-y-1">
+            <h2 class="text-lg font-bold text-slate-900 tracking-tight">Create New Project</h2>
+            <p class="text-xs text-slate-500 leading-relaxed">Configure your project's identity, financials, and access levels.</p>
+        </div>
+        
+        <ui-vertical-stepper 
+            [currentStep]="currentStep()" 
+            [steps]="stepItems"
+        ></ui-vertical-stepper>
+
+        <div class="pt-6 border-t border-slate-100">
+            <p class="text-[0.6rem] font-bold text-slate-400 uppercase tracking-widest mb-1">Need help?</p>
+            <a href="#" class="text-xs font-semibold text-blue-600 hover:text-blue-700 transition-colors">Documentation</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Column: Form Steps -->
+    <main class="lg:col-span-2">
+      <div class="bg-white rounded-2xl border border-slate-100 p-6">
+        <form [formGroup]="projectForm" class="space-y-6">
+          
+          <!-- Step 1: Project Identity -->
+          @if (currentStep() === 1) {
+            <div class="space-y-8 animate-in fade-in slide-in-from-right-4 duration-500">
+              <div class="space-y-1">
+                <h3 class="text-lg font-bold text-slate-900">Basic Information</h3>
+                <p class="text-sm text-slate-500">Define how this project will be identified across the platform.</p>
+              </div>
+              
+              <div class="grid md:grid-cols-2 gap-6">
+                <ui-input
+                  formControlName="projectCode"
+                  label="Project Code"
+                  placeholder="e.g. WAZ-001"
+                  hint="Unique reference code."
+                  [error]="getControlError('projectCode')"
+                ></ui-input>
+
+                <ui-input
+                  formControlName="name"
+                  label="Project Name"
+                  placeholder="e.g. Mobile App Redesign"
+                  [error]="getControlError('name')"
+                ></ui-input>
+              </div>
+
+              <ui-input
+                formControlName="description"
+                label="Overall Description (Optional)"
+                placeholder="What are the main goals of this project?"
+              ></ui-input>
+            </div>
+          }
+
+          <!-- Step 2: Work Details (Scope & Finance) -->
+          @if (currentStep() === 2) {
+            <div class="space-y-8 animate-in fade-in slide-in-from-right-4 duration-500">
+              <div class="space-y-1">
+                <h3 class="text-lg font-bold text-slate-900">Work Details</h3>
+                <p class="text-sm text-slate-500">Specify the project's timeline and financial budget.</p>
+              </div>
+
+              <div class="grid md:grid-cols-2 gap-6">
+                <!-- Duration Amount & Unit Pair -->
+                <div class="space-y-2">
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-widest">Time Estimate</label>
+                    <div class="flex gap-2">
+                        <div class="flex-1">
+                            <ui-input
+                                formControlName="timeEstimateAmount"
+                                type="number"
+                                placeholder="0"
+                                [error]="getControlError('timeEstimateAmount')"
+                            ></ui-input>
+                        </div>
+                        <div class="w-32">
+                            <ui-select
+                                formControlName="timeEstimateUnit"
+                                [options]="durationUnitOptions"
+                                placeholder="Unit"
+                            ></ui-select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Currency & Budget Pair -->
+                <div class="space-y-2">
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-widest">Total cost for project</label>
+                    <div class="flex gap-2">
+                        <div class="w-24">
+                            <ui-select
+                                formControlName="budgetCurrency"
+                                [options]="currencyOptions"
+                                placeholder="..."
+                            ></ui-select>
+                        </div>
+                        <div class="flex-1">
+                            <ui-input
+                                formControlName="budget"
+                                type="number"
+                                placeholder="0.00"
+                                [prefix]="getSelectedCurrencySymbol()"
+                                [error]="getControlError('budget')"
+                            ></ui-input>
+                        </div>
+                    </div>
+                </div>
+              </div>
+
+              <ui-select
+                formControlName="category"
+                label="Project Category"
+                [options]="categoryOptions"
+                placeholder="Select category"
+              ></ui-select>
+            </div>
+          }
+
+          <!-- Step 3: Access & Permissions -->
+          @if (currentStep() === 3) {
+            <div class="space-y-8 animate-in fade-in slide-in-from-right-4 duration-500">
+              <div class="space-y-1">
+                <h3 class="text-lg font-bold text-slate-900">Access & Permissions</h3>
+                <p class="text-sm text-slate-500">Control project visibility and organizational defaults.</p>
+              </div>
+
+              <ui-input
+                formControlName="clientName"
+                label="Client Name"
+                placeholder="e.g. MoniePoint"
+                hint="Specify for external client work."
+              ></ui-input>
+
+              <div class="p-8 bg-slate-50/50 rounded-3xl border border-slate-100/50 flex items-start justify-between gap-6">
+                <div class="space-y-1">
+                  <p class="text-sm font-bold text-slate-900">Set as organizational default</p>
+                  <p class="text-xs text-slate-500 leading-relaxed max-w-sm">
+                    Enabling this will make the project visible to all members of the organization for time tracking immediately.
+                  </p>
+                </div>
+                <ui-toggle formControlName="isDefault"></ui-toggle>
+              </div>
+            </div>
+          }
+
+          <!-- Sticky Navigation Actions -->
+          <div class="flex items-center justify-between pt-8 mt-8 border-t border-slate-50">
+            <ui-button 
+                variant="outline" 
+                size="lg" 
+                (click)="previousStep()" 
+                [disabled]="currentStep() === 1"
+            >
+              Back
+            </ui-button>
+
+            <div class="flex items-center gap-3">
+                <ui-button variant="outline" size="lg" routerLink="/dashboard/projects">
+                    Cancel
+                </ui-button>
+                
+                @if (currentStep() < totalSteps) {
+                  <ui-button 
+                    variant="primary" 
+                    size="lg" 
+                    (click)="nextStep()"
+                  >
+                    Continue <i slot="end" class="pi pi-arrow-right text-[0.6rem] ml-1"></i>
+                  </ui-button>
+                } @else {
+                  <ui-button 
+                    variant="primary" 
+                    size="lg" 
+                    (click)="onSubmit()"
+                    [disabled]="projectForm.invalid || isSubmitting()"
+                  >
+                    <i slot="start" class="pi pi-check" *ngIf="!isSubmitting()"></i>
+                    <i slot="start" class="pi pi-spin pi-spinner" *ngIf="isSubmitting()"></i>
+                    Create Project
+                  </ui-button>
+                }
+            </div>
+          </div>
+
+        </form>
+      </div>
+    </main>
+
+  </div>
+</div>

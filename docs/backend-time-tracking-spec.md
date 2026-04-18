@@ -288,7 +288,10 @@ Response `201 Created`
 - `requestType` should be one of: `Timesheet`, `Leave Request`, `Overtime`
 - `status` for approvals should be one of: `Pending`, `Escalated`
 - `leaveType` in the create payload should use the option `value`, not the display `label`
-- `accentClass` and `icon` are currently frontend-friendly tokens; if backend prefers pure semantic keys instead, we can switch both sides together before live integration
+- `accentClass` and `icon` are currently frontend-friendly tokens; if backend prefers pure semantic keys instead, we can switch both sides together before live integration.
+
+## Relationship to Project Management
+The aggregate `loggedTime` snapshots (day/week/month) returned in the **Project Management API** should be derived from the individual `TimeTrackingEntry` logs managed here. The backend is responsible for maintaining consistency between these two data points.
 
 ## Recommended Error Responses
 
