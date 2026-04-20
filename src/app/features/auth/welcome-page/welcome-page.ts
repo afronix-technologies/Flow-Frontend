@@ -49,15 +49,10 @@ export class WelcomePage {
     },
   ];
 
-  ngOnInit() {
-    console.log(this.WELCOME_DESCRIPTION.map((i) => i.iconName));
-  }
-
-  private router = inject(Router);
-  private route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   onCardClick(url: string) {
-    console.log(url, 'clicked url');
     this.router.navigate([url], { relativeTo: this.route });
   }
 }

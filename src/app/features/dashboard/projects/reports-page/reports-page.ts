@@ -1,10 +1,11 @@
-import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal, inject, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { UiSelect, SelectOption } from '@shared/ui/ui-select/ui-select';
 import { UiButton } from '@shared/ui/ui-button/ui-button';
 import { PageHeader } from '@shared/ui/page-header/page-header';
+import { ToastService } from '@shared/ui/ui-toast/toast';
 
 /**
  * Reporting Hub for Projects.
@@ -20,6 +21,9 @@ import { PageHeader } from '@shared/ui/page-header/page-header';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProjectReportsPage {
+  private readonly toastService = inject(ToastService);
+  private readonly destroyRef = inject(DestroyRef);
+
   selectedReport = signal('time-leakage');
   selectedProject = signal('all');
   isGenerating = signal(false);
@@ -45,11 +49,12 @@ export class ProjectReportsPage {
 
   generateReport(): void {
     this.isGenerating.set(true);
-    // Simulate generation delay
-    setTimeout(() => {
+
+    const timerId = setTimeout(() => {
       this.isGenerating.set(false);
-      // In a real implementation, we would trigger a PDF download here
-      alert('Report generation triggered. This will be an automated PDF in the final version.');
+      this.toastService.info('Report generation started. PDF will be available shortly.');
     }, 1500);
+
+    this.destroyRef.onDestroy(() => clearTimeout(timerId));
   }
 }

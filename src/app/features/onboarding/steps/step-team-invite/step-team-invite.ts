@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -8,7 +8,6 @@ import { UiAuthHeader } from '../../../../shared/ui/ui-auth-header/ui-auth-heade
 import { LucideAngularModule } from 'lucide-angular';
 import { Title, Meta } from '@angular/platform-browser';
 import { ToastService } from '../../../../shared/ui/ui-toast/toast';
-
 import { UiStepper } from '../../../../shared/ui/ui-stepper/ui-stepper';
 
 @Component({
@@ -26,15 +25,15 @@ import { UiStepper } from '../../../../shared/ui/ui-stepper/ui-stepper';
   templateUrl: './step-team-invite.html',
 })
 export class StepTeamInvite {
-  emailList: string[] = ['', '', '']; // Start with 3 empty slots
+  private readonly router = inject(Router);
+  private readonly titleService = inject(Title);
+  private readonly metaService = inject(Meta);
+  private readonly toastService = inject(ToastService);
+
+  emailList: string[] = ['', '', ''];
   loading = false;
 
-  constructor(
-    private router: Router,
-    private titleService: Title,
-    private metaService: Meta,
-    private toastService: ToastService,
-  ) {
+  constructor() {
     this.titleService.setTitle('Invite Team - Flow');
     this.metaService.updateTag({
       name: 'description',
@@ -57,7 +56,6 @@ export class StepTeamInvite {
   onContinue() {
     this.loading = true;
     const invites = this.emailList.filter((e) => e.trim().length > 0);
-    console.log('Inviting:', invites);
 
     if (invites.length > 0) {
       this.toastService.success(`Sent invites to ${invites.length} people`);

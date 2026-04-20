@@ -8,6 +8,7 @@ import { RouterModule, Router } from '@angular/router';
 import { UiButton } from '@shared/ui/ui-button/ui-button';
 import { UiTabs, UiTabItem } from '@shared/ui/ui-tabs/ui-tabs';
 import { PageHeader } from '@shared/ui/page-header/page-header';
+import { OrgContextService } from '@core/services/org-context.service';
 
 @Component({
   selector: 'app-project-overview',
@@ -24,6 +25,7 @@ import { PageHeader } from '@shared/ui/page-header/page-header';
 export class ProjectOverviewPage implements OnInit {
   private readonly projectService = inject(ProjectService);
   private readonly router = inject(Router);
+  private readonly orgContext = inject(OrgContextService);
 
   loading = signal(true);
   projects = signal<Project[]>([]);
@@ -61,15 +63,13 @@ export class ProjectOverviewPage implements OnInit {
 
   refreshData(): void {
     this.loading.set(true);
-    
-    // Simulate real-world organization ID fetch
-    const orgId = 'org-123';
+
+    const orgId = this.orgContext.getOrgId();
 
     this.projectService.getOverviewStats(orgId).subscribe(s => this.stats.set(s));
     
     this.projectService.getProjects(orgId).pipe(
       catchError(() => {
-        console.error('Failed to load projects');
         return of([]);
       }),
       finalize(() => this.loading.set(false))

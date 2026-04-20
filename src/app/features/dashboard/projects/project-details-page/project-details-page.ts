@@ -2,6 +2,7 @@ import { Component, ChangeDetectionStrategy, inject, signal, OnInit } from '@ang
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { ProjectService } from '@core/services/projects/project.service';
+import { OrgContextService } from '@core/services/org-context.service';
 import { Project, ProjectTask } from '@core/models/project.models';
 import { finalize, switchMap, map, of, combineLatest } from 'rxjs';
 
@@ -20,6 +21,7 @@ import { PageHeader } from '@shared/ui/page-header/page-header';
 export class ProjectDetailsPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly projectService = inject(ProjectService);
+  private readonly orgContext = inject(OrgContextService);
 
   loading = signal(true);
   project = signal<Project | null>(null);
@@ -30,7 +32,7 @@ export class ProjectDetailsPage implements OnInit {
       map(params => params['id']),
       switchMap(id => {
         this.loading.set(true);
-        const orgId = 'org-123';
+        const orgId = this.orgContext.getOrgId();
         return combineLatest({
           project: this.projectService.getProjects(orgId).pipe(
             map(projects => projects.find(p => p.id === id) || null)

@@ -18,10 +18,10 @@ import { Title, Meta } from '@angular/platform-browser';
 import { AuthService } from '@core/services/auth.service';
 import { ErrorHandlerService } from '@core/services/error-handler.service';
 import { RegisterDto } from '@core/models/auth.models';
+import { passwordMatchValidator } from '@shared/validators/password.validator';
 
 type Step = 1 | 2 | 3;
 
-// Custom validator for password requirements
 function passwordRequirementsValidator(control: AbstractControl): ValidationErrors | null {
   const value = control.value;
   if (!value) return null;
@@ -36,16 +36,6 @@ function passwordRequirementsValidator(control: AbstractControl): ValidationErro
 
   const allMet = Object.values(requirements).every(Boolean);
   return allMet ? null : { requirements };
-}
-
-// Custom validator for password match
-function passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
-  const password = control.get('password');
-  const confirmPassword = control.get('confirmPassword');
-
-  if (!password || !confirmPassword) return null;
-
-  return password.value === confirmPassword.value ? null : { passwordMismatch: true };
 }
 
 @Component({

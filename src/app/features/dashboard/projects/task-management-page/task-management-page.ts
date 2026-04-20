@@ -1,6 +1,7 @@
 import { Component, ChangeDetectionStrategy, inject, signal, OnInit, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ProjectService } from '@core/services/projects/project.service';
+import { OrgContextService } from '@core/services/org-context.service';
 import { ProjectTask } from '@core/models/project.models';
 import { finalize } from 'rxjs';
 
@@ -21,6 +22,7 @@ export class TaskManagementPage implements OnInit {
   private readonly projectService = inject(ProjectService);
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly orgContext = inject(OrgContextService);
 
   loading = signal(true);
   tasks = signal<ProjectTask[]>([]);
@@ -54,7 +56,7 @@ export class TaskManagementPage implements OnInit {
 
   loadTasks(): void {
     this.loading.set(true);
-    const orgId = 'org-123';
+    const orgId = this.orgContext.getOrgId();
     const projectId = this.projectFilter() || 'proj-101';
 
     this.projectService.getTasks(orgId, projectId)

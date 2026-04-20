@@ -21,8 +21,8 @@ import { UiAuthHeader } from '@shared/ui/ui-auth-header/ui-auth-header';
 import { ToastService } from '@shared/ui/ui-toast/toast';
 import { LucideAngularModule } from 'lucide-angular';
 import { Title, Meta } from '@angular/platform-browser';
+import { passwordMatchValidator } from '@shared/validators/password.validator';
 
-// Custom validator for password requirements
 function passwordRequirementsValidator(control: AbstractControl): ValidationErrors | null {
   const value = control.value;
   if (!value) return null;
@@ -37,16 +37,6 @@ function passwordRequirementsValidator(control: AbstractControl): ValidationErro
 
   const allMet = Object.values(requirements).every(Boolean);
   return allMet ? null : { requirements };
-}
-
-// Custom validator for password match
-function passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
-  const password = control.get('password');
-  const confirmPassword = control.get('confirmPassword');
-
-  if (!password || !confirmPassword) return null;
-
-  return password.value === confirmPassword.value ? null : { passwordMismatch: true };
 }
 
 @Component({

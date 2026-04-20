@@ -27,10 +27,6 @@ export class DomainService {
     if (!isPlatformBrowser(this.platformId)) {
       return false;
     }
-    // console.log('--- DEBUG DomainService ---');
-    // console.log('Current Host:', window.location.host);
-    // console.log('App Domain Config:', environment.appDomain);
-    // console.log('Is different?', window.location.host !== environment.appDomain);
     return window.location.host !== environment.appDomain;
   }
 

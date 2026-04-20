@@ -20,6 +20,7 @@ import {
     DURATION_UNIT_OPTIONS
 } from '../../settings/general-settings-page/general-settings.constants';
 import { ProjectService } from '@core/services/projects/project.service';
+import { OrgContextService } from '@core/services/org-context.service';
 import { ToastService } from '@shared/ui/ui-toast/toast';
 import { finalize } from 'rxjs';
 
@@ -51,6 +52,7 @@ export class ProjectCreatePage {
   private readonly projectService = inject(ProjectService);
   private readonly router = inject(Router);
   private readonly toastService = inject(ToastService);
+  private readonly orgContext = inject(OrgContextService);
 
   isSubmitting = signal(false);
   currentStep = signal(1);
@@ -163,7 +165,7 @@ export class ProjectCreatePage {
     if (this.projectForm.valid) {
       this.isSubmitting.set(true);
 
-      const orgId = 'org-123';
+      const orgId = this.orgContext.getOrgId();
       const projectData = this.projectForm.value;
 
       this.projectService.createNewProject(orgId, projectData)

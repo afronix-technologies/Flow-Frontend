@@ -1,7 +1,8 @@
-import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, signal, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UiInput } from '@shared/ui/ui-input/ui-input';
 import { UiButton } from '@shared/ui/ui-button/ui-button';
 import { UiCard } from '@shared/ui/ui-card/ui-card';
@@ -14,17 +15,16 @@ import { UiCard } from '@shared/ui/ui-card/ui-card';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ForgotPasswordPage {
-  // Reactive form
-  private fb = inject(FormBuilder);
+  private readonly fb = inject(FormBuilder);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+
   form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
   });
 
-  // UI state as signals
   loading = signal(false);
   submitted = signal(false);
-
-  private router = inject(Router);
 
   onSubmit() {
     if (this.form.invalid) {
@@ -33,14 +33,13 @@ export class ForgotPasswordPage {
     }
 
     this.loading.set(true);
-    const { email } = this.form.getRawValue();
 
-    // Simulate API call
-    setTimeout(() => {
+    const timerId = setTimeout(() => {
       this.loading.set(false);
       this.submitted.set(true);
-      console.log('Password reset email sent to:', email);
     }, 1500);
+
+    this.destroyRef.onDestroy(() => clearTimeout(timerId));
   }
 
   goBack() {

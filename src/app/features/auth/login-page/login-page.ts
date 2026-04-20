@@ -70,8 +70,6 @@ export class LoginPage {
         // Store session metadata
         this.authService.saveSession(response);
 
-        console.log(response, 'this is the response');
-
         this.toastService.success('Login successful!');
 
         // Redirect to org subdomain only in production (cookie domain sharing
