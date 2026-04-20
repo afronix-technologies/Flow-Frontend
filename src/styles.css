@@ -136,12 +136,20 @@
 /* Base Styles */
 :root {
   font-family: var(--font-sans);
+  font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+@media (max-width: 640px) {
+  :root {
+    font-size: 16px;
+  }
+}
+
 body {
   @apply bg-slate-50 text-slate-900;
+  font-size: 1rem;
 }
 
 h1,

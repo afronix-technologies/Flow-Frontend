@@ -23,9 +23,8 @@ import { PageHeader } from '@shared/ui/page-header/page-header';
 })
 export class ProjectOverviewPage implements OnInit {
   private readonly projectService = inject(ProjectService);
-  
   private readonly router = inject(Router);
-  
+
   loading = signal(true);
   projects = signal<Project[]>([]);
   stats = signal<ProjectOverviewStats | null>(null);
@@ -37,13 +36,12 @@ export class ProjectOverviewPage implements OnInit {
     { value: 'Month', label: 'Month' }
   ];
 
+  clientProjects = signal<Project[]>([]);
+  internalProjects = signal<Project[]>([]);
+
   isSettingsContext(): boolean {
     return this.router.url.includes('/settings/');
   }
-
-  // Split Logic
-  clientProjects = signal<Project[]>([]);
-  internalProjects = signal<Project[]>([]);
 
   // Computed signals or explicit filtering upon data load
   private updateSplitProjects(all: Project[]): void {

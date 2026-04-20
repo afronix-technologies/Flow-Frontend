@@ -2,6 +2,9 @@
   @if (label()) {
   <label [for]="id()" class="text-sm font-medium text-slate-700">
     {{ label() }}
+    @if (required()) {
+    <span class="text-red-500 ml-1" aria-label="required">*</span>
+    }
   </label>
   }
 

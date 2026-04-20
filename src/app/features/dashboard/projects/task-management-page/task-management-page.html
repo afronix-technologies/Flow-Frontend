@@ -12,17 +12,52 @@
 
   <!-- View Filters -->
   <div class="flex flex-wrap items-center justify-between gap-4">
-    <ui-tabs 
-      [items]="tabOptions" 
-      [activeValue]="selectedTab()" 
+    <ui-tabs
+      [items]="tabOptions"
+      [activeValue]="selectedTab()"
       (valueChange)="selectedTab.set($event)"
     ></ui-tabs>
 
     <div class="flex items-center gap-2">
-      <span class="text-xs font-semibold text-slate-400 uppercase tracking-widest">Filter:</span>
-      <button class="px-3 py-1 text-xs font-bold text-slate-600 bg-white border border-slate-100 rounded-full hover:bg-slate-50 transition-colors">
-        High Priority
-      </button>
+      @if (projectFilter()) {
+        <span class="px-3 py-1 text-xs font-bold text-blue-600 bg-blue-50 border border-blue-200 rounded-full flex items-center gap-2">
+          Project Filter
+          <button
+            (click)="clearFilters()"
+            class="hover:text-blue-800 transition-colors ml-1"
+            aria-label="Clear project filter"
+          >
+            <i class="pi pi-times text-[0.5rem]"></i>
+          </button>
+        </span>
+      }
+      @if (selectedPriority()) {
+        <span class="px-3 py-1 text-xs font-bold transition-colors rounded-full flex items-center gap-2"
+          [ngClass]="{
+            'text-rose-600 bg-rose-50 border border-rose-200': selectedPriority() === 'High',
+            'text-amber-600 bg-amber-50 border border-amber-200': selectedPriority() === 'Medium',
+            'text-slate-600 bg-slate-100 border border-slate-200': selectedPriority() === 'Low'
+          }">
+          {{ selectedPriority() }} Priority
+          <button
+            (click)="togglePriorityFilter(selectedPriority()!)"
+            class="hover:opacity-70 transition-opacity ml-1"
+            aria-label="Clear priority filter"
+          >
+            <i class="pi pi-times text-[0.5rem]"></i>
+          </button>
+        </span>
+      }
+      @if (!selectedPriority() && !projectFilter()) {
+        <span class="text-xs font-semibold text-slate-400 uppercase tracking-widest">Filter:</span>
+        <button
+          (click)="togglePriorityFilter('High')"
+          class="px-3 py-1 text-xs font-bold text-slate-600 bg-white border border-slate-100 rounded-full hover:bg-slate-50 hover:border-slate-200 transition-colors"
+          aria-label="Filter by high priority"
+        >
+          High Priority
+        </button>
+      }
     </div>
   </div>
 
@@ -35,7 +70,7 @@
     </div>
   } @else {
     <div class="space-y-3">
-      @for (task of tasks(); track task.id) {
+      @for (task of filteredTasks(); track task.id) {
         <article class="group flex items-center justify-between p-5 bg-white rounded-2xl border border-slate-100 transition-all">
           <div class="flex items-start gap-4 min-w-0">
             <!-- Status Checkbox -->
@@ -50,7 +85,7 @@
               <h4 class="text-sm font-bold text-slate-900 truncate tracking-tight" [class.line-through]="task.status === 'Done'" [class.text-slate-400]="task.status === 'Done'">
                 {{ task.title }}
               </h4>
-              <div class="flex items-center gap-2 text-[0.7rem]">
+              <div class="flex items-center gap-2 text-xs">
                 <span class="font-bold text-blue-600 uppercase tracking-widest">{{ task.projectCode }}</span>
                 <span class="text-slate-300">•</span>
                 <span class="text-slate-500">{{ task.projectName }}</span>
@@ -67,7 +102,7 @@
 
           <div class="flex items-center gap-6 pl-4">
             <!-- Priority Badge -->
-            <span class="hidden md:inline-flex px-2 py-0.5 rounded-full text-[0.6rem] font-bold uppercase tracking-widest"
+            <span class="hidden md:inline-flex px-2 py-0.5 rounded-full text-xs font-bold uppercase tracking-widest"
               [ngClass]="{
                 'bg-rose-50 text-rose-600': task.priority === 'High',
                 'bg-amber-50 text-amber-600': task.priority === 'Medium',
@@ -78,7 +113,7 @@
 
             <!-- Assignee Avatar -->
             <div class="hidden sm:flex items-center gap-2">
-               <div class="h-7 w-7 rounded-full bg-slate-100 flex items-center justify-center text-[0.65rem] font-bold text-slate-500 border border-white">
+               <div class="h-7 w-7 rounded-full bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-500 border border-white">
                  {{ task.assigneeName.charAt(0) }}
                </div>
             </div>

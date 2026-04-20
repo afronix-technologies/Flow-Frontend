@@ -19,7 +19,7 @@
         ></ui-vertical-stepper>
 
         <div class="pt-6 border-t border-slate-100">
-            <p class="text-[0.6rem] font-bold text-slate-400 uppercase tracking-widest mb-1">Need help?</p>
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Need help?</p>
             <a href="#" class="text-xs font-semibold text-blue-600 hover:text-blue-700 transition-colors">Documentation</a>
         </div>
       </div>
@@ -44,14 +44,18 @@
                   label="Project Code"
                   placeholder="e.g. WAZ-001"
                   hint="Unique reference code."
+                  [required]="true"
                   [error]="getControlError('projectCode')"
+                  (blur)="markFieldTouched('projectCode')"
                 ></ui-input>
 
                 <ui-input
                   formControlName="name"
                   label="Project Name"
                   placeholder="e.g. Mobile App Redesign"
+                  [required]="true"
                   [error]="getControlError('name')"
+                  (blur)="markFieldTouched('name')"
                 ></ui-input>
               </div>
 
@@ -74,7 +78,10 @@
               <div class="grid md:grid-cols-2 gap-6">
                 <!-- Duration Amount & Unit Pair -->
                 <div class="space-y-2">
-                    <label class="text-xs font-bold text-slate-500 uppercase tracking-widest">Time Estimate</label>
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-widest">
+                      Time Estimate
+                      <span class="text-red-500 ml-1" aria-label="required">*</span>
+                    </label>
                     <div class="flex gap-2">
                         <div class="flex-1">
                             <ui-input
@@ -82,6 +89,7 @@
                                 type="number"
                                 placeholder="0"
                                 [error]="getControlError('timeEstimateAmount')"
+                                (blur)="markFieldTouched('timeEstimateAmount')"
                             ></ui-input>
                         </div>
                         <div class="w-32">
@@ -96,7 +104,10 @@
 
                 <!-- Currency & Budget Pair -->
                 <div class="space-y-2">
-                    <label class="text-xs font-bold text-slate-500 uppercase tracking-widest">Total cost for project</label>
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-widest">
+                      Total cost for project
+                      <span class="text-red-500 ml-1" aria-label="required">*</span>
+                    </label>
                     <div class="flex gap-2">
                         <div class="w-24">
                             <ui-select
@@ -112,6 +123,7 @@
                                 placeholder="0.00"
                                 [prefix]="getSelectedCurrencySymbol()"
                                 [error]="getControlError('budget')"
+                                (blur)="markFieldTouched('budget')"
                             ></ui-input>
                         </div>
                     </div>
@@ -124,6 +136,9 @@
                 [options]="categoryOptions"
                 placeholder="Select category"
               ></ui-select>
+              @if (shouldShowError('category')) {
+                <p class="text-xs text-red-600">Please select a category</p>
+              }
             </div>
           }
 
@@ -176,7 +191,7 @@
                     size="lg" 
                     (click)="nextStep()"
                   >
-                    Continue <i slot="end" class="pi pi-arrow-right text-[0.6rem] ml-1"></i>
+                    Continue <i slot="end" class="pi pi-arrow-right text-xs ml-1"></i>
                   </ui-button>
                 } @else {
                   <ui-button 

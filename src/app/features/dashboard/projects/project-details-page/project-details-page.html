@@ -41,15 +41,15 @@
 
       <div class="grid gap-6 md:grid-cols-3 pt-6 border-t border-slate-50">
         <div class="space-y-1">
-          <p class="text-[0.65rem] font-bold text-slate-400 uppercase tracking-widest">Client</p>
+          <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Client</p>
           <p class="font-semibold text-slate-900">{{ p.clientName || 'Internal Organization' }}</p>
         </div>
         <div class="space-y-1">
-          <p class="text-[0.65rem] font-bold text-slate-400 uppercase tracking-widest">Team Size</p>
+          <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Team Size</p>
           <p class="font-semibold text-slate-900">{{ p.teamMemberCount }} Active Members</p>
         </div>
         <div class="space-y-2">
-          <div class="flex justify-between text-[0.65rem] font-bold text-slate-400 uppercase tracking-widest">
+          <div class="flex justify-between text-xs font-bold text-slate-400 uppercase tracking-widest">
             <span>Progress</span>
             <span>{{ p.completionPercentage }}%</span>
           </div>
@@ -66,7 +66,12 @@
       <article class="lg:col-span-2 p-8 bg-white rounded-[2rem] border border-slate-100">
         <div class="flex items-center justify-between mb-6">
           <h3 class="text-lg font-bold text-slate-900 tracking-tight">Recent Project Tasks</h3>
-          <ui-button variant="outline" size="sm">See All Tasks</ui-button>
+          <ui-button
+            variant="outline"
+            size="sm"
+            [routerLink]="['/dashboard/projects/tasks']"
+            [queryParams]="{ projectId: p.id }"
+          >See All Tasks</ui-button>
         </div>
 
         <ui-table [data]="tasks()">
@@ -81,14 +86,14 @@
             <td><span class="font-medium text-slate-900 truncate">{{ task.title }}</span></td>
             <td>
               <div class="flex items-center gap-2">
-                <span class="h-6 w-6 rounded-full bg-slate-100 flex items-center justify-center text-[0.6rem] font-bold text-slate-600">
+                <span class="h-6 w-6 rounded-full bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-600">
                   {{ task.assigneeName.charAt(0) }}
                 </span>
                 <span class="text-sm">{{ task.assigneeName }}</span>
               </div>
             </td>
             <td>
-              <span class="px-2 py-0.5 rounded-full text-[0.65rem] font-semibold"
+              <span class="px-2 py-0.5 rounded-full text-xs font-semibold"
                 [ngClass]="{
                   'bg-emerald-50 text-emerald-600': task.status === 'Done',
                   'bg-blue-50 text-blue-600': task.status === 'In Progress',

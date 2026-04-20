@@ -1,10 +1,10 @@
 import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { 
-  FormBuilder, 
-  FormGroup, 
-  Validators, 
-  ReactiveFormsModule 
+import {
+  FormBuilder,
+  FormGroup,
+  Validators,
+  ReactiveFormsModule
 } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 
@@ -15,11 +15,12 @@ import { UiToggle } from '@shared/ui/ui-toggle/ui-toggle';
 import { UiStepper } from '@shared/ui/ui-stepper/ui-stepper';
 import { VerticalStepper, StepItem } from '@shared/ui/vertical-stepper/vertical-stepper';
 import { PageHeader } from '@shared/ui/page-header/page-header';
-import { 
+import {
     CURRENCY_OPTIONS,
-    DURATION_UNIT_OPTIONS 
+    DURATION_UNIT_OPTIONS
 } from '../../settings/general-settings-page/general-settings.constants';
 import { ProjectService } from '@core/services/projects/project.service';
+import { ToastService } from '@shared/ui/ui-toast/toast';
 import { finalize } from 'rxjs';
 
 /**
@@ -49,10 +50,12 @@ export class ProjectCreatePage {
   private readonly fb = inject(FormBuilder);
   private readonly projectService = inject(ProjectService);
   private readonly router = inject(Router);
+  private readonly toastService = inject(ToastService);
 
   isSubmitting = signal(false);
   currentStep = signal(1);
   totalSteps = 3;
+  touchedFields = signal<Set<string>>(new Set());
 
   stepItems: StepItem[] = [
     { title: 'Identity', label: 'Basic Information' },
@@ -135,11 +138,23 @@ export class ProjectCreatePage {
     return symbols[currency] || '₦';
   }
 
+  markFieldTouched(fieldName: string): void {
+    this.touchedFields.update(current => new Set([...current, fieldName]));
+    const control = this.projectForm.get(fieldName);
+    control?.markAsTouched();
+  }
+
+  shouldShowError(fieldName: string): boolean {
+    return this.touchedFields().has(fieldName) && this.projectForm.get(fieldName)?.invalid || false;
+  }
+
   getControlError(controlName: string): string {
     const control = this.projectForm.get(controlName);
-    if (control?.invalid && control?.touched) {
+    const isTouched = this.touchedFields().has(controlName) || control?.touched;
+    if (control?.invalid && isTouched) {
       if (control.errors?.['required']) return 'This field is required';
       if (control.errors?.['minlength']) return `Minimum ${control.errors?.['minlength'].requiredLength} characters`;
+      if (control.errors?.['min']) return `Must be at least ${control.errors?.['min'].min}`;
     }
     return '';
   }
@@ -147,22 +162,28 @@ export class ProjectCreatePage {
   onSubmit(): void {
     if (this.projectForm.valid) {
       this.isSubmitting.set(true);
-      
-      const orgId = 'org-123'; // Mock OrgId
+
+      const orgId = 'org-123';
       const projectData = this.projectForm.value;
 
       this.projectService.createNewProject(orgId, projectData)
         .pipe(finalize(() => this.isSubmitting.set(false)))
         .subscribe({
-          next: () => {
+          next: (project) => {
+            this.toastService.success(`Project "${project.name}" created successfully`);
             this.router.navigate(['/dashboard/settings/project-management']);
           },
           error: (err) => {
-            console.error('Failed to create project:', err);
+            const errorMsg = err?.error?.message || 'Failed to create project. Please try again.';
+            this.toastService.error(errorMsg);
           }
         });
     } else {
       this.projectForm.markAllAsTouched();
+      Object.keys(this.projectForm.controls).forEach(key => {
+        this.touchedFields.update(current => new Set([...current, key]));
+      });
+      this.toastService.error('Please fill in all required fields');
     }
   }
 }

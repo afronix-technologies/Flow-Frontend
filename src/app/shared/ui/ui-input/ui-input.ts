@@ -34,6 +34,7 @@ export class UiInput implements ControlValueAccessor {
   hint = input<string>('');
   hintIcon = input<string>('');
   prefix = input<string>('');
+  required = input<boolean>(false);
 
   // ARIA Support
   hintId = computed(() => `${this.id()}-hint`);
