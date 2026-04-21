@@ -11,7 +11,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { BreakPolicy, BreakType, UpdateBreakPolicyDto } from '@core/models/work-policy.models';
 import { WorkPolicyService } from '@core/services/settings/work-policy.service';
-import { AuthService } from '@core/services/auth.service';
+import { OrgContextService } from '@core/services/org-context.service';
 import { UiToggle } from '@shared/ui/ui-toggle/ui-toggle';
 import { UiCard } from '@shared/ui/ui-card/ui-card';
 import { UiInput } from '@shared/ui/ui-input/ui-input';
@@ -26,12 +26,12 @@ import { UiButton } from '@shared/ui/ui-button/ui-button';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BreakPolicySection implements OnInit {
-  private readonly service     = inject(WorkPolicyService);
-  private readonly authService = inject(AuthService);
-  private readonly destroyRef  = inject(DestroyRef);
+  private readonly service    = inject(WorkPolicyService);
+  private readonly orgContext = inject(OrgContextService);
+  private readonly destroyRef = inject(DestroyRef);
 
   private get orgId(): string {
-    return this.authService.getCurrentOrganization()?.id ?? 'demo-org';
+    return this.orgContext.getOrgId();
   }
 
   readonly loading = signal(false);
@@ -94,7 +94,8 @@ export class BreakPolicySection implements OnInit {
         next: () => {
           this.saving.set(false);
           this.saved.set(true);
-          setTimeout(() => this.saved.set(false), 3000);
+          const timerId = setTimeout(() => this.saved.set(false), 3000);
+          this.destroyRef.onDestroy(() => clearTimeout(timerId));
         },
         error: () => this.saving.set(false),
       });

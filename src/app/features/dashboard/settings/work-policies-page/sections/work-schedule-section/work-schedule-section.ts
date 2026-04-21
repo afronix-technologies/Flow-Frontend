@@ -13,7 +13,7 @@ import { DatePicker } from 'primeng/datepicker';
 
 import { DayOfWeek, WorkSchedule, UpdateWorkScheduleDto } from '@core/models/work-policy.models';
 import { WorkPolicyService } from '@core/services/settings/work-policy.service';
-import { AuthService } from '@core/services/auth.service';
+import { OrgContextService } from '@core/services/org-context.service';
 import { UiDayPicker } from '@shared/ui/ui-day-picker/ui-day-picker';
 import { UiCard } from '@shared/ui/ui-card/ui-card';
 import { UiButton } from '@shared/ui/ui-button/ui-button';
@@ -37,12 +37,12 @@ function dateToTimeString(date: Date): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkScheduleSection implements OnInit {
-  private readonly service     = inject(WorkPolicyService);
-  private readonly authService = inject(AuthService);
-  private readonly destroyRef  = inject(DestroyRef);
+  private readonly service    = inject(WorkPolicyService);
+  private readonly orgContext = inject(OrgContextService);
+  private readonly destroyRef = inject(DestroyRef);
 
   private get orgId(): string {
-    return this.authService.getCurrentOrganization()?.id ?? 'demo-org';
+    return this.orgContext.getOrgId();
   }
 
   readonly loading = signal(false);
@@ -138,7 +138,8 @@ export class WorkScheduleSection implements OnInit {
         next: () => {
           this.saving.set(false);
           this.saved.set(true);
-          setTimeout(() => this.saved.set(false), 3000);
+          const timerId = setTimeout(() => this.saved.set(false), 3000);
+          this.destroyRef.onDestroy(() => clearTimeout(timerId));
         },
         error: () => this.saving.set(false),
       });

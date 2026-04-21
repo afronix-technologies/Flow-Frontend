@@ -17,7 +17,7 @@ import {
   CreateHolidayDto,
 } from '@core/models/work-policy.models';
 import { WorkPolicyService } from '@core/services/settings/work-policy.service';
-import { AuthService } from '@core/services/auth.service';
+import { OrgContextService } from '@core/services/org-context.service';
 import { UiCard } from '@shared/ui/ui-card/ui-card';
 import { UiChip } from '@shared/ui/ui-chip/ui-chip';
 import { UiButton } from '@shared/ui/ui-button/ui-button';
@@ -46,12 +46,12 @@ import { UiTableActionMenu, TableActionItem } from '@shared/ui/ui-table/ui-table
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PublicHolidaysSection implements OnInit {
-  private readonly service     = inject(WorkPolicyService);
-  private readonly authService = inject(AuthService);
-  private readonly destroyRef  = inject(DestroyRef);
+  private readonly service    = inject(WorkPolicyService);
+  private readonly orgContext = inject(OrgContextService);
+  private readonly destroyRef = inject(DestroyRef);
 
   private get orgId(): string {
-    return this.authService.getCurrentOrganization()?.id ?? 'demo-org';
+    return this.orgContext.getOrgId();
   }
 
   readonly holidays       = signal<PublicHoliday[]>([]);
