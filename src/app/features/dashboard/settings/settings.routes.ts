@@ -32,24 +32,18 @@ export const SETTINGS_ROUTES: Routes = [
   },
   {
     path: 'project-management',
-    canActivate: [roleGuard('ADMIN', 'OWNER', 'HR')],
-    children: [
-      {
-        path: '',
-        loadComponent: () =>
-          import('../projects/overview-page/overview-page').then((m) => m.ProjectOverviewPage),
-      },
-      {
-        path: 'create',
-        loadComponent: () =>
-          import('../projects/create-page/create-page').then((m) => m.ProjectCreatePage),
-      },
-      {
-        path: 'reports',
-        loadComponent: () =>
-          import('../projects/reports-page/reports-page').then((m) => m.ProjectReportsPage),
-      },
-    ]
+    redirectTo: '/dashboard/projects/overview',
+    pathMatch: 'full',
+  },
+  {
+    path: 'project-management/create',
+    redirectTo: '/dashboard/projects/create',
+    pathMatch: 'full',
+  },
+  {
+    path: 'project-management/reports',
+    redirectTo: '/dashboard/projects/reports',
+    pathMatch: 'full',
   },
   {
     path: 'privacy',
