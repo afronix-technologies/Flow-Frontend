@@ -9,6 +9,9 @@
         <h2 class="font-display text-[1.4rem] font-bold text-slate-900">Add New Team Member</h2>
         <p class="mt-1 text-sm text-slate-500 leading-snug">
           Invite a new member to join your team on Wazi.
+          @if (departmentName) {
+            <span class="font-medium text-slate-700">Department: {{ departmentName }}</span>
+          }
         </p>
       </div>
     </div>
@@ -29,13 +32,6 @@
             <p class="text-sm font-semibold" [class.text-slate-800]="currentStep() >= 2" [class.text-slate-600]="currentStep() < 2">Work Details</p>
           </div>
         </div>
-        <div class="step">
-          <div class="bullet muted"><i class="pi pi-check text-slate-400 text-xs"></i></div>
-          <div>
-            <p class="text-xs uppercase font-semibold text-slate-400">Step 3</p>
-            <p class="text-sm font-semibold text-slate-600">Access & Permissions</p>
-          </div>
-        </div>
       </div>
 
       <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4">
@@ -43,11 +39,7 @@
         <div class="grid gap-3 md:grid-cols-2">
           <div class="field">
             <label class="field-label" [class.text-rose-600]="error('fullName')">Full Name <span class="text-rose-500">*</span></label>
-            <ui-input
-              formControlName="fullName"
-              placeholder="Full Name"
-              [error]="''"
-            />
+            <ui-input formControlName="fullName" placeholder="Full Name" [error]="''" />
             <div class="field-error" [class.text-rose-500]="!!error('fullName')" [class.text-transparent]="!error('fullName')">
               {{ error('fullName') || '.' }}
             </div>
@@ -55,12 +47,7 @@
 
           <div class="field">
             <label class="field-label" [class.text-rose-600]="error('phone')">Phone Number <span class="text-rose-500">*</span></label>
-            <ui-input
-              formControlName="phone"
-              placeholder="Phone Number"
-              prefix="+234 |"
-              [error]="''"
-            />
+            <ui-input formControlName="phone" placeholder="Phone Number" prefix="+234 |" [error]="''" />
             <div class="field-error" [class.text-rose-500]="!!error('phone')" [class.text-transparent]="!error('phone')">
               {{ error('phone') || '.' }}
             </div>
@@ -69,12 +56,7 @@
 
         <div class="field">
           <label class="field-label" [class.text-rose-600]="error('email')">Email Address <span class="text-rose-500">*</span></label>
-          <ui-input
-            formControlName="email"
-            type="email"
-            placeholder="Enter Email Address"
-            [error]="''"
-          />
+          <ui-input formControlName="email" type="email" placeholder="Enter Email Address" [error]="''" />
           <div class="field-error" [class.text-rose-500]="!!error('email')" [class.text-transparent]="!error('email')">
             {{ error('email') || '.' }}
           </div>
@@ -83,12 +65,7 @@
         <div class="grid gap-3 md:grid-cols-2">
           <div class="field">
             <label class="field-label" [class.text-rose-600]="error('dateOfBirth')">Date of Birth <span class="text-rose-500">*</span></label>
-            <ui-input
-              formControlName="dateOfBirth"
-              type="date"
-              placeholder="Select Date of Birth"
-              [error]="''"
-            />
+            <ui-input formControlName="dateOfBirth" type="date" placeholder="Select Date of Birth" [error]="''" />
             <div class="field-error" [class.text-rose-500]="!!error('dateOfBirth')" [class.text-transparent]="!error('dateOfBirth')">
               {{ error('dateOfBirth') || '.' }}
             </div>
@@ -108,18 +85,20 @@
           <textarea formControlName="address" rows="3" placeholder="Enter street address, city, and state"
             class="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-400 focus:ring-4 focus:ring-blue-100"></textarea>
         </div>
+
+        @if (!departmentId) {
+        <div class="field">
+          <label class="field-label text-slate-800">Department <span class="text-slate-400">(Optional)</span></label>
+          <ui-select formControlName="departmentId" [options]="departmentOptions" placeholder="Assign a department" [error]="''" />
+        </div>
+        }
         } @else if (currentStep() === 2) {
         <div class="space-y-5">
           <div>
             <label class="field-label">User Role</label>
             <div class="mt-3 grid gap-4 md:grid-cols-2">
               @for (role of roleCards; track role.value) {
-              <button
-                type="button"
-                class="role-card"
-                [class.role-card-active]="form.controls.userRole.value === role.value"
-                (click)="selectRole(role.value)"
-              >
+              <button type="button" class="role-card" [class.role-card-active]="form.controls.userRole.value === role.value" (click)="selectRole(role.value)">
                 <div class="role-card-radio" [class.role-card-radio-active]="form.controls.userRole.value === role.value">
                   <div class="role-card-radio-dot" [class.role-card-radio-dot-active]="form.controls.userRole.value === role.value"></div>
                 </div>
@@ -128,13 +107,7 @@
                 <div class="role-card-permissions">
                   @for (permission of role.permissions; track permission.label) {
                   <div class="role-card-permission">
-                    <i
-                      class="pi text-xs"
-                      [class.pi-check-circle]="permission.enabled"
-                      [class.pi-circle]="!permission.enabled"
-                      [class.text-emerald-500]="permission.enabled"
-                      [class.text-slate-300]="!permission.enabled"
-                    ></i>
+                    <i class="pi text-xs" [class.pi-check-circle]="permission.enabled" [class.pi-circle]="!permission.enabled" [class.text-emerald-500]="permission.enabled" [class.text-slate-300]="!permission.enabled"></i>
                     <span>{{ permission.label }}</span>
                   </div>
                   }
@@ -187,7 +160,7 @@
             {{ currentStep() === 1 ? 'Cancel' : 'Back' }}
           </ui-button>
           <ui-button type="submit" [loading]="saving" [fullWidth]="true" class="md:flex-1 md:max-w-[220px]">
-            Next
+            {{ currentStep() === 1 ? 'Next' : 'Invite Member' }}
           </ui-button>
         </div>
       </form>

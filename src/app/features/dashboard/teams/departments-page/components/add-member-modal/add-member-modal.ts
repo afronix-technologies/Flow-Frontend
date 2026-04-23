@@ -5,6 +5,7 @@ import { DialogModule } from 'primeng/dialog';
 import { UiButton } from '@shared/ui/ui-button/ui-button';
 import { UiInput } from '@shared/ui/ui-input/ui-input';
 import { UiSelect, SelectOption } from '@shared/ui/ui-select/ui-select';
+import { CreateTeamMemberDto, UserRole } from '@core/models/team-management.models';
 
 @Component({
   selector: 'app-add-member-modal',
@@ -18,15 +19,13 @@ export class AddMemberModalComponent {
   @Input() visible = false;
   @Input() saving = false;
   @Input() departmentName = '';
+  @Input() departmentId = '';
+  @Input() departmentOptions: SelectOption[] = [];
+  @Input() projectOptions: SelectOption[] = [];
   @Output() visibleChange = new EventEmitter<boolean>();
+  @Output() saveMember = new EventEmitter<CreateTeamMemberDto>();
 
   readonly currentStep = signal(1);
-
-  readonly projectOptions: SelectOption[] = [
-    { value: 'google-marketing-development', label: 'Google-Marketing Development' },
-    { value: 'wazi-core-platform', label: 'Wazi Core Platform' },
-    { value: 'customer-ops-rebuild', label: 'Customer Ops Rebuild' },
-  ];
 
   readonly genderOptions: SelectOption[] = [
     { value: 'male', label: 'Male' },
@@ -98,7 +97,8 @@ export class AddMemberModalComponent {
     dateOfBirth: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     gender: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     address: new FormControl('', { nonNullable: true }),
-    userRole: new FormControl('staff', { nonNullable: true, validators: [Validators.required] }),
+    departmentId: new FormControl('', { nonNullable: true }),
+    userRole: new FormControl<UserRole>('staff', { nonNullable: true, validators: [Validators.required] }),
     projectAccess: new FormControl('', { nonNullable: true }),
     notifyTaskAssignments: new FormControl(true, { nonNullable: true }),
     notifyDeadlineReminders: new FormControl(true, { nonNullable: true }),
@@ -110,6 +110,22 @@ export class AddMemberModalComponent {
   close(): void {
     this.visible = false;
     this.currentStep.set(1);
+    this.form.reset({
+      fullName: '',
+      phone: '',
+      email: '',
+      dateOfBirth: '',
+      gender: '',
+      address: '',
+      departmentId: this.departmentId,
+      userRole: 'staff',
+      projectAccess: '',
+      notifyTaskAssignments: true,
+      notifyDeadlineReminders: true,
+      notifyDailySummary: true,
+      notifyWeeklyReport: false,
+      notifyTeamUpdates: false,
+    });
     this.visibleChange.emit(false);
   }
 
@@ -139,7 +155,25 @@ export class AddMemberModalComponent {
       return;
     }
 
-    this.close(); // hook actual API later
+    const value = this.form.getRawValue();
+    this.saveMember.emit({
+      fullName: value.fullName.trim(),
+      phone: value.phone.trim(),
+      email: value.email.trim(),
+      dateOfBirth: value.dateOfBirth,
+      gender: value.gender,
+      address: value.address.trim(),
+      departmentId: this.departmentId || value.departmentId || undefined,
+      userRole: value.userRole,
+      projectAccess: value.projectAccess || undefined,
+      notificationSettings: {
+        taskAssignments: value.notifyTaskAssignments,
+        deadlineReminders: value.notifyDeadlineReminders,
+        dailySummary: value.notifyDailySummary,
+        weeklyReport: value.notifyWeeklyReport,
+        teamUpdates: value.notifyTeamUpdates,
+      },
+    });
   }
 
   goBack(): void {
@@ -148,7 +182,7 @@ export class AddMemberModalComponent {
     }
   }
 
-  selectRole(role: string): void {
+  selectRole(role: UserRole): void {
     this.form.controls.userRole.setValue(role);
   }
 
@@ -184,7 +218,8 @@ type AddMemberFormControls = {
   dateOfBirth: FormControl<string>;
   gender: FormControl<string>;
   address: FormControl<string>;
-  userRole: FormControl<string>;
+  departmentId: FormControl<string>;
+  userRole: FormControl<UserRole>;
   projectAccess: FormControl<string>;
   notifyTaskAssignments: FormControl<boolean>;
   notifyDeadlineReminders: FormControl<boolean>;

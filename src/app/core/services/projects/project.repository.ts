@@ -1,16 +1,12 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { map, Observable, delay, of } from 'rxjs';
+import { map, Observable } from 'rxjs';
 
 import {
   Project,
   ProjectTask,
   ProjectOverviewStats,
 } from '@core/models/project.models';
-import {
-  ALL_PROJECT_MOCKS,
-  PROJECT_TASKS_MOCK,
-} from '@core/data/project-mock-data';
 import { environment } from '../../../../environments/environment';
 
 interface ApiProjectStatsResponse {
@@ -53,91 +49,6 @@ export abstract class ProjectRepository {
   abstract deleteTask(orgId: string, projectId: string, taskId: string): Observable<void>;
   
   abstract getOverviewStats(orgId: string): Observable<ProjectOverviewStats>;
-}
-
-/**
- * Mock implementation for development.
- * Provides dummy data for immediate frontend feedback.
- */
-@Injectable({ providedIn: 'root' })
-export class MockProjectRepository implements ProjectRepository {
-  getAllProjects(_orgId: string): Observable<Project[]> {
-    return of(structuredClone(ALL_PROJECT_MOCKS)).pipe(delay(500));
-  }
-
-  getProjectById(_orgId: string, projectId: string): Observable<Project> {
-    const project = ALL_PROJECT_MOCKS.find(p => p.id === projectId) || ALL_PROJECT_MOCKS[0];
-    return of(structuredClone(project)).pipe(delay(300));
-  }
-
-  createProject(_orgId: string, project: Partial<Project>): Observable<Project> {
-    const newProject: Project = {
-      id: `proj-${Math.random().toString(36).substr(2, 9)}`,
-      projectCode: project.projectCode || 'NEW-000',
-      name: project.name || 'New Project',
-      status: 'Active',
-      health: 'On Track',
-      isDefault: project.isDefault || false,
-      teamMemberCount: 0,
-      completionPercentage: 0,
-      lastActivityAt: new Date().toISOString(),
-      ...project
-    } as Project;
-    return of(newProject).pipe(delay(800));
-  }
-
-  updateProject(_orgId: string, _projectId: string, project: Partial<Project>): Observable<Project> {
-    return of({ ...ALL_PROJECT_MOCKS[0], ...project } as Project).pipe(delay(400));
-  }
-
-  deleteProject(_orgId: string, _projectId: string): Observable<void> {
-    return of(undefined).pipe(delay(300));
-  }
-
-  getProjectTasks(_orgId: string, _projectId: string): Observable<ProjectTask[]> {
-    const tasks =
-      _projectId === 'all'
-        ? PROJECT_TASKS_MOCK
-        : PROJECT_TASKS_MOCK.filter((task) => task.projectId === _projectId);
-
-    return of(structuredClone(tasks)).pipe(delay(400));
-  }
-
-  createTask(_orgId: string, projectId: string, task: Partial<ProjectTask>): Observable<ProjectTask> {
-    const newTask: ProjectTask = {
-      id: `task-${Math.random().toString(36).substr(2, 9)}`,
-      projectId,
-      title: task.title || 'New Task',
-      status: 'Todo',
-      priority: 'Medium',
-      assigneeId: 'user-1',
-      assigneeName: 'John Doe',
-      createdAt: new Date().toISOString(),
-      ...task
-    } as ProjectTask;
-    return of(newTask).pipe(delay(500));
-  }
-
-  updateTask(_orgId: string, _projectId: string, _taskId: string, task: Partial<ProjectTask>): Observable<ProjectTask> {
-    return of({ ...PROJECT_TASKS_MOCK[0], ...task } as ProjectTask).pipe(delay(300));
-  }
-
-  deleteTask(_orgId: string, _projectId: string, _taskId: string): Observable<void> {
-    return of(undefined).pipe(delay(300));
-  }
-
-  getOverviewStats(_orgId: string): Observable<ProjectOverviewStats> {
-    const stats: ProjectOverviewStats = {
-      totalProjects: ALL_PROJECT_MOCKS.length,
-      onTrackCount: ALL_PROJECT_MOCKS.filter((project) => project.health === 'On Track').length,
-      atRiskCount: ALL_PROJECT_MOCKS.filter((project) => project.health === 'At Risk').length,
-      criticalCount: ALL_PROJECT_MOCKS.filter((project) => project.health === 'Critical').length,
-      totalTasks: PROJECT_TASKS_MOCK.length,
-      completedTasks: PROJECT_TASKS_MOCK.filter((task) => task.status === 'Done').length,
-    };
-
-    return of(stats).pipe(delay(300));
-  }
 }
 
 /**

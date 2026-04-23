@@ -11,16 +11,21 @@ import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, forkJoin } from 'rxjs';
 
-import { AuthService } from '@core/services/auth.service';
+import { OrgContextService } from '@core/services/org-context.service';
+import { ProjectService } from '@core/services/projects/project.service';
 import { TeamManagementService } from '@core/services/teams/team-management.service';
 import {
   CreateDepartmentDto,
+  CreateTeamMemberDto,
   Department,
   DepartmentMemberPreview,
   TeamManager,
+  TeamMember,
 } from '@core/models/team-management.models';
 import { PageHeader } from '@shared/ui/page-header/page-header';
 import { UiButton } from '@shared/ui/ui-button/ui-button';
+import { SelectOption } from '@shared/ui/ui-select/ui-select';
+import { ToastService } from '@shared/ui/ui-toast/toast';
 import { AddDepartmentModalComponent } from './components/add-department-modal/add-department-modal';
 import { AddMemberModalComponent } from './components/add-member-modal/add-member-modal';
 
@@ -36,14 +41,25 @@ type DepartmentSortMode = 'name' | 'members' | 'projects';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DepartmentsPage implements OnInit {
-  private readonly authService = inject(AuthService);
+  private readonly orgContext = inject(OrgContextService);
   private readonly teamManagementService = inject(TeamManagementService);
+  private readonly projectService = inject(ProjectService);
+  private readonly toastService = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly departments = signal<Department[]>([]);
   readonly managers = signal<TeamManager[]>([]);
+  readonly departmentOptions = computed<SelectOption[]>(() =>
+    this.departments().map((department) => ({
+      value: department.id,
+      label: department.name,
+    })),
+  );
+  readonly projectOptions = signal<SelectOption[]>([]);
+  readonly activeMembers = signal<TeamMember[]>([]);
   readonly loading = signal(true);
   readonly saving = signal(false);
+  readonly membersLoading = signal(false);
   readonly error = signal<string | null>(null);
   readonly searchQuery = signal('');
   readonly viewMode = signal<DepartmentViewMode>('card');
@@ -51,7 +67,9 @@ export class DepartmentsPage implements OnInit {
   readonly isModalOpen = signal(false);
   readonly menuOpenId = signal<string | null>(null);
   readonly isAddMemberOpen = signal(false);
+  readonly isMembersOpen = signal(false);
   readonly selectedDeptName = signal<string>('');
+  readonly selectedDeptId = signal<string>('');
 
   readonly visibleDepartments = computed(() => {
     const query = this.searchQuery().trim().toLowerCase();
@@ -112,15 +130,22 @@ export class DepartmentsPage implements OnInit {
     forkJoin({
       departments: this.teamManagementService.getDepartments(organizationId),
       managers: this.teamManagementService.getManagers(organizationId),
+      projects: this.projectService.getProjects(organizationId),
     })
       .pipe(
         finalize(() => this.loading.set(false)),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
-        next: ({ departments, managers }) => {
+        next: ({ departments, managers, projects }) => {
           this.departments.set(departments);
           this.managers.set(managers);
+          this.projectOptions.set(
+            projects.map((project) => ({
+              value: project.id,
+              label: `${project.name} (${project.projectCode})`,
+            })),
+          );
         },
         error: () => this.error.set('Failed to load teams and departments.'),
       });
@@ -130,9 +155,29 @@ export class DepartmentsPage implements OnInit {
     this.isModalOpen.set(true);
   }
 
-  openAddMemberModal(departmentName = ''): void {
+  openAddMemberModal(departmentName = '', departmentId = ''): void {
     this.selectedDeptName.set(departmentName);
+    this.selectedDeptId.set(departmentId);
     this.isAddMemberOpen.set(true);
+  }
+
+  openMembersModal(department: Department): void {
+    this.selectedDeptName.set(department.name);
+    this.selectedDeptId.set(department.id);
+    this.activeMembers.set([]);
+    this.isMembersOpen.set(true);
+    this.membersLoading.set(true);
+
+    this.teamManagementService
+      .getMembersByDepartment(this.organizationId(), department.id)
+      .pipe(
+        finalize(() => this.membersLoading.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (members) => this.activeMembers.set(members),
+        error: () => this.toastService.error('Unable to load department members right now.'),
+      });
   }
 
   closeModal(): void {
@@ -165,8 +210,51 @@ export class DepartmentsPage implements OnInit {
         next: (department) => {
           this.departments.update((list) => [department, ...list]);
           this.closeModal();
+          this.toastService.success(`Department "${department.name}" created successfully`);
         },
-        error: () => this.error.set('Unable to create the department right now.'),
+        error: (err) => this.error.set(err?.error?.message || 'Unable to create the department right now.'),
+      });
+  }
+
+  createMember(payload: CreateTeamMemberDto): void {
+    this.saving.set(true);
+    this.error.set(null);
+
+    this.teamManagementService
+      .createMember(this.organizationId(), payload)
+      .pipe(
+        finalize(() => this.saving.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (member) => {
+          this.closeAddMember();
+          this.toastService.success(`Invitation sent to ${member.fullName}`);
+          this.loadData();
+          if (member.departmentId && member.departmentId === this.selectedDeptId()) {
+            this.activeMembers.update((list) => [member, ...list]);
+          }
+        },
+        error: (err) => {
+          this.error.set(err?.error?.message || 'Unable to add this team member right now.');
+        },
+      });
+  }
+
+  suspendDepartment(department: Department): void {
+    this.teamManagementService
+      .updateDepartmentStatus(this.organizationId(), department.id, 'suspended')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.departments.update((list) =>
+            list.map((item) => (item.id === department.id ? { ...item, status: 'suspended' } : item)),
+          );
+          this.toastService.success(`Department "${department.name}" suspended`);
+        },
+        error: (err) => {
+          this.toastService.error(err?.error?.message || 'Unable to suspend the department right now.');
+        },
       });
   }
 
@@ -201,8 +289,14 @@ export class DepartmentsPage implements OnInit {
 
   onMenuAction(action: string, department: Department): void {
     switch (action) {
+      case 'view':
+        this.openMembersModal(department);
+        break;
       case 'add':
-        this.openAddMemberModal(department.name);
+        this.openAddMemberModal(department.name, department.id);
+        break;
+      case 'suspend':
+        this.suspendDepartment(department);
         break;
       default:
         break;
@@ -213,9 +307,15 @@ export class DepartmentsPage implements OnInit {
   closeAddMember(): void {
     this.isAddMemberOpen.set(false);
     this.selectedDeptName.set('');
+    this.selectedDeptId.set('');
+  }
+
+  closeMembersModal(): void {
+    this.isMembersOpen.set(false);
+    this.activeMembers.set([]);
   }
 
   private organizationId(): string {
-    return this.authService.getCurrentOrganization()?.id ?? 'mock-organization';
+    return this.orgContext.getOrgId();
   }
 }

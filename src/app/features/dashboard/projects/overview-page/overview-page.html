@@ -38,33 +38,29 @@
   <!-- Metrics Cards (managers and above only) -->
   @if (canViewProjectMetrics()) {
   <section class="grid gap-4 lg:grid-cols-4">
-    <!-- Active Projects -->
-    <article class="card-base">
-      <p class="text-xs font-semibold mb-3" style="color: var(--wazi-text-light);">Active Projects</p>
-      <p class="text-4xl font-bold mb-2" style="color: var(--wazi-text-dark);">{{ stats()?.totalProjects || projects().length }}</p>
-      <p class="text-sm" style="color: var(--wazi-text-light);">Across client and internal</p>
-    </article>
+    <ui-summary-stat-card label="Active Projects" description="Across client and internal">
+      <p summaryCardValue class="text-4xl font-bold" style="color: var(--wazi-text-dark);">
+        {{ stats()?.totalProjects || projects().length }}
+      </p>
+    </ui-summary-stat-card>
 
-    <!-- On Track -->
-    <article class="card-base">
-      <p class="text-xs font-semibold mb-3" style="color: var(--wazi-text-light);">On Track</p>
-      <p class="text-4xl font-bold mb-2" style="color: var(--wazi-text-dark);">{{ stats()?.onTrackCount || 0 }}</p>
-      <p class="text-sm" style="color: var(--wazi-text-light);">Healthy momentum</p>
-    </article>
+    <ui-summary-stat-card label="On Track" description="Healthy momentum">
+      <p summaryCardValue class="text-4xl font-bold" style="color: var(--wazi-text-dark);">
+        {{ stats()?.onTrackCount || 0 }}
+      </p>
+    </ui-summary-stat-card>
 
-    <!-- Needs Attention -->
-    <article class="card-base">
-      <p class="text-xs font-semibold mb-3" style="color: var(--wazi-text-light);">Needs Attention</p>
-      <p class="text-4xl font-bold mb-2" style="color: var(--wazi-text-dark);">{{ (stats()?.atRiskCount || 0) + (stats()?.criticalCount || 0) }}</p>
-      <p class="text-sm" style="color: var(--wazi-text-light);">At risk or critical</p>
-    </article>
+    <ui-summary-stat-card label="Needs Attention" description="At risk or critical">
+      <p summaryCardValue class="text-4xl font-bold" style="color: var(--wazi-text-dark);">
+        {{ (stats()?.atRiskCount || 0) + (stats()?.criticalCount || 0) }}
+      </p>
+    </ui-summary-stat-card>
 
-    <!-- Internal Capacity -->
-    <article class="card-base">
-      <p class="text-xs font-semibold mb-3" style="color: var(--wazi-text-light);">Internal Capacity</p>
-      <p class="text-4xl font-bold mb-2" style="color: var(--wazi-text-dark);">{{ internalCapacityHours() | number:'1.0-1' }}h</p>
-      <p class="text-sm" style="color: var(--wazi-text-light);">{{ selectedPeriod() | lowercase }} logged</p>
-    </article>
+    <ui-summary-stat-card label="Internal Capacity" [description]="(selectedPeriod() | lowercase) + ' logged'">
+      <p summaryCardValue class="text-4xl font-bold" style="color: var(--wazi-text-dark);">
+        {{ internalCapacityHours() | number:'1.0-1' }}h
+      </p>
+    </ui-summary-stat-card>
   </section>
 
   <!-- Projects Grid + Sidebar -->

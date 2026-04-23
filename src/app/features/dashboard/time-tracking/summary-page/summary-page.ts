@@ -25,6 +25,11 @@ import { parseDurationToMins, formatMins } from '@core/utils/time-format.utils';
 import { UiButton } from '@shared/ui/ui-button/ui-button';
 import { UiCalendar } from '@shared/ui/ui-calendar/ui-calendar';
 import { UiSelect } from '@shared/ui/ui-select/ui-select';
+import {
+  SummaryCardIconSlot,
+  SummaryCardValueSlot,
+  UiSummaryStatCard,
+} from '@shared/ui/ui-summary-stat-card/ui-summary-stat-card';
 import { UiTable, UiTableFooter, UiTableHeader, UiTableRow } from '@shared/ui/ui-table/ui-table';
 import { UiTabs } from '@shared/ui/ui-tabs/ui-tabs';
 
@@ -40,6 +45,9 @@ import { EntryTimerService } from './services/entry-timer.service';
     UiButton,
     UiCalendar,
     UiSelect,
+    UiSummaryStatCard,
+    SummaryCardIconSlot,
+    SummaryCardValueSlot,
     UiTable,
     UiTableFooter,
     UiTableHeader,

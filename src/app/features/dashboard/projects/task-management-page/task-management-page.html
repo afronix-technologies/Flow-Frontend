@@ -26,23 +26,17 @@
   </section>
 
   <section class="grid gap-4 md:grid-cols-3">
-    <article class="card-base">
-      <p class="label-small mb-4">Due This Week</p>
-      <p class="text-3xl font-bold mb-2" style="color: var(--wazi-text-dark);">{{ dueThisWeekCount() }}</p>
-      <p class="text-sm" style="color: var(--wazi-text-light);">Next 7 days</p>
-    </article>
+    <ui-summary-stat-card label="Due This Week" description="Next 7 days">
+      <p summaryCardValue class="text-3xl font-bold" style="color: var(--wazi-text-dark);">{{ dueThisWeekCount() }}</p>
+    </ui-summary-stat-card>
 
-    <article class="card-base">
-      <p class="label-small mb-4" style="color: var(--wazi-status-danger);">Overdue</p>
-      <p class="text-3xl font-bold mb-2" style="color: var(--wazi-status-danger);">{{ overdueCount() }}</p>
-      <p class="text-sm" style="color: var(--wazi-text-light);">Need immediate attention</p>
-    </article>
+    <ui-summary-stat-card label="Overdue" description="Need immediate attention">
+      <p summaryCardValue class="text-3xl font-bold" style="color: var(--wazi-status-danger);">{{ overdueCount() }}</p>
+    </ui-summary-stat-card>
 
-    <article class="card-base">
-      <p class="label-small mb-4" style="color: var(--wazi-accent-blue);">In Progress</p>
-      <p class="text-3xl font-bold mb-2" style="color: var(--wazi-accent-blue);">{{ inProgressCount() }}</p>
-      <p class="text-sm" style="color: var(--wazi-text-light);">Currently underway</p>
-    </article>
+    <ui-summary-stat-card label="In Progress" description="Currently underway">
+      <p summaryCardValue class="text-3xl font-bold" style="color: var(--wazi-accent-blue);">{{ inProgressCount() }}</p>
+    </ui-summary-stat-card>
   </section>
 
   <div class="card-base">
@@ -129,7 +123,7 @@
                 <h3 class="font-bold mb-1" style="color: var(--wazi-text-dark);">{{ task.title }}</h3>
 
                 <p class="text-sm mb-3" style="color: var(--wazi-text-light);">
-                  {{ task.projectName || 'Project' }} <span class="mx-1">•</span> {{ task.projectCode || 'N/A' }}
+                  {{ task.projectName || 'Project' }} <span class="mx-1">&bull;</span> {{ task.projectCode || 'N/A' }}
                 </p>
 
                 <div class="flex flex-wrap items-center gap-4 text-xs" style="color: var(--wazi-text-light);">

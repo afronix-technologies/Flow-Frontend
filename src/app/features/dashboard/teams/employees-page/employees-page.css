@@ -1,0 +1,42 @@
+:host {
+  display: block;
+}
+
+.role-pill-cell {
+  text-transform: capitalize;
+}
+
+.role-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.status-pill-active {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.status-pill-pending {
+  background: #fffbeb;
+  color: #b45309;
+}
+
+.status-pill-inactive {
+  background: #f8fafc;
+  color: #475569;
+}

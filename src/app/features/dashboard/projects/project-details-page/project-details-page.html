@@ -74,31 +74,31 @@
     </article>
 
     <section class="grid gap-4 lg:grid-cols-3">
-      <article class="card-base">
-        <p class="label-small mb-4">Delivery Progress</p>
-        <p class="text-3xl font-bold mb-2" style="color: var(--wazi-text-dark);">{{ p.completionPercentage }}%</p>
-        <p class="text-sm" style="color: var(--wazi-text-light);">Overall completion</p>
-      </article>
+      <ui-summary-stat-card label="Delivery Progress" description="Overall completion">
+        <p summaryCardValue class="text-3xl font-bold" style="color: var(--wazi-text-dark);">
+          {{ p.completionPercentage }}%
+        </p>
+      </ui-summary-stat-card>
 
-      <article class="card-base">
-        <p class="label-small mb-4">Task Completion</p>
-        <p class="text-3xl font-bold mb-2" style="color: var(--wazi-text-dark);">{{ getCompletedPercentage() }}%</p>
-        <p class="text-sm" style="color: var(--wazi-text-light);">{{ completionCount() }} of {{ tasks().length }} done</p>
-      </article>
+      <ui-summary-stat-card label="Task Completion" [description]="completionCount() + ' of ' + tasks().length + ' done'">
+        <p summaryCardValue class="text-3xl font-bold" style="color: var(--wazi-text-dark);">
+          {{ getCompletedPercentage() }}%
+        </p>
+      </ui-summary-stat-card>
 
-      <article class="card-base">
-        <p class="label-small mb-4">Health Status</p>
-        <p class="text-3xl font-bold mb-2"
+      <ui-summary-stat-card label="Health Status" [description]="p.status + ' delivery'">
+        <p
+          summaryCardValue
+          class="inline-block text-3xl font-bold"
           [ngClass]="{
             'badge-success': p.health === 'On Track',
             'badge-warning': p.health === 'At Risk',
             'badge-danger': p.health === 'Critical'
           }"
-          style="display: inline-block;">
+        >
           {{ p.health }}
         </p>
-        <p class="text-sm mt-2" style="color: var(--wazi-text-light);">{{ p.status }} delivery</p>
-      </article>
+      </ui-summary-stat-card>
     </section>
 
     <section class="grid gap-6 lg:grid-cols-3">

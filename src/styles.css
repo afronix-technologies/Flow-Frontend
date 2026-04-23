@@ -4,6 +4,82 @@
 
 
 @layer base {
+  /* General Sans font family */
+  /*
+  @font-face {
+    font-family: 'General Sans';
+    src: url('/fonts/general-sans/GeneralSans-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: 'General Sans';
+    src: url('/fonts/general-sans/GeneralSans-Medium.woff2') format('truetype');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: 'General Sans';
+    src: url('/fonts/general-sans/GeneralSans-Semibold.woff2') format('truetype');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: 'General Sans';
+    src: url('/fonts/general-sans/GeneralSans-Bold.woff2') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: 'General Sans';
+    src: url('/fonts/general-sans/GeneralSans-Italic.woff2') format('truetype');
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+  }
+  */
+
+  @font-face {
+    font-family: 'General Sans';
+    src: url('/fonts/general-sans/GeneralSans-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: 'General Sans';
+    src: url('/fonts/general-sans/GeneralSans-Medium.woff2') format('woff2');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: 'General Sans';
+    src: url('/fonts/general-sans/GeneralSans-Semibold.woff2') format('woff2');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: 'General Sans';
+    src: url('/fonts/general-sans/GeneralSans-Bold.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+  }
+
+
   /* Gilroy font family */
   /*
   @font-face {
@@ -126,8 +202,8 @@
 }
 
 @theme {
-  --font-sans: 'Segoe UI', system-ui, sans-serif !important;
-  --font-display: 'Segoe UI', system-ui, sans-serif !important;
+  --font-sans: 'General Sans', 'Segoe UI', system-ui, sans-serif !important;
+  --font-display: 'General Sans', 'Segoe UI', system-ui, sans-serif !important;
   --color-brand-primary: #2563eb;
   --color-brand-secondary: #4f46e5;
   --color-brand-accent: #14b8a6;
@@ -172,6 +248,10 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+html {
+  font-family: var(--font-sans);
+}
+
 @media (max-width: 640px) {
   :root {
     font-size: 16px;
@@ -180,7 +260,17 @@
 
 body {
   @apply bg-slate-50 text-slate-900;
+  font-family: var(--font-sans);
   font-size: 1rem;
+}
+
+button,
+input,
+textarea,
+select,
+option {
+  font: inherit;
+  font-family: var(--font-sans);
 }
 
 h1,

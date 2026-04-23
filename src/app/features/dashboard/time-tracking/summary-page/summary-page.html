@@ -20,15 +20,14 @@
   <!-- Metric cards -->
   <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
     @for (metric of metricCards(); track trackById($index, metric)) {
-      <article class="rounded-[1.35rem] bg-white p-4">
-        <div class="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-full bg-slate-50 text-slate-500">
+      <ui-summary-stat-card [label]="metric.label">
+        <div summaryCardIcon>
           <i class="text-base" [ngClass]="['pi', metric.icon]"></i>
         </div>
-        <p class="text-xs font-medium text-slate-500">{{ metric.label }}</p>
-        <p class="mt-1.5 text-[1.85rem] font-semibold tracking-tight tabular-nums" [class]="metricAccent(metric)">
+        <p summaryCardValue class="text-[1.85rem] font-semibold tracking-tight tabular-nums" [class]="metricAccent(metric)">
           {{ liveMetricValue(metric.id, metric.value) }}
         </p>
-      </article>
+      </ui-summary-stat-card>
     }
   </section>
 

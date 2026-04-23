@@ -16,13 +16,23 @@ import { OrgContextService } from '@core/services/org-context.service';
 import { RbacService } from '@core/services/rbac.service';
 import { PageHeader } from '@shared/ui/page-header/page-header';
 import { UiButton } from '@shared/ui/ui-button/ui-button';
+import { SummaryCardValueSlot, UiSummaryStatCard } from '@shared/ui/ui-summary-stat-card/ui-summary-stat-card';
 import { UiTabItem, UiTabs } from '@shared/ui/ui-tabs/ui-tabs';
 import { UiTable } from '@shared/ui/ui-table/ui-table';
 
 @Component({
   selector: 'app-project-overview',
   standalone: true,
-  imports: [CommonModule, RouterModule, UiButton, UiTabs, PageHeader, UiTable],
+  imports: [
+    CommonModule,
+    RouterModule,
+    UiButton,
+    UiTabs,
+    PageHeader,
+    UiTable,
+    UiSummaryStatCard,
+    SummaryCardValueSlot,
+  ],
   templateUrl: './overview-page.html',
   styleUrls: ['./overview-page.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
