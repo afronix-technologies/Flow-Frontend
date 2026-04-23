@@ -4,6 +4,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 export interface UiTabItem {
   value: string;
   label: string;
+  icon?: string;
   disabled?: boolean;
 }
 

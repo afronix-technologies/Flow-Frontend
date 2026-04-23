@@ -44,7 +44,7 @@ export interface UpdateDepartmentStatusDto {
 
 export type TeamMemberStatus = 'pending_invite' | 'active' | 'inactive';
 
-export type UserRole = 'admin' | 'hr' | 'manager' | 'employee';
+export type UserRole = 'staff' | 'manager' | 'administration' | 'team-lead';
 
 export interface NotificationSettings {
   taskAssignments: boolean;

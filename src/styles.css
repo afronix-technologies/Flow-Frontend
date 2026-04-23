@@ -126,11 +126,42 @@
 }
 
 @theme {
-  --font-sans: 'Figtree', system-ui, sans-serif !important;
-  --font-display: 'Figtree', system-ui, sans-serif !important;
+  --font-sans: 'Segoe UI', system-ui, sans-serif !important;
+  --font-display: 'Segoe UI', system-ui, sans-serif !important;
   --color-brand-primary: #2563eb;
   --color-brand-secondary: #4f46e5;
   --color-brand-accent: #14b8a6;
+}
+
+/* Design System Colors */
+:root {
+  /* Dark sidebar */
+  --wazi-dark-bg: #1a1a2e;
+  --wazi-dark-bg-secondary: #0f0f1e;
+
+  /* Light content area */
+  --wazi-light-bg: #ffffff;
+  --wazi-light-bg-secondary: #f9fafb;
+  --wazi-light-bg-tertiary: #f3f4f6;
+
+  /* Text colors */
+  --wazi-text-dark: #1f2937;
+  --wazi-text-light: #6b7280;
+  --wazi-text-lighter: #9ca3af;
+
+  /* Accent colors */
+  --wazi-accent-blue: #2563eb;
+  --wazi-accent-blue-hover: #1d4ed8;
+  --wazi-accent-blue-light: #eff6ff;
+
+  /* Status colors */
+  --wazi-status-success: #10b981;
+  --wazi-status-warning: #f59e0b;
+  --wazi-status-danger: #ef4444;
+
+  /* Borders */
+  --wazi-border-light: #e5e7eb;
+  --wazi-border-dark: #d1d5db;
 }
 
 /* Base Styles */
@@ -193,14 +224,168 @@ h6 {
     overflow: visible;
   }
 
-  .premium-shadow {
-    box-shadow:
-      0 4px 20px -2px rgba(0, 0, 0, 0.05),
-      0 0 3px rgba(0, 0, 0, 0.02);
-  }
 
   .input-transition {
     @apply transition-all duration-200 ease-in-out;
+  }
+
+  /* Design System Utilities */
+
+  /* Layout */
+  .layout-dashboard {
+    @apply flex h-screen bg-slate-50;
+  }
+
+  .layout-sidebar {
+    @apply w-70 flex-shrink-0;
+    background-color: var(--wazi-dark-bg);
+  }
+
+  .layout-content {
+    @apply flex-1 overflow-auto;
+    background-color: var(--wazi-light-bg);
+  }
+
+  .content-container {
+    @apply mx-auto max-w-7xl px-8 py-8;
+  }
+
+  /* Headers */
+  .header-primary {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--wazi-text-dark);
+    line-height: 1.2;
+  }
+
+  .header-secondary {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--wazi-text-dark);
+    line-height: 1.3;
+  }
+
+  .header-tertiary {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--wazi-text-dark);
+    line-height: 1.4;
+  }
+
+  /* Labels and text */
+  .label-small {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--wazi-text-light);
+  }
+
+  .label-medium {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--wazi-text-light);
+  }
+
+  .text-meta {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--wazi-text-light);
+  }
+
+  /* Cards and containers */
+  .card-base {
+    @apply rounded-xl p-5;
+    background-color: var(--wazi-light-bg-secondary);
+    /* border-color: var(--wazi-border-light); */
+  }
+
+  .card-hover {
+    @apply transition-all duration-200;
+  }
+
+  .card-hover:hover {
+    border-color: var(--wazi-border-dark);
+  }
+
+  /* Badges and status indicators */
+  .badge-base {
+    @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-bold;
+  }
+
+  .badge-success {
+    @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-bold;
+    background-color: var(--wazi-status-success);
+    color: white;
+  }
+
+  .badge-warning {
+    @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-bold;
+    background-color: var(--wazi-status-warning);
+    color: white;
+  }
+
+  .badge-danger {
+    @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-bold;
+    background-color: var(--wazi-status-danger);
+    color: white;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    @apply rounded-lg px-4 py-2.5 font-semibold transition-colors duration-200;
+    background-color: var(--wazi-accent-blue);
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--wazi-accent-blue-hover);
+  }
+
+  .btn-secondary {
+    @apply rounded-lg border px-4 py-2.5 font-semibold transition-colors duration-200;
+    background-color: var(--wazi-light-bg-secondary);
+    border-color: var(--wazi-border-light);
+    color: var(--wazi-text-dark);
+  }
+
+  .btn-secondary:hover {
+    background-color: var(--wazi-light-bg-tertiary);
+    border-color: var(--wazi-border-dark);
+  }
+
+  /* Inputs */
+  .input-base {
+    @apply w-full rounded-lg border px-4 py-2 transition-all duration-200;
+    background-color: var(--wazi-light-bg);
+    border-color: var(--wazi-border-light);
+    color: var(--wazi-text-dark);
+    font-size: 14px;
+  }
+
+  .input-base:focus {
+    outline: none;
+    border-color: var(--wazi-accent-blue);
+    box-shadow: 0 0 0 3px var(--wazi-accent-blue-light);
+  }
+
+  /* Spacing utilities */
+  .space-xs {
+    gap: 8px;
+  }
+
+  .space-sm {
+    gap: 12px;
+  }
+
+  .space-md {
+    gap: 16px;
+  }
+
+  .space-lg {
+    gap: 20px;
+  }
+
+  .space-xl {
+    gap: 24px;
   }
 }
 

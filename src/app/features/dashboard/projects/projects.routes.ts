@@ -1,5 +1,7 @@
 import { Routes } from '@angular/router';
 
+import { roleGuard } from '@core/guards/role.guard';
+
 export const PROJECTS_ROUTES: Routes = [
   {
     path: '',
@@ -22,6 +24,24 @@ export const PROJECTS_ROUTES: Routes = [
     path: 'calendar',
     loadComponent: () =>
       import('./calendar-page/calendar-page').then((m) => m.CalendarPage),
+  },
+  {
+    path: 'create',
+    canActivate: [roleGuard('ADMIN', 'OWNER', 'HR')],
+    loadComponent: () =>
+      import('./create-page/create-page').then((m) => m.ProjectCreatePage),
+  },
+  {
+    path: ':id/edit',
+    canActivate: [roleGuard('ADMIN', 'OWNER', 'HR')],
+    loadComponent: () =>
+      import('./create-page/create-page').then((m) => m.ProjectCreatePage),
+  },
+  {
+    path: 'reports',
+    canActivate: [roleGuard('ADMIN', 'OWNER', 'HR', 'MANAGER')],
+    loadComponent: () =>
+      import('./reports-page/reports-page').then((m) => m.ProjectReportsPage),
   },
   {
     path: ':id',

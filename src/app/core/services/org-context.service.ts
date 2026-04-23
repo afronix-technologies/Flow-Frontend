@@ -15,8 +15,15 @@ export class OrgContextService {
 
   private initializeOrgId(): void {
     const currentUser = this.authService.getCurrentUser();
-    if (currentUser?.organizationId) {
-      this.orgId.set(currentUser.organizationId);
+    const currentOrganization = this.authService.getCurrentOrganization();
+
+    if (currentUser?.currentOrganizationId) {
+      this.orgId.set(currentUser.currentOrganizationId);
+      return;
+    }
+
+    if (currentOrganization?.id) {
+      this.orgId.set(currentOrganization.id);
     }
   }
 

@@ -51,3 +51,9 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+.ui-tabs__icon {
+  display: inline-block;
+  margin-right: 0.375rem;
+  font-size: 0.875rem;
+}

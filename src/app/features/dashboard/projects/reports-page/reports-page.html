@@ -1,27 +1,29 @@
 <page-header 
-  [breadcrumbs]="['', 'Settings', 'Project Management', 'Project Reports']"
+  [breadcrumbs]="['', 'Dashboard', 'Projects', 'Project Reports']"
   description="Generate automated insights and audit-ready documentation for your organization." />
 
 <div class="space-y-6 pb-6 mt-4">
 
   <!-- Report Configurations -->
   <div class="grid gap-6 lg:grid-cols-3">
-    
+
     <!-- Selection Sidebar -->
-    <article class="lg:col-span-1 space-y-4 p-6 bg-white rounded-[2rem] border border-slate-100">
-      <h3 class="text-sm font-semibold text-slate-900 uppercase tracking-wider">Report Settings</h3>
+    <article class="lg:col-span-1 space-y-4 card-base">
+      <h3 class="label-small">Report Settings</h3>
       
       <div class="space-y-4">
         <ui-select
           label="Report Type"
           [options]="reportTypes"
-          [(ngModel)]="selectedReport"
+          [ngModel]="selectedReport()"
+          (ngModelChange)="selectedReport.set($event)"
         ></ui-select>
 
         <ui-select
           label="Project Scope"
-          [options]="projectOptions"
-          [(ngModel)]="selectedProject"
+          [options]="projectOptions()"
+          [ngModel]="selectedProject()"
+          (ngModelChange)="selectedProject.set($event)"
         ></ui-select>
 
         <div class="pt-4">
@@ -35,13 +37,13 @@
     </article>
 
     <!-- Preview / Info Area -->
-    <article class="lg:col-span-2 flex flex-col items-center justify-center p-12 bg-slate-50 rounded-[2rem] border border-dashed border-slate-200">
+    <article class="lg:col-span-2 flex flex-col items-center justify-center p-12 rounded-xl border border-dashed" style="background-color: var(--wazi-light-bg-secondary); border-color: var(--wazi-border-light);">
       <div class="text-center max-w-sm space-y-4">
-        <div class="mx-auto w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
+        <div class="mx-auto w-16 h-16 rounded-full flex items-center justify-center" style="background-color: var(--wazi-light-bg); color: var(--wazi-text-lighter);">
           <i class="pi pi-chart-bar text-2xl"></i>
         </div>
-        <h4 class="text-lg font-bold text-slate-900">Report Preview</h4>
-        <p class="text-sm text-slate-500">
+        <h4 class="header-tertiary">Report Preview</h4>
+        <p class="text-sm" style="color: var(--wazi-text-light);">
           Select a report type and project scope to generate a detailed summary. 
           The resulting document will be optimized for Wazi's automated insights.
         </p>
@@ -52,17 +54,17 @@
 
   <!-- Quick Templates -->
   <section class="space-y-4">
-    <h3 class="text-md font-semibold text-slate-900">Recommended Templates</h3>
+    <h2 class="header-secondary">Recommended Templates</h2>
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       @for (template of templates; track template.id) {
-        <article class="p-5 bg-white rounded-2xl border border-slate-100 hover:border-blue-200 transition-colors cursor-pointer group">
+        <article class="card-base card-hover p-5 cursor-pointer group">
           <div class="flex items-start gap-4">
-            <div class="p-3 rounded-xl bg-slate-50 text-slate-600 group-hover:bg-blue-50 group-hover:text-blue-600 transition-colors">
+            <div class="p-3 rounded-lg transition-colors" style="background-color: var(--wazi-light-bg); color: var(--wazi-text-light);">
               <i [class]="'pi ' + template.icon"></i>
             </div>
             <div>
-              <h5 class="font-bold text-slate-900">{{ template.name }}</h5>
-              <p class="text-xs text-slate-500 mt-1">{{ template.description }}</p>
+              <h5 class="font-bold" style="color: var(--wazi-text-dark);">{{ template.name }}</h5>
+              <p class="text-xs mt-1" style="color: var(--wazi-text-light);">{{ template.description }}</p>
             </div>
           </div>
         </article>

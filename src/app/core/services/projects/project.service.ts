@@ -1,11 +1,12 @@
 import { inject, Injectable } from '@angular/core';
-import { map, Observable, combineLatest, shareReplay } from 'rxjs';
+import { combineLatest, map, Observable, of, shareReplay, switchMap } from 'rxjs';
 
 import {
   Project,
   ProjectTask,
   ProjectOverviewStats
 } from '@core/models/project.models';
+import { AuthService } from '@core/services/auth.service';
 import {
   PROJECT_REPOSITORY,
   ProjectRepository
@@ -19,6 +20,7 @@ import {
 @Injectable({ providedIn: 'root' })
 export class ProjectService {
   private readonly repository = inject<ProjectRepository>(PROJECT_REPOSITORY);
+  private readonly authService = inject(AuthService);
 
   /**
    * Fetches all projects for an organization.
@@ -26,6 +28,22 @@ export class ProjectService {
    */
   getProjects(orgId: string): Observable<Project[]> {
     return this.repository.getAllProjects(orgId).pipe(
+      switchMap((projects) => {
+        if (!projects.length) {
+          return of([]);
+        }
+
+        return combineLatest(
+          projects.map((project) =>
+            this.repository.getProjectTasks(orgId, project.id).pipe(
+              map((tasks) => ({
+                ...project,
+                teamMemberCount: this.countUniqueAssignees(tasks),
+              })),
+            ),
+          ),
+        );
+      }),
       shareReplay(1)
     );
   }
@@ -53,14 +71,22 @@ export class ProjectService {
    * Fetches a specific project by ID.
    */
   getProjectById(orgId: string, projectId: string): Observable<Project> {
-    return this.repository.getProjectById(orgId, projectId);
+    return combineLatest({
+      project: this.repository.getProjectById(orgId, projectId),
+      tasks: this.repository.getProjectTasks(orgId, projectId),
+    }).pipe(
+      map(({ project, tasks }) => ({
+        ...project,
+        teamMemberCount: this.countUniqueAssignees(tasks),
+      })),
+    );
   }
 
   /**
    * Updates an existing project.
    */
   updateProject(orgId: string, projectId: string, project: Partial<Project>): Observable<Project> {
-    return this.repository.updateProject(orgId, projectId, project);
+    return this.repository.updateProject(orgId, projectId, this.buildProjectPayload(project));
   }
 
   /**
@@ -74,21 +100,77 @@ export class ProjectService {
    * Fetches tasks for a specific project.
    */
   getTasks(orgId: string, projectId: string): Observable<ProjectTask[]> {
-    return this.repository.getProjectTasks(orgId, projectId);
+    return combineLatest({
+      project: this.repository.getProjectById(orgId, projectId),
+      tasks: this.repository.getProjectTasks(orgId, projectId),
+    }).pipe(
+      map(({ project, tasks }) =>
+        tasks.map((task) => ({
+          ...task,
+          projectCode: project.projectCode,
+          projectName: project.name,
+          assigneeName: task.assigneeName ?? 'Unassigned',
+        })),
+      ),
+    );
+  }
+
+  /**
+   * Fetches tasks across the project workspace for the organization.
+   */
+  getTasksAcrossProjects(orgId: string): Observable<ProjectTask[]> {
+    return this.getProjects(orgId).pipe(
+      switchMap((projects) => {
+        if (!projects.length) {
+          return of([]);
+        }
+
+        return combineLatest(
+          projects.map((project) => this.getTasks(orgId, project.id)),
+        ).pipe(map((taskGroups) => taskGroups.flat()));
+      }),
+      map((tasks) =>
+        [...tasks].sort((left, right) => {
+          const leftDate = new Date(left.dueDate ?? left.createdAt).getTime();
+          const rightDate = new Date(right.dueDate ?? right.createdAt).getTime();
+          return leftDate - rightDate;
+        }),
+      ),
+    );
   }
 
   /**
    * Creates a new task for a project.
    */
   createTask(orgId: string, projectId: string, task: Partial<ProjectTask>): Observable<ProjectTask> {
-    return this.repository.createTask(orgId, projectId, task);
+    return combineLatest({
+      project: this.repository.getProjectById(orgId, projectId),
+      task: this.repository.createTask(orgId, projectId, task),
+    }).pipe(
+      map(({ project, task: createdTask }) => ({
+        ...createdTask,
+        projectCode: project.projectCode,
+        projectName: project.name,
+        assigneeName: createdTask.assigneeName ?? 'Unassigned',
+      })),
+    );
   }
 
   /**
    * Updates an existing task.
    */
   updateTask(orgId: string, projectId: string, taskId: string, task: Partial<ProjectTask>): Observable<ProjectTask> {
-    return this.repository.updateTask(orgId, projectId, taskId, task);
+    return combineLatest({
+      project: this.repository.getProjectById(orgId, projectId),
+      task: this.repository.updateTask(orgId, projectId, taskId, task),
+    }).pipe(
+      map(({ project, task: updatedTask }) => ({
+        ...updatedTask,
+        projectCode: project.projectCode,
+        projectName: project.name,
+        assigneeName: updatedTask.assigneeName ?? 'Unassigned',
+      })),
+    );
   }
 
   /**
@@ -110,11 +192,38 @@ export class ProjectService {
    * Access control should be handled at the component/guard level.
    */
   createNewProject(orgId: string, project: Partial<Project>): Observable<Project> {
-    // Business logic: Ensure project code is uppercase
-    if (project.projectCode) {
-      project.projectCode = project.projectCode.toUpperCase();
-    }
-    
-    return this.repository.createProject(orgId, project);
+    return this.repository.createProject(orgId, this.buildProjectPayload(project));
+  }
+
+  getCurrentUserDisplayName(): string {
+    const currentUser = this.authService.getCurrentUser();
+    const fullName = [currentUser?.firstName, currentUser?.lastName].filter(Boolean).join(' ').trim();
+    return fullName || currentUser?.email || 'Current User';
+  }
+
+  private countUniqueAssignees(tasks: ProjectTask[]): number {
+    return new Set(
+      tasks
+        .map((task) => task.assigneeId ?? task.assigneeName)
+        .filter((assignee): assignee is string => Boolean(assignee)),
+    ).size;
+  }
+
+  private buildProjectPayload(project: Partial<Project>): Partial<Project> {
+    return {
+      projectCode: project.projectCode?.toUpperCase(),
+      name: project.name,
+      description: project.description,
+      clientName: project.clientName,
+      category: project.category === 'Internal' ? 'Internal' : 'Billable',
+      status: project.status,
+      health: project.health,
+      timeEstimateAmount: project.timeEstimateAmount,
+      timeEstimateUnit: project.timeEstimateUnit,
+      budget: project.budget,
+      budgetCurrency: project.budgetCurrency,
+      isDefault: project.isDefault,
+      completionPercentage: project.completionPercentage,
+    };
   }
 }

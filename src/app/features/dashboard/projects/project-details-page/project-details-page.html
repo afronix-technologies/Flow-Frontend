@@ -1,145 +1,202 @@
-<page-header 
-  [breadcrumbs]="['', 'Dashboard', 'Project Overview', project()?.projectCode || 'Project Details']"
-  description="Visualize project timelines and active contributor progress." />
+<page-header
+  [breadcrumbs]="['', 'Dashboard', 'Projects', project()?.projectCode || 'Project Details']"
+  description="Track progress, team, and project health metrics."
+/>
 
 <div class="space-y-6 pb-6 mt-4">
-  <!-- Back Navigation & Actions -->
-  <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-    <div class="flex items-center gap-4">
-      <ui-button variant="outline" size="sm" routerLink="/dashboard/projects">
-        <i slot="start" class="pi pi-arrow-left"></i> Back to Overview
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <ui-button variant="outline" size="sm" routerLink="/dashboard/projects/overview">
+      <i slot="start" class="pi pi-arrow-left"></i> Back
+    </ui-button>
+    <div class="flex gap-2 flex-wrap">
+      <ui-button variant="outline" size="sm" [routerLink]="['/dashboard/projects/tasks']" [queryParams]="{ projectId: project()?.id }">
+        <i slot="start" class="pi pi-list"></i> Tasks
       </ui-button>
+      @if (project(); as currentProject) {
+        <ui-button variant="outline" size="sm" [routerLink]="['/dashboard/projects', currentProject.id, 'edit']">
+          <i slot="start" class="pi pi-pencil"></i> Edit
+        </ui-button>
+        <ui-button variant="danger" size="sm" (click)="deleteProject()" [loading]="isDeleting()">
+          <i slot="start" class="pi pi-trash"></i> Delete
+        </ui-button>
+      }
     </div>
-    <div class="flex items-center gap-2">
-      <ui-button variant="outline" size="sm">Edit Project</ui-button>
-    </div>
-  </section>
+  </div>
 
   @if (loading()) {
-    <div class="h-96 animate-pulse rounded-[2rem] bg-white border border-slate-100"></div>
+    <div class="h-96 animate-pulse card-base"></div>
   } @else if (project(); as p) {
-    
-    <!-- Project Summary Header -->
-    <article class="p-8 bg-white rounded-[2rem] border border-slate-100 space-y-6">
-      <div class="flex flex-col md:flex-row md:items-start justify-between gap-6">
-        <div class="max-w-2xl space-y-2">
-          <h1 class="text-3xl font-bold text-slate-900 tracking-tight">{{ p.name }}</h1>
-          <p class="text-slate-500 leading-relaxed">{{ p.description }}</p>
-        </div>
-        <div class="flex flex-col items-end gap-2">
-          <span class="px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest"
-            [ngClass]="{
-              'bg-emerald-50 text-emerald-600': p.health === 'On Track',
-              'bg-amber-50 text-amber-600': p.health === 'At Risk',
-              'bg-rose-50 text-rose-600': p.health === 'Critical'
-            }">
-            {{ p.health }} Status
+    <article class="card-base p-8">
+      <div class="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
+        <div class="flex-1">
+          <span class="inline-block rounded-full border px-3 py-1 text-[0.7rem] font-semibold uppercase" style="border-color: var(--wazi-border-light); background-color: var(--wazi-light-bg-secondary); color: var(--wazi-text-light);">
+            {{ p.projectCode }}
           </span>
-          <p class="text-xs text-slate-400">Last activity: {{ p.lastActivityAt | date:'medium' }}</p>
+          <h1 class="header-primary mt-4">{{ p.name }}</h1>
+          <p class="mt-3 text-base leading-relaxed" style="color: var(--wazi-text-light);">{{ p.description || 'No project description yet.' }}</p>
+        </div>
+
+        <div class="flex flex-col gap-3">
+          <span class="badge-base"
+            [ngClass]="{
+              'badge-success': p.health === 'On Track',
+              'badge-warning': p.health === 'At Risk',
+              'badge-danger': p.health === 'Critical'
+            }">
+            {{ p.health }}
+          </span>
+          <p class="text-xs" style="color: var(--wazi-text-light);">
+            Last activity: {{ p.lastActivityAt | date:'short' }}
+          </p>
         </div>
       </div>
 
-      <div class="grid gap-6 md:grid-cols-3 pt-6 border-t border-slate-50">
-        <div class="space-y-1">
-          <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Client</p>
-          <p class="font-semibold text-slate-900">{{ p.clientName || 'Internal Organization' }}</p>
-        </div>
-        <div class="space-y-1">
-          <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Team Size</p>
-          <p class="font-semibold text-slate-900">{{ p.teamMemberCount }} Active Members</p>
-        </div>
-        <div class="space-y-2">
-          <div class="flex justify-between text-xs font-bold text-slate-400 uppercase tracking-widest">
-            <span>Progress</span>
-            <span>{{ p.completionPercentage }}%</span>
+      <div class="mt-8 border-t pt-8" style="border-color: var(--wazi-border-light);">
+        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <p class="label-small mb-2">Client</p>
+            <p class="font-semibold" style="color: var(--wazi-text-dark);">{{ p.clientName || 'Internal' }}</p>
           </div>
-          <div class="h-2 w-full bg-slate-50 rounded-full overflow-hidden">
-            <div class="h-full bg-slate-900" [style.width.%]="p.completionPercentage"></div>
+          <div>
+            <p class="label-small mb-2">Timeline</p>
+            <p class="font-semibold" style="color: var(--wazi-text-dark);">{{ getTimelineLabel(p) }}</p>
+          </div>
+          <div>
+            <p class="label-small mb-2">Budget</p>
+            <p class="font-semibold" style="color: var(--wazi-text-dark);">{{ getBudgetLabel(p) }}</p>
+          </div>
+          <div>
+            <p class="label-small mb-2">Team</p>
+            <p class="font-semibold" style="color: var(--wazi-text-dark);">{{ p.teamMemberCount }} contributors</p>
           </div>
         </div>
       </div>
     </article>
 
-    <!-- Tasks & Activity -->
+    <section class="grid gap-4 lg:grid-cols-3">
+      <article class="card-base">
+        <p class="label-small mb-4">Delivery Progress</p>
+        <p class="text-3xl font-bold mb-2" style="color: var(--wazi-text-dark);">{{ p.completionPercentage }}%</p>
+        <p class="text-sm" style="color: var(--wazi-text-light);">Overall completion</p>
+      </article>
+
+      <article class="card-base">
+        <p class="label-small mb-4">Task Completion</p>
+        <p class="text-3xl font-bold mb-2" style="color: var(--wazi-text-dark);">{{ getCompletedPercentage() }}%</p>
+        <p class="text-sm" style="color: var(--wazi-text-light);">{{ completionCount() }} of {{ tasks().length }} done</p>
+      </article>
+
+      <article class="card-base">
+        <p class="label-small mb-4">Health Status</p>
+        <p class="text-3xl font-bold mb-2"
+          [ngClass]="{
+            'badge-success': p.health === 'On Track',
+            'badge-warning': p.health === 'At Risk',
+            'badge-danger': p.health === 'Critical'
+          }"
+          style="display: inline-block;">
+          {{ p.health }}
+        </p>
+        <p class="text-sm mt-2" style="color: var(--wazi-text-light);">{{ p.status }} delivery</p>
+      </article>
+    </section>
+
     <section class="grid gap-6 lg:grid-cols-3">
-      <!-- Recent Tasks -->
-      <article class="lg:col-span-2 p-8 bg-white rounded-[2rem] border border-slate-100">
+      <article class="lg:col-span-2 card-base p-6">
         <div class="flex items-center justify-between mb-6">
-          <h3 class="text-lg font-bold text-slate-900 tracking-tight">Recent Project Tasks</h3>
-          <ui-button
-            variant="outline"
-            size="sm"
-            [routerLink]="['/dashboard/projects/tasks']"
-            [queryParams]="{ projectId: p.id }"
-          >See All Tasks</ui-button>
+          <div>
+            <p class="label-small">Recent Tasks</p>
+            <h3 class="header-tertiary mt-2">Task Queue</h3>
+          </div>
+          <ui-button variant="outline" size="sm" [routerLink]="['/dashboard/projects/tasks']" [queryParams]="{ projectId: p.id }">
+            See All
+          </ui-button>
         </div>
 
         <ui-table [data]="tasks()">
           <ng-template uiTableHeader>
-            <th>Task Title</th>
-            <th>Assignee</th>
-            <th>Status</th>
-            <th>Due Date</th>
+            <th style="color: var(--wazi-text-light);">Task</th>
+            <th style="color: var(--wazi-text-light);">Assignee</th>
+            <th style="color: var(--wazi-text-light);">Status</th>
+            <th style="color: var(--wazi-text-light);">Due</th>
           </ng-template>
 
           <ng-template uiTableRow let-task>
-            <td><span class="font-medium text-slate-900 truncate">{{ task.title }}</span></td>
+            <td><span class="font-medium" style="color: var(--wazi-text-dark);">{{ task.title }}</span></td>
             <td>
               <div class="flex items-center gap-2">
-                <span class="h-6 w-6 rounded-full bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-600">
-                  {{ task.assigneeName.charAt(0) }}
+                <span class="h-6 w-6 rounded-full flex items-center justify-center text-xs font-bold"
+                  style="background-color: var(--wazi-light-bg-secondary); color: var(--wazi-text-light);">
+                  {{ (task.assigneeName || 'U').charAt(0) }}
                 </span>
-                <span class="text-sm">{{ task.assigneeName }}</span>
+                <span class="text-sm">{{ task.assigneeName || 'Unassigned' }}</span>
               </div>
             </td>
             <td>
-              <span class="px-2 py-0.5 rounded-full text-xs font-semibold"
+              <span class="badge-base text-[0.65rem]"
                 [ngClass]="{
-                  'bg-emerald-50 text-emerald-600': task.status === 'Done',
-                  'bg-blue-50 text-blue-600': task.status === 'In Progress',
-                  'bg-slate-100 text-slate-500': task.status === 'Todo'
-                }">
+                  'badge-success': task.status === 'Done',
+                  'badge-warning': task.status === 'In Progress',
+                }"
+                *ngIf="task.status !== 'Todo'"
+              >
                 {{ task.status }}
               </span>
+              <span class="inline-block px-2 py-0.5 rounded text-xs font-semibold" *ngIf="task.status === 'Todo'"
+                style="background-color: var(--wazi-light-bg-secondary); color: var(--wazi-text-light);">
+                Todo
+              </span>
             </td>
-            <td class="text-xs text-slate-500">{{ task.dueDate || 'No date' }}</td>
+            <td class="text-xs" style="color: var(--wazi-text-light);">{{ formatDueDate(task.dueDate) }}</td>
           </ng-template>
         </ui-table>
       </article>
 
-      <!-- Team List Segment -->
-      <article class="p-8 bg-white rounded-[2rem] border border-slate-100 space-y-6">
+      <article class="card-base p-6">
+        <div class="mb-6">
+          <p class="label-small">Ownership</p>
+          <h3 class="header-tertiary mt-2">Team Members</h3>
+        </div>
 
-        <h3 class="text-lg font-bold text-slate-900 tracking-tight">Project Team</h3>
         <div class="space-y-4">
-          <!-- Mock team members -->
-          @for (i of [1,2,3,4]; track i) {
+          @for (member of teamMembers(); track member.name) {
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-3">
-                <div class="h-9 w-9 rounded-full bg-slate-50 border border-slate-100 flex items-center justify-center font-bold text-slate-400">
-                  {{ i }}
+                <div class="h-8 w-8 rounded-lg flex items-center justify-center text-xs font-bold"
+                  style="background-color: var(--wazi-light-bg-secondary); color: var(--wazi-accent-blue);">
+                  {{ member.initials }}
                 </div>
                 <div>
-                  <p class="text-sm font-semibold text-slate-900 tracking-tight">Member Name {{ i }}</p>
-                  <p class="text-xs text-slate-500">Project Contributor</p>
+                  <p class="text-sm font-semibold" style="color: var(--wazi-text-dark);">{{ member.name }}</p>
+                  <p class="text-xs" style="color: var(--wazi-text-light);">{{ member.taskCount }} tasks</p>
                 </div>
               </div>
-              <i class="pi pi-envelope text-slate-400 text-xs"></i>
             </div>
+          } @empty {
+            <p class="text-sm text-center py-4" style="color: var(--wazi-text-light);">No team members assigned</p>
           }
         </div>
-        <ui-button variant="outline" size="sm" class="w-full">Manage Team</ui-button>
+
+        <div class="mt-6 pt-6 border-t" style="border-color: var(--wazi-border-light);">
+          <p class="text-xs font-semibold mb-2" style="color: var(--wazi-text-light);">CAPACITY</p>
+          <p class="text-sm" style="color: var(--wazi-text-dark);">
+            {{ teamMembers().length }} active contributors
+          </p>
+        </div>
       </article>
     </section>
-
   } @else {
-    <div class="flex flex-col items-center justify-center p-24 text-center space-y-4">
-      <div class="h-16 w-16 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center">
-        <i class="pi pi-times-circle text-2xl"></i>
+    <div class="flex flex-col items-center justify-center py-24 px-6 text-center">
+      <div class="h-16 w-16 rounded-full flex items-center justify-center mb-4" style="background-color: rgba(239, 68, 68, 0.1);">
+        <i class="pi pi-times text-2xl" style="color: var(--wazi-status-danger);"></i>
       </div>
-      <h3 class="text-xl font-bold text-slate-900 tracking-tight">Project Not Found</h3>
-      <p class="text-slate-500 max-w-xs mx-auto">The project you're looking for doesn't exist or you don't have access.</p>
-      <ui-button variant="primary" routerLink="/dashboard/projects">Back to Overview</ui-button>
+      <h3 class="header-secondary mb-2">Project Not Found</h3>
+      <p class="text-sm mb-6 max-w-xs" style="color: var(--wazi-text-light);">
+        The project doesn't exist or you don't have access.
+      </p>
+      <ui-button variant="primary" routerLink="/dashboard/projects/overview">
+        Back to Overview
+      </ui-button>
     </div>
   }
 </div>

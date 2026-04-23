@@ -23,6 +23,7 @@ export interface LoggedTime {
  */
 export interface Project {
   id: string;
+  organizationId?: string;
   projectCode: string;          // e.g., 'ADMIN-001', 'PROJ-XYZ'
   name: string;
   description?: string;
@@ -42,6 +43,8 @@ export interface Project {
   category?: string;            // e.g. 'Billable', 'Internal'
   loggedTime?: LoggedTime;      // Submitted time for current user
   lastActivityAt: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 /**
@@ -60,16 +63,17 @@ export type TaskPriority = 'Low' | 'Medium' | 'High';
 export interface ProjectTask {
   id: string;
   projectId: string;
-  projectCode: string;
-  projectName: string;
+  projectCode?: string;
+  projectName?: string;
   title: string;
   description?: string;
-  assigneeId: string;
-  assigneeName: string;
+  assigneeId?: string;
+  assigneeName?: string;
   dueDate?: string;
   status: TaskStatus;
   priority: TaskPriority;
   createdAt: string;
+  updatedAt?: string;
 }
 
 /**

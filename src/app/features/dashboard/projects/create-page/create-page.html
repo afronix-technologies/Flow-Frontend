@@ -1,216 +1,206 @@
-<page-header 
-  [breadcrumbs]="['', 'Settings', 'Project Management', 'Create Project']"
-  description="Define properties and access for a new project or internal category." />
+<page-header
+  [breadcrumbs]="['', 'Dashboard', 'Projects', isEditMode() ? 'Edit Project' : 'Create Project']"
+  [description]="pageDescription"
+/>
 
 <div class="pb-12 mt-4">
   <div class="grid lg:grid-cols-3 gap-6">
-    
-    <!-- Left Column: Stepper -->
     <aside class="lg:col-span-1">
       <div class="sticky top-8 space-y-6">
-        <div class="space-y-1">
-            <h2 class="text-lg font-bold text-slate-900 tracking-tight">Create New Project</h2>
-            <p class="text-xs text-slate-500 leading-relaxed">Configure your project's identity, financials, and access levels.</p>
+        <div class="space-y-2">
+          <h2 class="header-secondary">{{ pageTitle }}</h2>
+          <p class="text-sm" style="color: var(--wazi-text-light);">
+            {{ isEditMode() ? 'Review each step to update the project safely.' : 'Complete all steps to create your project.' }}
+          </p>
         </div>
-        
-        <ui-vertical-stepper 
-            [currentStep]="currentStep()" 
-            [steps]="stepItems"
-        ></ui-vertical-stepper>
 
-        <div class="pt-6 border-t border-slate-100">
-            <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Need help?</p>
-            <a href="#" class="text-xs font-semibold text-blue-600 hover:text-blue-700 transition-colors">Documentation</a>
-        </div>
+        <ui-vertical-stepper
+          [currentStep]="currentStep()"
+          [steps]="stepItems"
+        ></ui-vertical-stepper>
       </div>
     </aside>
 
-    <!-- Right Column: Form Steps -->
     <main class="lg:col-span-2">
-      <div class="bg-white rounded-2xl border border-slate-100 p-6">
-        <form [formGroup]="projectForm" class="space-y-6">
-          
-          <!-- Step 1: Project Identity -->
-          @if (currentStep() === 1) {
-            <div class="space-y-8 animate-in fade-in slide-in-from-right-4 duration-500">
-              <div class="space-y-1">
-                <h3 class="text-lg font-bold text-slate-900">Basic Information</h3>
-                <p class="text-sm text-slate-500">Define how this project will be identified across the platform.</p>
-              </div>
-              
-              <div class="grid md:grid-cols-2 gap-6">
-                <ui-input
-                  formControlName="projectCode"
-                  label="Project Code"
-                  placeholder="e.g. WAZ-001"
-                  hint="Unique reference code."
-                  [required]="true"
-                  [error]="getControlError('projectCode')"
-                  (blur)="markFieldTouched('projectCode')"
-                ></ui-input>
+      @if (isLoadingProject()) {
+        <div class="card-base h-72 animate-pulse"></div>
+      } @else {
+        <div class="card-base">
+          <form [formGroup]="projectForm" class="space-y-8">
+            @if (currentStep() === 1) {
+              <div class="space-y-8 animate-in fade-in duration-300">
+                <div>
+                  <h3 class="header-tertiary">Basic Information</h3>
+                  <p class="mt-1 text-sm" style="color: var(--wazi-text-light);">How will you identify this project?</p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                  <ui-input
+                    formControlName="projectCode"
+                    label="Project Code"
+                    placeholder="e.g. WAZ-001"
+                    hint="Unique reference code"
+                    [required]="true"
+                    [error]="getControlError('projectCode')"
+                    (blur)="markFieldTouched('projectCode')"
+                  ></ui-input>
+
+                  <ui-input
+                    formControlName="name"
+                    label="Project Name"
+                    placeholder="e.g. Mobile App Redesign"
+                    [required]="true"
+                    [error]="getControlError('name')"
+                    (blur)="markFieldTouched('name')"
+                  ></ui-input>
+                </div>
 
                 <ui-input
-                  formControlName="name"
-                  label="Project Name"
-                  placeholder="e.g. Mobile App Redesign"
-                  [required]="true"
-                  [error]="getControlError('name')"
-                  (blur)="markFieldTouched('name')"
+                  formControlName="description"
+                  label="Description (Optional)"
+                  placeholder="What are the main goals of this project?"
                 ></ui-input>
               </div>
+            }
 
-              <ui-input
-                formControlName="description"
-                label="Overall Description (Optional)"
-                placeholder="What are the main goals of this project?"
-              ></ui-input>
-            </div>
-          }
+            @if (currentStep() === 2) {
+              <div class="space-y-8 animate-in fade-in duration-300">
+                <div>
+                  <h3 class="header-tertiary">Work Details</h3>
+                  <p class="mt-1 text-sm" style="color: var(--wazi-text-light);">Define timeline and budget information.</p>
+                </div>
 
-          <!-- Step 2: Work Details (Scope & Finance) -->
-          @if (currentStep() === 2) {
-            <div class="space-y-8 animate-in fade-in slide-in-from-right-4 duration-500">
-              <div class="space-y-1">
-                <h3 class="text-lg font-bold text-slate-900">Work Details</h3>
-                <p class="text-sm text-slate-500">Specify the project's timeline and financial budget.</p>
-              </div>
-
-              <div class="grid md:grid-cols-2 gap-6">
-                <!-- Duration Amount & Unit Pair -->
-                <div class="space-y-2">
-                    <label class="text-xs font-bold text-slate-500 uppercase tracking-widest">
+                <div class="grid md:grid-cols-2 gap-6">
+                  <div class="space-y-2">
+                    <label class="label-small">
                       Time Estimate
-                      <span class="text-red-500 ml-1" aria-label="required">*</span>
+                      <span class="ml-1" style="color: var(--wazi-status-danger);">*</span>
                     </label>
                     <div class="flex gap-2">
-                        <div class="flex-1">
-                            <ui-input
-                                formControlName="timeEstimateAmount"
-                                type="number"
-                                placeholder="0"
-                                [error]="getControlError('timeEstimateAmount')"
-                                (blur)="markFieldTouched('timeEstimateAmount')"
-                            ></ui-input>
-                        </div>
-                        <div class="w-32">
-                            <ui-select
-                                formControlName="timeEstimateUnit"
-                                [options]="durationUnitOptions"
-                                placeholder="Unit"
-                            ></ui-select>
-                        </div>
+                      <div class="flex-1">
+                        <ui-input
+                          formControlName="timeEstimateAmount"
+                          type="number"
+                          placeholder="0"
+                          [error]="getControlError('timeEstimateAmount')"
+                          (blur)="markFieldTouched('timeEstimateAmount')"
+                        ></ui-input>
+                      </div>
+                      <div class="w-32">
+                        <ui-select
+                          formControlName="timeEstimateUnit"
+                          [options]="durationUnitOptions"
+                          placeholder="Unit"
+                        ></ui-select>
+                      </div>
                     </div>
-                </div>
+                  </div>
 
-                <!-- Currency & Budget Pair -->
-                <div class="space-y-2">
-                    <label class="text-xs font-bold text-slate-500 uppercase tracking-widest">
-                      Total cost for project
-                      <span class="text-red-500 ml-1" aria-label="required">*</span>
+                  <div class="space-y-2">
+                    <label class="label-small">
+                      Total Budget
+                      <span class="ml-1" style="color: var(--wazi-status-danger);">*</span>
                     </label>
                     <div class="flex gap-2">
-                        <div class="w-24">
-                            <ui-select
-                                formControlName="budgetCurrency"
-                                [options]="currencyOptions"
-                                placeholder="..."
-                            ></ui-select>
-                        </div>
-                        <div class="flex-1">
-                            <ui-input
-                                formControlName="budget"
-                                type="number"
-                                placeholder="0.00"
-                                [prefix]="getSelectedCurrencySymbol()"
-                                [error]="getControlError('budget')"
-                                (blur)="markFieldTouched('budget')"
-                            ></ui-input>
-                        </div>
+                      <div class="w-24">
+                        <ui-select
+                          formControlName="budgetCurrency"
+                          [options]="currencyOptions"
+                          placeholder="..."
+                        ></ui-select>
+                      </div>
+                      <div class="flex-1">
+                        <ui-input
+                          formControlName="budget"
+                          type="number"
+                          placeholder="0.00"
+                          [prefix]="getSelectedCurrencySymbol()"
+                          [error]="getControlError('budget')"
+                          (blur)="markFieldTouched('budget')"
+                        ></ui-input>
+                      </div>
                     </div>
+                  </div>
+                </div>
+
+                <ui-select
+                  formControlName="category"
+                  label="Project Category"
+                  [options]="categoryOptions"
+                  placeholder="Select category"
+                  [error]="shouldShowError('category') ? 'Please select a category' : ''"
+                ></ui-select>
+              </div>
+            }
+
+            @if (currentStep() === 3) {
+              <div class="space-y-8 animate-in fade-in duration-300">
+                <div>
+                  <h3 class="header-tertiary">Access & Visibility</h3>
+                  <p class="mt-1 text-sm" style="color: var(--wazi-text-light);">Control who can see and work on this project.</p>
+                </div>
+
+                <ui-input
+                  formControlName="clientName"
+                  label="Client Name"
+                  placeholder="e.g. MoniePoint"
+                  hint="Leave empty for internal projects"
+                ></ui-input>
+
+                <div class="rounded-lg border p-6" style="border-color: var(--wazi-border-light); background-color: var(--wazi-light-bg-secondary);">
+                  <div class="flex items-start justify-between gap-4">
+                    <div>
+                      <p class="font-semibold" style="color: var(--wazi-text-dark);">Make this a default project</p>
+                      <p class="mt-1 text-sm" style="color: var(--wazi-text-light);">
+                        Visible to all team members for time tracking.
+                      </p>
+                    </div>
+                    <ui-toggle formControlName="isDefault"></ui-toggle>
+                  </div>
                 </div>
               </div>
+            }
 
-              <ui-select
-                formControlName="category"
-                label="Project Category"
-                [options]="categoryOptions"
-                placeholder="Select category"
-              ></ui-select>
-              @if (shouldShowError('category')) {
-                <p class="text-xs text-red-600">Please select a category</p>
-              }
-            </div>
-          }
-
-          <!-- Step 3: Access & Permissions -->
-          @if (currentStep() === 3) {
-            <div class="space-y-8 animate-in fade-in slide-in-from-right-4 duration-500">
-              <div class="space-y-1">
-                <h3 class="text-lg font-bold text-slate-900">Access & Permissions</h3>
-                <p class="text-sm text-slate-500">Control project visibility and organizational defaults.</p>
-              </div>
-
-              <ui-input
-                formControlName="clientName"
-                label="Client Name"
-                placeholder="e.g. MoniePoint"
-                hint="Specify for external client work."
-              ></ui-input>
-
-              <div class="p-8 bg-slate-50/50 rounded-3xl border border-slate-100/50 flex items-start justify-between gap-6">
-                <div class="space-y-1">
-                  <p class="text-sm font-bold text-slate-900">Set as organizational default</p>
-                  <p class="text-xs text-slate-500 leading-relaxed max-w-sm">
-                    Enabling this will make the project visible to all members of the organization for time tracking immediately.
-                  </p>
-                </div>
-                <ui-toggle formControlName="isDefault"></ui-toggle>
-              </div>
-            </div>
-          }
-
-          <!-- Sticky Navigation Actions -->
-          <div class="flex items-center justify-between pt-8 mt-8 border-t border-slate-50">
-            <ui-button 
-                variant="outline" 
-                size="lg" 
-                (click)="previousStep()" 
+            <div class="flex items-center justify-between pt-6 border-t" style="border-color: var(--wazi-border-light);">
+              <ui-button
+                variant="outline"
+                size="lg"
+                (click)="previousStep()"
                 [disabled]="currentStep() === 1"
-            >
-              Back
-            </ui-button>
+              >
+                Back
+              </ui-button>
 
-            <div class="flex items-center gap-3">
-                <ui-button variant="outline" size="lg" routerLink="/dashboard/projects">
-                    Cancel
+              <div class="flex gap-3">
+                <ui-button variant="outline" size="lg" routerLink="/dashboard/projects/overview">
+                  Cancel
                 </ui-button>
-                
+
                 @if (currentStep() < totalSteps) {
-                  <ui-button 
-                    variant="primary" 
-                    size="lg" 
+                  <ui-button
+                    variant="primary"
+                    size="lg"
                     (click)="nextStep()"
                   >
-                    Continue <i slot="end" class="pi pi-arrow-right text-xs ml-1"></i>
+                    Next <i slot="end" class="pi pi-arrow-right text-xs ml-2"></i>
                   </ui-button>
                 } @else {
-                  <ui-button 
-                    variant="primary" 
-                    size="lg" 
+                  <ui-button
+                    variant="primary"
+                    size="lg"
                     (click)="onSubmit()"
                     [disabled]="projectForm.invalid || isSubmitting()"
                   >
                     <i slot="start" class="pi pi-check" *ngIf="!isSubmitting()"></i>
                     <i slot="start" class="pi pi-spin pi-spinner" *ngIf="isSubmitting()"></i>
-                    Create Project
+                    {{ submitLabel }}
                   </ui-button>
                 }
+              </div>
             </div>
-          </div>
-
-        </form>
-      </div>
+          </form>
+        </div>
+      }
     </main>
-
   </div>
 </div>

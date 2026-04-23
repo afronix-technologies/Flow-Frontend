@@ -8,6 +8,9 @@
       [disabled]="item.disabled"
       (click)="onSelect(item)"
     >
+      @if (item.icon) {
+        <i [class]="'pi ' + item.icon" class="ui-tabs__icon"></i>
+      }
       {{ item.label }}
     </button>
   }

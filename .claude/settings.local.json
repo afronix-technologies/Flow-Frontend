@@ -3,7 +3,19 @@
     "allow": [
       "Bash(npx ng build:*)",
       "Skill(update-config)",
-      "Skill(update-config:*)"
+      "Skill(update-config:*)",
+      "mcp__figma__get_design_context",
+      "mcp__figma__get_screenshot",
+      "Bash(npm start *)",
+      "Bash(curl -s http://localhost:4300/dashboard/projects)",
+      "Bash(netstat -ano)",
+      "Bash(findstr 4300)",
+      "mcp__figma__generate_figma_design",
+      "mcp__figma__get_libraries",
+      "mcp__figma__get_variable_defs",
+      "mcp__figma__use_figma",
+      "WebFetch(domain:dribbble.com)",
+      "WebFetch(domain:www.aufaitux.com)"
     ],
     "additionalDirectories": [
       "C:\\Users\\JohnOssai\\.claude"

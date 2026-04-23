@@ -1,3 +1,46 @@
-:host { 
-  display: block; 
+:host {
+  display: block;
+}
+
+.task-actions {
+  flex-wrap: wrap;
+}
+
+.task-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(4px);
+}
+
+.task-modal {
+  width: min(100%, 42rem);
+  max-height: calc(100vh - 3rem);
+  overflow: auto;
+  border: 1px solid var(--wazi-border-light);
+  background: var(--wazi-light-bg);
+  box-shadow: 0 24px 80px rgba(15, 23, 42, 0.2);
+}
+
+.task-modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9999px;
+  border: 1px solid var(--wazi-border-light);
+  color: var(--wazi-text-light);
+  transition: all 0.2s ease;
+}
+
+.task-modal-close:hover {
+  border-color: var(--wazi-border-dark);
+  color: var(--wazi-text-dark);
+  background: var(--wazi-light-bg-secondary);
 }

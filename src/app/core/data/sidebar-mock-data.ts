@@ -40,8 +40,10 @@ export const ADMIN_SIDEBAR_CONFIG: SidebarConfig = {
       label: 'Projects',
       route: '/dashboard/projects',
       children: [
+        { key: 'overview', label: 'Overview', route: '/dashboard/projects/overview' },
         { key: 'task-management', label: 'Task Management', route: '/dashboard/projects/tasks' },
         { key: 'calendar', label: 'Calendar', route: '/dashboard/projects/calendar' },
+        { key: 'reports', label: 'Reports', route: '/dashboard/projects/reports' },
       ],
     },
     {
@@ -145,6 +147,7 @@ export const HRM_EMPLOYEE_SIDEBAR_CONFIG: SidebarConfig = {
       label: 'Projects',
       route: '/dashboard/projects',
       children: [
+        { key: 'overview', label: 'Overview', route: '/dashboard/projects/overview' },
         { key: 'task-management', label: 'My Tasks', route: '/dashboard/projects/tasks' },
         { key: 'calendar', label: 'Calendar', route: '/dashboard/projects/calendar' },
       ],
@@ -193,8 +196,10 @@ export const MANAGEMENT_SIDEBAR_CONFIG: SidebarConfig = {
       label: 'Projects',
       route: '/dashboard/projects',
       children: [
+        { key: 'overview', label: 'Overview', route: '/dashboard/projects/overview' },
         { key: 'task-management', label: 'Task Management', route: '/dashboard/projects/tasks' },
         { key: 'calendar', label: 'Calendar', route: '/dashboard/projects/calendar' },
+        { key: 'reports', label: 'Reports', route: '/dashboard/projects/reports' },
       ],
     },
     {

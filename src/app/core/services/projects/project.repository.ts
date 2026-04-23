@@ -1,18 +1,40 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, delay, of } from 'rxjs';
+import { map, Observable, delay, of } from 'rxjs';
 
 import {
   Project,
   ProjectTask,
-  ProjectOverviewStats
+  ProjectOverviewStats,
 } from '@core/models/project.models';
 import {
   ALL_PROJECT_MOCKS,
   PROJECT_TASKS_MOCK,
-  PROJECT_STATS_MOCK
 } from '@core/data/project-mock-data';
 import { environment } from '../../../../environments/environment';
+
+interface ApiProjectStatsResponse {
+  total: number;
+  byHealth: {
+    onTrack: number;
+    atRisk: number;
+    critical: number;
+  };
+}
+
+interface ApiProjectTaskResponse {
+  id: string;
+  projectId: string;
+  title: string;
+  description?: string;
+  status: ProjectTask['status'];
+  priority: ProjectTask['priority'];
+  assigneeId?: string;
+  assigneeName?: string;
+  dueDate?: string;
+  createdAt: string;
+  updatedAt?: string;
+}
 
 /**
  * Abstract repository for Project Management data.
@@ -73,7 +95,12 @@ export class MockProjectRepository implements ProjectRepository {
   }
 
   getProjectTasks(_orgId: string, _projectId: string): Observable<ProjectTask[]> {
-    return of(structuredClone(PROJECT_TASKS_MOCK)).pipe(delay(400));
+    const tasks =
+      _projectId === 'all'
+        ? PROJECT_TASKS_MOCK
+        : PROJECT_TASKS_MOCK.filter((task) => task.projectId === _projectId);
+
+    return of(structuredClone(tasks)).pipe(delay(400));
   }
 
   createTask(_orgId: string, projectId: string, task: Partial<ProjectTask>): Observable<ProjectTask> {
@@ -100,7 +127,16 @@ export class MockProjectRepository implements ProjectRepository {
   }
 
   getOverviewStats(_orgId: string): Observable<ProjectOverviewStats> {
-    return of(structuredClone(PROJECT_STATS_MOCK)).pipe(delay(300));
+    const stats: ProjectOverviewStats = {
+      totalProjects: ALL_PROJECT_MOCKS.length,
+      onTrackCount: ALL_PROJECT_MOCKS.filter((project) => project.health === 'On Track').length,
+      atRiskCount: ALL_PROJECT_MOCKS.filter((project) => project.health === 'At Risk').length,
+      criticalCount: ALL_PROJECT_MOCKS.filter((project) => project.health === 'Critical').length,
+      totalTasks: PROJECT_TASKS_MOCK.length,
+      completedTasks: PROJECT_TASKS_MOCK.filter((task) => task.status === 'Done').length,
+    };
+
+    return of(stats).pipe(delay(300));
   }
 }
 
@@ -113,20 +149,72 @@ export class ApiProjectRepository implements ProjectRepository {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = (orgId: string) => `${environment.apiUrl}/organizations/${orgId}/projects`;
 
+  private normalizeProject(project: Partial<Project>): Project {
+    return {
+      id: project.id ?? '',
+      organizationId: project.organizationId,
+      projectCode: project.projectCode ?? 'N/A',
+      name: project.name ?? 'Untitled Project',
+      description: project.description,
+      clientName: project.clientName,
+      startDate: project.startDate,
+      endDate: project.endDate,
+      status: project.status ?? 'Active',
+      health: project.health ?? 'On Track',
+      isDefault: project.isDefault ?? false,
+      teamMemberCount: project.teamMemberCount ?? 0,
+      completionPercentage: project.completionPercentage ?? 0,
+      timeEstimate: project.timeEstimate,
+      timeEstimateAmount: project.timeEstimateAmount,
+      timeEstimateUnit: project.timeEstimateUnit,
+      budget: project.budget,
+      budgetCurrency: project.budgetCurrency,
+      category: project.category ?? 'Internal',
+      loggedTime: project.loggedTime,
+      lastActivityAt: project.lastActivityAt ?? project.updatedAt ?? project.createdAt ?? new Date().toISOString(),
+      createdAt: project.createdAt,
+      updatedAt: project.updatedAt,
+    };
+  }
+
+  private normalizeTask(task: ApiProjectTaskResponse): ProjectTask {
+    return {
+      id: task.id,
+      projectId: task.projectId,
+      title: task.title,
+      description: task.description,
+      status: task.status,
+      priority: task.priority,
+      assigneeId: task.assigneeId,
+      assigneeName: task.assigneeName,
+      dueDate: task.dueDate,
+      createdAt: task.createdAt,
+      updatedAt: task.updatedAt,
+    };
+  }
+
   getAllProjects(orgId: string): Observable<Project[]> {
-    return this.http.get<Project[]>(this.baseUrl(orgId));
+    return this.http
+      .get<Project[]>(this.baseUrl(orgId))
+      .pipe(map((projects) => projects.map((project) => this.normalizeProject(project))));
   }
 
   getProjectById(orgId: string, projectId: string): Observable<Project> {
-    return this.http.get<Project>(`${this.baseUrl(orgId)}/${projectId}`);
+    return this.http
+      .get<Project>(`${this.baseUrl(orgId)}/${projectId}`)
+      .pipe(map((project) => this.normalizeProject(project)));
   }
 
   createProject(orgId: string, project: Partial<Project>): Observable<Project> {
-    return this.http.post<Project>(this.baseUrl(orgId), project);
+    return this.http
+      .post<Project>(this.baseUrl(orgId), project)
+      .pipe(map((createdProject) => this.normalizeProject(createdProject)));
   }
 
   updateProject(orgId: string, projectId: string, project: Partial<Project>): Observable<Project> {
-    return this.http.patch<Project>(`${this.baseUrl(orgId)}/${projectId}`, project);
+    return this.http
+      .patch<Project>(`${this.baseUrl(orgId)}/${projectId}`, project)
+      .pipe(map((updatedProject) => this.normalizeProject(updatedProject)));
   }
 
   deleteProject(orgId: string, projectId: string): Observable<void> {
@@ -134,15 +222,21 @@ export class ApiProjectRepository implements ProjectRepository {
   }
 
   getProjectTasks(orgId: string, projectId: string): Observable<ProjectTask[]> {
-    return this.http.get<ProjectTask[]>(`${this.baseUrl(orgId)}/${projectId}/tasks`);
+    return this.http
+      .get<ApiProjectTaskResponse[]>(`${this.baseUrl(orgId)}/${projectId}/tasks`)
+      .pipe(map((tasks) => tasks.map((task) => this.normalizeTask(task))));
   }
 
   createTask(orgId: string, projectId: string, task: Partial<ProjectTask>): Observable<ProjectTask> {
-    return this.http.post<ProjectTask>(`${this.baseUrl(orgId)}/${projectId}/tasks`, task);
+    return this.http
+      .post<ApiProjectTaskResponse>(`${this.baseUrl(orgId)}/${projectId}/tasks`, task)
+      .pipe(map((createdTask) => this.normalizeTask(createdTask)));
   }
 
   updateTask(orgId: string, projectId: string, taskId: string, task: Partial<ProjectTask>): Observable<ProjectTask> {
-    return this.http.patch<ProjectTask>(`${this.baseUrl(orgId)}/${projectId}/tasks/${taskId}`, task);
+    return this.http
+      .patch<ApiProjectTaskResponse>(`${this.baseUrl(orgId)}/${projectId}/tasks/${taskId}`, task)
+      .pipe(map((updatedTask) => this.normalizeTask(updatedTask)));
   }
 
   deleteTask(orgId: string, projectId: string, taskId: string): Observable<void> {
@@ -150,18 +244,29 @@ export class ApiProjectRepository implements ProjectRepository {
   }
 
   getOverviewStats(orgId: string): Observable<ProjectOverviewStats> {
-    return this.http.get<ProjectOverviewStats>(`${this.baseUrl(orgId)}/stats`);
+    return this.http
+      .get<ApiProjectStatsResponse>(`${this.baseUrl(orgId)}/stats`)
+      .pipe(
+        map((stats) => ({
+          totalProjects: stats.total,
+          onTrackCount: stats.byHealth.onTrack,
+          atRiskCount: stats.byHealth.atRisk,
+          criticalCount: stats.byHealth.critical,
+          totalTasks: 0,
+          completedTasks: 0,
+        })),
+      );
   }
 }
 
 /**
  * Injection Token for ProjectRepository.
- * Currently defaults to MockProjectRepository for development.
+ * Defaults to the API repository now that backend integration is available.
  */
 export const PROJECT_REPOSITORY = new InjectionToken<ProjectRepository>(
   'PROJECT_REPOSITORY',
   {
     providedIn: 'root',
-    factory: () => inject(MockProjectRepository),
+    factory: () => inject(ApiProjectRepository),
   },
 );
