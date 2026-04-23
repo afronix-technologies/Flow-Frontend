@@ -16,7 +16,11 @@ import { OrgContextService } from '@core/services/org-context.service';
 import { RbacService } from '@core/services/rbac.service';
 import { PageHeader } from '@shared/ui/page-header/page-header';
 import { UiButton } from '@shared/ui/ui-button/ui-button';
-import { SummaryCardValueSlot, UiSummaryStatCard } from '@shared/ui/ui-summary-stat-card/ui-summary-stat-card';
+import {
+  SummaryCardIconSlot,
+  SummaryCardValueSlot,
+  UiSummaryStatCard,
+} from '@shared/ui/ui-summary-stat-card/ui-summary-stat-card';
 import { UiTabItem, UiTabs } from '@shared/ui/ui-tabs/ui-tabs';
 import { UiTable } from '@shared/ui/ui-table/ui-table';
 
@@ -31,6 +35,7 @@ import { UiTable } from '@shared/ui/ui-table/ui-table';
     PageHeader,
     UiTable,
     UiSummaryStatCard,
+    SummaryCardIconSlot,
     SummaryCardValueSlot,
   ],
   templateUrl: './overview-page.html',

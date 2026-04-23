@@ -75,18 +75,27 @@
 
     <section class="grid gap-4 lg:grid-cols-3">
       <ui-summary-stat-card label="Delivery Progress" description="Overall completion">
+        <div summaryCardIcon>
+          <i class="pi pi-chart-line text-base"></i>
+        </div>
         <p summaryCardValue class="text-3xl font-bold" style="color: var(--wazi-text-dark);">
           {{ p.completionPercentage }}%
         </p>
       </ui-summary-stat-card>
 
       <ui-summary-stat-card label="Task Completion" [description]="completionCount() + ' of ' + tasks().length + ' done'">
+        <div summaryCardIcon>
+          <i class="pi pi-list-check text-base"></i>
+        </div>
         <p summaryCardValue class="text-3xl font-bold" style="color: var(--wazi-text-dark);">
           {{ getCompletedPercentage() }}%
         </p>
       </ui-summary-stat-card>
 
       <ui-summary-stat-card label="Health Status" [description]="p.status + ' delivery'">
+        <div summaryCardIcon>
+          <i class="pi pi-heart text-base"></i>
+        </div>
         <p
           summaryCardValue
           class="inline-block text-3xl font-bold"

@@ -8,7 +8,11 @@ import { OrgContextService } from '@core/services/org-context.service';
 import { ProjectService } from '@core/services/projects/project.service';
 import { PageHeader } from '@shared/ui/page-header/page-header';
 import { UiButton } from '@shared/ui/ui-button/ui-button';
-import { SummaryCardValueSlot, UiSummaryStatCard } from '@shared/ui/ui-summary-stat-card/ui-summary-stat-card';
+import {
+  SummaryCardIconSlot,
+  SummaryCardValueSlot,
+  UiSummaryStatCard,
+} from '@shared/ui/ui-summary-stat-card/ui-summary-stat-card';
 import { UiTable } from '@shared/ui/ui-table/ui-table';
 import { ToastService } from '@shared/ui/ui-toast/toast';
 
@@ -22,6 +26,7 @@ import { ToastService } from '@shared/ui/ui-toast/toast';
     UiTable,
     PageHeader,
     UiSummaryStatCard,
+    SummaryCardIconSlot,
     SummaryCardValueSlot,
   ],
   templateUrl: './project-details-page.html',

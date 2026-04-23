@@ -27,14 +27,23 @@
 
   <section class="grid gap-4 md:grid-cols-3">
     <ui-summary-stat-card label="Due This Week" description="Next 7 days">
+      <div summaryCardIcon>
+        <i class="pi pi-calendar text-base"></i>
+      </div>
       <p summaryCardValue class="text-3xl font-bold" style="color: var(--wazi-text-dark);">{{ dueThisWeekCount() }}</p>
     </ui-summary-stat-card>
 
     <ui-summary-stat-card label="Overdue" description="Need immediate attention">
+      <div summaryCardIcon>
+        <i class="pi pi-exclamation-circle text-base"></i>
+      </div>
       <p summaryCardValue class="text-3xl font-bold" style="color: var(--wazi-status-danger);">{{ overdueCount() }}</p>
     </ui-summary-stat-card>
 
     <ui-summary-stat-card label="In Progress" description="Currently underway">
+      <div summaryCardIcon>
+        <i class="pi pi-spin pi-spinner text-base"></i>
+      </div>
       <p summaryCardValue class="text-3xl font-bold" style="color: var(--wazi-accent-blue);">{{ inProgressCount() }}</p>
     </ui-summary-stat-card>
   </section>

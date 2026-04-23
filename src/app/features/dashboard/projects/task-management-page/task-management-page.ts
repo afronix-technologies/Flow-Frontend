@@ -19,7 +19,11 @@ import { PageHeader } from '@shared/ui/page-header/page-header';
 import { UiButton } from '@shared/ui/ui-button/ui-button';
 import { UiInput } from '@shared/ui/ui-input/ui-input';
 import { SelectOption, UiSelect } from '@shared/ui/ui-select/ui-select';
-import { SummaryCardValueSlot, UiSummaryStatCard } from '@shared/ui/ui-summary-stat-card/ui-summary-stat-card';
+import {
+  SummaryCardIconSlot,
+  SummaryCardValueSlot,
+  UiSummaryStatCard,
+} from '@shared/ui/ui-summary-stat-card/ui-summary-stat-card';
 import { UiTabs } from '@shared/ui/ui-tabs/ui-tabs';
 import { ToastService } from '@shared/ui/ui-toast/toast';
 
@@ -34,6 +38,7 @@ import { ToastService } from '@shared/ui/ui-toast/toast';
     UiInput,
     UiSelect,
     UiSummaryStatCard,
+    SummaryCardIconSlot,
     SummaryCardValueSlot,
     UiTabs,
     PageHeader,
