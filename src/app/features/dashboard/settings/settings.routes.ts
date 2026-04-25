@@ -54,4 +54,44 @@ export const SETTINGS_ROUTES: Routes = [
     loadComponent: () =>
       import('./general-settings-page/general-settings-page').then((m) => m.GeneralSettingsPage),
   },
+  {
+    path: 'billing',
+    canActivate: [roleGuard('ADMIN', 'OWNER')],
+    loadComponent: () => import('./billing-page/billing-page').then((m) => m.BillingPage),
+  },
+  {
+    path: 'configurations',
+    canActivate: [roleGuard('ADMIN', 'OWNER')],
+    loadComponent: () =>
+      import('./configurations-page/configurations-page').then((m) => m.ConfigurationsPage),
+  },
+  {
+    path: 'notifications',
+    loadComponent: () =>
+      import('./notifications-page/notifications-page').then((m) => m.NotificationsPage),
+  },
+  {
+    path: 'integrations',
+    canActivate: [roleGuard('ADMIN', 'OWNER')],
+    loadComponent: () =>
+      import('./integrations-page/integrations-page').then((m) => m.IntegrationsPage),
+  },
+  {
+    path: 'audit-log',
+    canActivate: [roleGuard('ADMIN', 'OWNER')],
+    loadComponent: () => import('./audit-log-page/audit-log-page').then((m) => m.AuditLogPage),
+  },
+  {
+    path: 'api-keys',
+    loadComponent: () => import('./api-keys-page/api-keys-page').then((m) => m.ApiKeysPage),
+  },
+  {
+    path: 'security',
+    loadComponent: () => import('./security-page/security-page').then((m) => m.SecurityPage),
+  },
+  {
+    path: 'data-privacy',
+    loadComponent: () =>
+      import('./data-privacy-page/data-privacy-page').then((m) => m.DataPrivacyPage),
+  },
 ];

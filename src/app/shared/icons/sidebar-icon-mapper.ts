@@ -53,6 +53,15 @@ const SIDEBAR_ICON_MAP: Record<string, string> = {
   'task-management': 'pi-list-check',
   calendar: 'pi-calendar',
   messaging: 'pi-comments',
+
+  // New Settings Sub-items
+  billing: 'pi-credit-card',
+  configurations: 'pi-sliders-h',
+  integrations: 'pi-plug',
+  'audit-log': 'pi-history',
+  'api-keys': 'pi-key',
+  security: 'pi-lock',
+  'data-privacy': 'pi-database',
 };
 
 /** Default fallback icon when no mapping exists */

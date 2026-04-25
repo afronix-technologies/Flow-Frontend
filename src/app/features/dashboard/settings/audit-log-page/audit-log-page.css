@@ -1,0 +1,27 @@
+/* Audit Log Page Styles */
+
+/* Table enhancements for better readability */
+table {
+  border-collapse: collapse;
+}
+
+tbody tr {
+  border-bottom: 1px solid rgb(226, 232, 240);
+}
+
+tbody tr:last-child {
+  border-bottom: none;
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+  th,
+  td {
+    padding: 0.75rem 1rem;
+    font-size: 0.8rem;
+  }
+
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+  }
+}

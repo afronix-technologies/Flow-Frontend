@@ -1,0 +1,2299 @@
+{
+    "openapi": "3.0.0",
+    "paths": {
+        "/api/v1/health": {
+            "get": {
+                "operationId": "AppController_health",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "summary": "Health check",
+                "tags": [
+                    "Health"
+                ]
+            }
+        },
+        "/api/v1/settings/general": {
+            "get": {
+                "operationId": "GeneralSettingsController_get",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Get general/company configuration for the current organisation",
+                "tags": [
+                    "General Settings"
+                ]
+            },
+            "put": {
+                "operationId": "GeneralSettingsController_update",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateGeneralSettingsDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Update general/company configuration (partial update supported)",
+                "tags": [
+                    "General Settings"
+                ]
+            }
+        },
+        "/api/v1/settings/contact": {
+            "get": {
+                "operationId": "ContactSettingsController_get",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Get contact information settings for the current organisation",
+                "tags": [
+                    "Contact Settings"
+                ]
+            },
+            "put": {
+                "operationId": "ContactSettingsController_update",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateContactSettingsDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Update contact information settings (partial update supported)",
+                "tags": [
+                    "Contact Settings"
+                ]
+            }
+        },
+        "/api/v1/settings/regional": {
+            "get": {
+                "operationId": "RegionalSettingsController_get",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Get regional/locale settings for the current organisation",
+                "tags": [
+                    "Regional Settings"
+                ]
+            },
+            "put": {
+                "operationId": "RegionalSettingsController_update",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateRegionalSettingsDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Update regional/locale settings (partial update supported)",
+                "tags": [
+                    "Regional Settings"
+                ]
+            }
+        },
+        "/api/v1/organizations/{org_id}/features": {
+            "get": {
+                "operationId": "FeaturesController_getOrgFeatures",
+                "parameters": [
+                    {
+                        "name": "org_id",
+                        "required": true,
+                        "in": "path",
+                        "description": "Organisation UUID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Get all features with enabled status for an organisation",
+                "tags": [
+                    "Features"
+                ]
+            }
+        },
+        "/api/v1/organizations/{org_id}/features/{feature_key}": {
+            "patch": {
+                "operationId": "FeaturesController_toggleFeature",
+                "parameters": [
+                    {
+                        "name": "org_id",
+                        "required": true,
+                        "in": "path",
+                        "description": "Organisation UUID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "feature_key",
+                        "required": true,
+                        "in": "path",
+                        "description": "Feature key e.g. attendance_tracking",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ToggleFeatureDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Enable or disable a feature for an organisation (admin only)",
+                "tags": [
+                    "Features"
+                ]
+            }
+        },
+        "/api/v1/navigation/sidebar": {
+            "get": {
+                "operationId": "NavigationController_getSidebar",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Get the sidebar navigation tree for the authenticated user",
+                "tags": [
+                    "Navigation"
+                ]
+            }
+        },
+        "/api/v1/navigation/items": {
+            "get": {
+                "operationId": "NavigationController_getAllItems",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "All navigation items returned"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "[SYSTEM] List all navigation items (including inactive)",
+                "tags": [
+                    "Navigation"
+                ]
+            },
+            "post": {
+                "operationId": "NavigationController_createItem",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateNavigationItemDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Navigation item created"
+                    },
+                    "409": {
+                        "description": "Key already exists"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "[SYSTEM] Create a new navigation item",
+                "tags": [
+                    "Navigation"
+                ]
+            }
+        },
+        "/api/v1/navigation/items/{id}": {
+            "get": {
+                "operationId": "NavigationController_getItemById",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Navigation item returned"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "[SYSTEM] Get a single navigation item by id",
+                "tags": [
+                    "Navigation"
+                ]
+            },
+            "patch": {
+                "operationId": "NavigationController_updateItem",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateNavigationItemDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Navigation item updated"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "[SYSTEM] Update a navigation item",
+                "tags": [
+                    "Navigation"
+                ]
+            },
+            "delete": {
+                "operationId": "NavigationController_deactivateItem",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "x-system-key",
+                        "in": "header",
+                        "description": "System management secret key",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Navigation item deactivated"
+                    },
+                    "400": {
+                        "description": "Item has active children — deactivate them first"
+                    },
+                    "403": {
+                        "description": "Missing or invalid system key"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "[SYSTEM] Soft-delete (deactivate) a navigation item",
+                "tags": [
+                    "Navigation"
+                ]
+            }
+        },
+        "/api/v1/navigation/items/{navigationKey}/overrides": {
+            "get": {
+                "operationId": "NavigationController_getOverrides",
+                "parameters": [
+                    {
+                        "name": "navigationKey",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Overrides returned"
+                    },
+                    "404": {
+                        "description": "Navigation key not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "[SYSTEM] List all role overrides for a navigation item",
+                "tags": [
+                    "Navigation"
+                ]
+            },
+            "post": {
+                "operationId": "NavigationController_upsertOverride",
+                "parameters": [
+                    {
+                        "name": "navigationKey",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpsertNavigationOverrideDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Override saved"
+                    },
+                    "404": {
+                        "description": "Navigation key not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "[SYSTEM] Create or update a role override for a navigation item",
+                "tags": [
+                    "Navigation"
+                ]
+            }
+        },
+        "/api/v1/navigation/items/{navigationKey}/overrides/{role}": {
+            "delete": {
+                "operationId": "NavigationController_deleteOverride",
+                "parameters": [
+                    {
+                        "name": "navigationKey",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "role",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "x-system-key",
+                        "in": "header",
+                        "description": "System management secret key",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Override deleted"
+                    },
+                    "403": {
+                        "description": "Missing or invalid system key"
+                    },
+                    "404": {
+                        "description": "Override not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "[SYSTEM] Delete a role override for a navigation item",
+                "tags": [
+                    "Navigation"
+                ]
+            }
+        },
+        "/api/v1/workspaces/configs": {
+            "get": {
+                "operationId": "WorkspaceController_getConfigs",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "summary": "Get all available workspace package configurations",
+                "tags": [
+                    "Workspace"
+                ]
+            }
+        },
+        "/api/v1/organizations/{org_id}/workspace": {
+            "post": {
+                "operationId": "WorkspaceController_setupWorkspace",
+                "parameters": [
+                    {
+                        "name": "org_id",
+                        "required": true,
+                        "in": "path",
+                        "description": "Organisation UUID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SetupWorkspaceDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Set up / switch workspace package for an organisation (admin only)",
+                "tags": [
+                    "Workspace"
+                ]
+            },
+            "get": {
+                "operationId": "WorkspaceController_getOrgWorkspace",
+                "parameters": [
+                    {
+                        "name": "org_id",
+                        "required": true,
+                        "in": "path",
+                        "description": "Organisation UUID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Get current workspace configuration for an organisation",
+                "tags": [
+                    "Workspace"
+                ]
+            }
+        },
+        "/api/v1/organizations/{orgId}/work-policies/schedule": {
+            "get": {
+                "description": "Returns the active work schedule for the organisation, including working days and start/end times. If no schedule has been configured yet, returns the system default (Mon–Fri, 08:00–17:00).",
+                "operationId": "WorkScheduleController_get",
+                "parameters": [
+                    {
+                        "name": "orgId",
+                        "required": true,
+                        "in": "path",
+                        "description": "Organisation UUID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The current work schedule for the organisation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "example": {
+                                        "id": "uuid",
+                                        "organizationId": "uuid",
+                                        "workDays": [
+                                            "mon",
+                                            "tue",
+                                            "wed",
+                                            "thu",
+                                            "fri"
+                                        ],
+                                        "startTime": "08:00",
+                                        "endTime": "17:30",
+                                        "createdAt": "2026-01-01T00:00:00.000Z",
+                                        "updatedAt": "2026-01-01T00:00:00.000Z"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized — missing or invalid Bearer token."
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Get work schedule",
+                "tags": [
+                    "Work Policies — Schedule"
+                ]
+            },
+            "put": {
+                "description": "Creates or updates the work schedule for the organisation. Requires admin or owner role. All fields are required — this is a full replace, not a partial update. startTime must be before endTime. At least one work day must be provided.",
+                "operationId": "WorkScheduleController_update",
+                "parameters": [
+                    {
+                        "name": "orgId",
+                        "required": true,
+                        "in": "path",
+                        "description": "Organisation UUID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateWorkScheduleDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The updated work schedule."
+                    },
+                    "400": {
+                        "description": "Validation error — check workDays, startTime, endTime."
+                    },
+                    "401": {
+                        "description": "Unauthorized — missing or invalid Bearer token."
+                    },
+                    "403": {
+                        "description": "Forbidden — admin or owner role required."
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Update work schedule",
+                "tags": [
+                    "Work Policies — Schedule"
+                ]
+            }
+        },
+        "/api/v1/organizations/{orgId}/work-policies/break": {
+            "get": {
+                "description": "Returns the lunch/break policy for the organisation. When includeLunchBreak is false, durationMins and breakType will be null.",
+                "operationId": "BreakPolicyController_get",
+                "parameters": [
+                    {
+                        "name": "orgId",
+                        "required": true,
+                        "in": "path",
+                        "description": "Organisation UUID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The current break policy for the organisation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "example": {
+                                        "id": "uuid",
+                                        "organizationId": "uuid",
+                                        "includeLunchBreak": true,
+                                        "durationMins": 30,
+                                        "breakType": "unpaid",
+                                        "createdAt": "2026-01-01T00:00:00.000Z",
+                                        "updatedAt": "2026-01-01T00:00:00.000Z"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized — missing or invalid Bearer token."
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Get break policy",
+                "tags": [
+                    "Work Policies — Break"
+                ]
+            },
+            "put": {
+                "description": "Creates or updates the break policy for the organisation. Requires admin or owner role. When includeLunchBreak is true, both durationMins and breakType become required. When includeLunchBreak is false, durationMins and breakType are cleared automatically.",
+                "operationId": "BreakPolicyController_update",
+                "parameters": [
+                    {
+                        "name": "orgId",
+                        "required": true,
+                        "in": "path",
+                        "description": "Organisation UUID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateBreakPolicyDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The updated break policy."
+                    },
+                    "400": {
+                        "description": "Validation error — check durationMins and breakType."
+                    },
+                    "401": {
+                        "description": "Unauthorized — missing or invalid Bearer token."
+                    },
+                    "403": {
+                        "description": "Forbidden — admin or owner role required."
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Update break policy",
+                "tags": [
+                    "Work Policies — Break"
+                ]
+            }
+        },
+        "/api/v1/organizations/{orgId}/work-policies/overtime": {
+            "get": {
+                "description": "Returns the overtime policy for the organisation. When enabled is false, weeklyThresholdHrs and rateMultiplier will be null.",
+                "operationId": "OvertimePolicyController_get",
+                "parameters": [
+                    {
+                        "name": "orgId",
+                        "required": true,
+                        "in": "path",
+                        "description": "Organisation UUID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The current overtime policy for the organisation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "example": {
+                                        "id": "uuid",
+                                        "organizationId": "uuid",
+                                        "enabled": true,
+                                        "requireApproval": false,
+                                        "weeklyThresholdHrs": 40,
+                                        "rateMultiplier": 1.5,
+                                        "createdAt": "2026-01-01T00:00:00.000Z",
+                                        "updatedAt": "2026-01-01T00:00:00.000Z"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized — missing or invalid Bearer token."
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Get overtime policy",
+                "tags": [
+                    "Work Policies — Overtime"
+                ]
+            },
+            "put": {
+                "description": "Creates or updates the overtime policy for the organisation. Requires admin or owner role. When enabled is true, both weeklyThresholdHrs and rateMultiplier become required. When enabled is false, those fields are cleared automatically. rateMultiplier range is 1.0–5.0 (e.g. 1.5 = time-and-a-half).",
+                "operationId": "OvertimePolicyController_update",
+                "parameters": [
+                    {
+                        "name": "orgId",
+                        "required": true,
+                        "in": "path",
+                        "description": "Organisation UUID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateOvertimePolicyDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The updated overtime policy."
+                    },
+                    "400": {
+                        "description": "Validation error — check weeklyThresholdHrs and rateMultiplier."
+                    },
+                    "401": {
+                        "description": "Unauthorized — missing or invalid Bearer token."
+                    },
+                    "403": {
+                        "description": "Forbidden — admin or owner role required."
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Update overtime policy",
+                "tags": [
+                    "Work Policies — Overtime"
+                ]
+            }
+        },
+        "/api/v1/work-policies/holidays/countries": {
+            "get": {
+                "description": "Returns the full list of countries supported for public holiday data, powered by Nager.Date. 100+ countries worldwide using ISO 3166-1 alpha-2 codes. Use the countryCode value when calling the presets or import endpoints.",
+                "operationId": "HolidayController_getCountries",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "List of supported countries.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "example": [
+                                        {
+                                            "countryCode": "NG",
+                                            "name": "Nigeria"
+                                        },
+                                        {
+                                            "countryCode": "GB",
+                                            "name": "United Kingdom"
+                                        },
+                                        {
+                                            "countryCode": "US",
+                                            "name": "United States"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "Holiday data provider temporarily unavailable."
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "List all supported countries for holiday import",
+                "tags": [
+                    "Work Policies — Holidays"
+                ]
+            }
+        },
+        "/api/v1/work-policies/holidays/presets": {
+            "get": {
+                "description": "Returns live public holiday data for any country and year, sourced from Nager.Date. Use this to preview before importing into an organisation. Preset items have no id or enabled field — those are assigned on import. country must be a 2-letter ISO 3166-1 alpha-2 code (e.g. NG, US, GB, ZA, DE). Use GET /work-policies/holidays/countries for the full list of supported codes.",
+                "operationId": "HolidayController_getPresets",
+                "parameters": [
+                    {
+                        "name": "country",
+                        "required": true,
+                        "in": "query",
+                        "description": "ISO 3166-1 alpha-2 country code (2 uppercase letters)",
+                        "schema": {
+                            "example": "NG",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "year",
+                        "required": false,
+                        "in": "query",
+                        "description": "Year to fetch holidays for. Defaults to the current year.",
+                        "schema": {
+                            "example": 2026,
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Public holidays for the requested country and year.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "example": [
+                                        {
+                                            "name": "New Year's Day",
+                                            "date": "2026-01-01",
+                                            "type": "national"
+                                        },
+                                        {
+                                            "name": "Independence Day",
+                                            "date": "2026-10-01",
+                                            "type": "national"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid or unsupported country code."
+                    },
+                    "503": {
+                        "description": "Holiday data provider temporarily unavailable."
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Preview public holidays for a country",
+                "tags": [
+                    "Work Policies — Holidays"
+                ]
+            }
+        },
+        "/api/v1/organizations/{orgId}/work-policies/holidays": {
+            "get": {
+                "description": "Returns all holidays configured for the organisation, including both imported country holidays and custom entries, ordered by date. Check the enabled field to see which are currently active.",
+                "operationId": "HolidayController_findAll",
+                "parameters": [
+                    {
+                        "name": "orgId",
+                        "required": true,
+                        "in": "path",
+                        "description": "Organisation UUID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of holidays for the organisation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "example": [
+                                        {
+                                            "id": "uuid",
+                                            "name": "New Year's Day",
+                                            "date": "2026-01-01",
+                                            "type": "national",
+                                            "enabled": true,
+                                            "organizationId": "uuid"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized."
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "List organisation holidays",
+                "tags": [
+                    "Work Policies — Holidays"
+                ]
+            },
+            "post": {
+                "description": "Adds a single custom holiday to the organisation. Use type \"custom\" for company-specific days. Only custom holidays can be permanently deleted later — use PATCH to toggle national/religious ones. Requires admin or owner role.",
+                "operationId": "HolidayController_create",
+                "parameters": [
+                    {
+                        "name": "orgId",
+                        "required": true,
+                        "in": "path",
+                        "description": "Organisation UUID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateHolidayDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "The newly created holiday."
+                    },
+                    "400": {
+                        "description": "Validation error."
+                    },
+                    "401": {
+                        "description": "Unauthorized."
+                    },
+                    "403": {
+                        "description": "Forbidden — admin or owner role required."
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Add a custom holiday",
+                "tags": [
+                    "Work Policies — Holidays"
+                ]
+            }
+        },
+        "/api/v1/organizations/{orgId}/work-policies/holidays/import": {
+            "post": {
+                "description": "Fetches live public holiday data for any country worldwide and imports it into the organisation. This REPLACES the entire existing holiday list for the org — current holidays are cleared first. Supports 100+ countries via ISO 3166-1 alpha-2 country codes (e.g. NG, US, GB, ZA, DE, IN, AU). Use GET /work-policies/holidays/countries to discover all supported country codes. year defaults to the current year if not provided. Requires admin or owner role.",
+                "operationId": "HolidayController_importPresets",
+                "parameters": [
+                    {
+                        "name": "orgId",
+                        "required": true,
+                        "in": "path",
+                        "description": "Organisation UUID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ImportHolidaysDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Holidays imported successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "example": {
+                                        "imported": 11,
+                                        "holidays": [
+                                            {
+                                                "id": "uuid",
+                                                "name": "New Year's Day",
+                                                "date": "2026-01-01",
+                                                "type": "national",
+                                                "enabled": true
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid or unsupported country code."
+                    },
+                    "401": {
+                        "description": "Unauthorized."
+                    },
+                    "403": {
+                        "description": "Forbidden — admin or owner role required."
+                    },
+                    "503": {
+                        "description": "Holiday data provider temporarily unavailable."
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Bulk-import public holidays from any country",
+                "tags": [
+                    "Work Policies — Holidays"
+                ]
+            }
+        },
+        "/api/v1/organizations/{orgId}/work-policies/holidays/{holidayId}": {
+            "patch": {
+                "description": "Partially updates a holiday. All fields are optional. Use enabled: false to deactivate a national holiday without deleting it. name and date can only be changed on custom type holidays. Requires admin or owner role.",
+                "operationId": "HolidayController_update",
+                "parameters": [
+                    {
+                        "name": "orgId",
+                        "required": true,
+                        "in": "path",
+                        "description": "Organisation UUID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "holidayId",
+                        "required": true,
+                        "in": "path",
+                        "description": "Holiday UUID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateHolidayDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The updated holiday."
+                    },
+                    "400": {
+                        "description": "Cannot change name/date on non-custom holidays."
+                    },
+                    "401": {
+                        "description": "Unauthorized."
+                    },
+                    "403": {
+                        "description": "Forbidden — admin or owner role required."
+                    },
+                    "404": {
+                        "description": "Holiday not found."
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Enable, disable or update a holiday",
+                "tags": [
+                    "Work Policies — Holidays"
+                ]
+            },
+            "delete": {
+                "description": "Permanently removes a holiday from the organisation. Only \"custom\" type holidays can be deleted. For national or religious holidays, use PATCH with enabled: false instead. Requires admin or owner role.",
+                "operationId": "HolidayController_remove",
+                "parameters": [
+                    {
+                        "name": "orgId",
+                        "required": true,
+                        "in": "path",
+                        "description": "Organisation UUID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "holidayId",
+                        "required": true,
+                        "in": "path",
+                        "description": "Holiday UUID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Holiday deleted successfully."
+                    },
+                    "400": {
+                        "description": "Cannot delete national/religious holidays."
+                    },
+                    "401": {
+                        "description": "Unauthorized."
+                    },
+                    "403": {
+                        "description": "Forbidden — admin or owner role required."
+                    },
+                    "404": {
+                        "description": "Holiday not found."
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Delete a custom holiday",
+                "tags": [
+                    "Work Policies — Holidays"
+                ]
+            }
+        },
+        "/api/v1/organizations/{orgId}/departments": {
+            "get": {
+                "operationId": "DepartmentsController_findAll",
+                "parameters": [
+                    {
+                        "name": "orgId",
+                        "required": true,
+                        "in": "path",
+                        "description": "Organization UUID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of department objects with manager embed, member preview, and counters.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "example": [
+                                        {
+                                            "id": "dept-uuid",
+                                            "name": "Engineering",
+                                            "description": "Builds and maintains the core product.",
+                                            "status": "active",
+                                            "manager": {
+                                                "id": "user-uuid",
+                                                "fullName": "James Paul",
+                                                "roleTitle": "Engineering Manager",
+                                                "email": "james@afronix.com",
+                                                "avatarColor": "#2563eb"
+                                            },
+                                            "membersCount": 18,
+                                            "activeProjectsCount": 0,
+                                            "weeklyHours": 0,
+                                            "membersPreview": [
+                                                {
+                                                    "id": "mem-uuid",
+                                                    "fullName": "Blessing Obi",
+                                                    "avatarColor": "#2563eb"
+                                                }
+                                            ],
+                                            "extraMembersCount": 14,
+                                            "createdAt": "2026-01-04T10:00:00.000Z"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized."
+                    },
+                    "403": {
+                        "description": "Forbidden — wrong organization."
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "List all departments for the organization",
+                "tags": [
+                    "Departments"
+                ]
+            },
+            "post": {
+                "operationId": "DepartmentsController_create",
+                "parameters": [
+                    {
+                        "name": "orgId",
+                        "required": true,
+                        "in": "path",
+                        "description": "Organization UUID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateDepartmentDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Department created — returns full department shape."
+                    },
+                    "400": {
+                        "description": "Validation error."
+                    },
+                    "401": {
+                        "description": "Unauthorized."
+                    },
+                    "403": {
+                        "description": "Forbidden — admin or owner required."
+                    },
+                    "404": {
+                        "description": "Manager not found in this organization."
+                    },
+                    "409": {
+                        "description": "Department name already exists in this organization."
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Create a new department",
+                "tags": [
+                    "Departments"
+                ]
+            }
+        },
+        "/api/v1/organizations/{orgId}/department-managers": {
+            "get": {
+                "operationId": "DepartmentsController_getManagers",
+                "parameters": [
+                    {
+                        "name": "orgId",
+                        "required": true,
+                        "in": "path",
+                        "description": "Organization UUID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of active org users that can be assigned as department manager.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "example": [
+                                        {
+                                            "id": "user-uuid",
+                                            "fullName": "Grace Adeyemi",
+                                            "roleTitle": "HR Manager",
+                                            "email": "grace@afronix.com",
+                                            "avatarColor": "#f97316"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized."
+                    },
+                    "403": {
+                        "description": "Forbidden — wrong organization."
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "List eligible managers for the Add Department modal",
+                "tags": [
+                    "Departments"
+                ]
+            }
+        },
+        "/api/v1/organizations/{orgId}/departments/{departmentId}/status": {
+            "patch": {
+                "operationId": "DepartmentsController_updateStatus",
+                "parameters": [
+                    {
+                        "name": "orgId",
+                        "required": true,
+                        "in": "path",
+                        "description": "Organization UUID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "departmentId",
+                        "required": true,
+                        "in": "path",
+                        "description": "Department UUID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateDepartmentStatusDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Status updated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "example": {
+                                        "id": "dept-uuid",
+                                        "status": "suspended"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid status value."
+                    },
+                    "401": {
+                        "description": "Unauthorized."
+                    },
+                    "403": {
+                        "description": "Forbidden — admin or owner required."
+                    },
+                    "404": {
+                        "description": "Department not found."
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Update department status (active / suspended)",
+                "tags": [
+                    "Departments"
+                ]
+            }
+        },
+        "/api/v1/organizations/{orgId}/members": {
+            "post": {
+                "description": "Creates a member record with status \"pending_invite\". departmentId is optional — omit when launching from the global Add Member button.",
+                "operationId": "MembersController_create",
+                "parameters": [
+                    {
+                        "name": "orgId",
+                        "required": true,
+                        "in": "path",
+                        "description": "Organization UUID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateTeamMemberDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Member created.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "example": {
+                                        "id": "mem-uuid",
+                                        "fullName": "John Ossai",
+                                        "phone": "+234192090190922",
+                                        "email": "john@afronix.com",
+                                        "dateOfBirth": "1996-03-12",
+                                        "gender": "male",
+                                        "address": "12 Admiralty Way, Lekki, Lagos",
+                                        "departmentId": "dept-uuid",
+                                        "departmentName": "Engineering",
+                                        "userRole": "manager",
+                                        "projectAccess": "google-marketing-development",
+                                        "notificationSettings": {
+                                            "taskAssignments": true,
+                                            "deadlineReminders": true,
+                                            "dailySummary": true,
+                                            "weeklyReport": false,
+                                            "teamUpdates": false
+                                        },
+                                        "status": "pending_invite",
+                                        "createdAt": "2026-04-06T14:45:00.000Z"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Validation error or invalid departmentId."
+                    },
+                    "401": {
+                        "description": "Unauthorized."
+                    },
+                    "403": {
+                        "description": "Forbidden — admin or owner required."
+                    },
+                    "409": {
+                        "description": "Email already exists in this organization."
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Create / invite a new team member",
+                "tags": [
+                    "Team Members"
+                ]
+            }
+        },
+        "/api/v1/organizations/{orgId}/departments/{departmentId}/members": {
+            "get": {
+                "operationId": "MembersController_findByDepartment",
+                "parameters": [
+                    {
+                        "name": "orgId",
+                        "required": true,
+                        "in": "path",
+                        "description": "Organization UUID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "departmentId",
+                        "required": true,
+                        "in": "path",
+                        "description": "Department UUID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of team member objects for this department.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "example": [
+                                        {
+                                            "id": "mem-uuid",
+                                            "fullName": "John Ossai",
+                                            "phone": "+234192090190922",
+                                            "email": "john@afronix.com",
+                                            "dateOfBirth": "1996-03-12",
+                                            "gender": "male",
+                                            "address": "12 Admiralty Way, Lekki, Lagos",
+                                            "departmentId": "dept-uuid",
+                                            "departmentName": "Engineering",
+                                            "userRole": "manager",
+                                            "projectAccess": "google-marketing-development",
+                                            "notificationSettings": {
+                                                "taskAssignments": true,
+                                                "deadlineReminders": true,
+                                                "dailySummary": true,
+                                                "weeklyReport": false,
+                                                "teamUpdates": false
+                                            },
+                                            "status": "pending_invite",
+                                            "createdAt": "2026-04-06T14:45:00.000Z"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized."
+                    },
+                    "403": {
+                        "description": "Forbidden — wrong organization."
+                    },
+                    "404": {
+                        "description": "Department not found."
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "List all members of a specific department",
+                "tags": [
+                    "Team Members"
+                ]
+            }
+        }
+    },
+    "info": {
+        "title": "Flow Settings Service API",
+        "description": "Organisation Settings — General, Contact & Regional Configuration",
+        "version": "1.0",
+        "contact": {}
+    },
+    "tags": [],
+    "servers": [],
+    "components": {
+        "securitySchemes": {
+            "bearer": {
+                "scheme": "bearer",
+                "bearerFormat": "JWT",
+                "type": "http"
+            }
+        },
+        "schemas": {
+            "UpdateGeneralSettingsDto": {
+                "type": "object",
+                "properties": {
+                    "logoUrl": {
+                        "type": "string",
+                        "description": "Public URL of the company logo (uploaded via file-service)"
+                    },
+                    "legalName": {
+                        "type": "string",
+                        "example": "Wazi Inc.",
+                        "description": "Legal / registered company name"
+                    },
+                    "role": {
+                        "type": "string",
+                        "example": "CEO",
+                        "description": "Role of the primary contact"
+                    },
+                    "industry": {
+                        "type": "string",
+                        "example": "Manufacturing",
+                        "description": "Company industry"
+                    },
+                    "companySize": {
+                        "type": "string",
+                        "example": "10-20",
+                        "description": "Company size range"
+                    }
+                }
+            },
+            "UpdateContactSettingsDto": {
+                "type": "object",
+                "properties": {
+                    "adminName": {
+                        "type": "string",
+                        "example": "John Doe",
+                        "description": "Full name of the primary admin contact"
+                    },
+                    "supportEmail": {
+                        "type": "string",
+                        "example": "support@afronix.com",
+                        "description": "Support email address"
+                    },
+                    "phoneCountryCode": {
+                        "type": "string",
+                        "example": "234",
+                        "description": "Country dial code for the main phone number"
+                    },
+                    "phoneNumber": {
+                        "type": "string",
+                        "example": "0192839201",
+                        "description": "Primary phone number (without country code)"
+                    },
+                    "whatsappCountryCode": {
+                        "type": "string",
+                        "example": "234",
+                        "description": "Country dial code for WhatsApp contact"
+                    },
+                    "whatsappNumber": {
+                        "type": "string",
+                        "example": "0192839201",
+                        "description": "WhatsApp number (without country code)"
+                    }
+                }
+            },
+            "UpdateRegionalSettingsDto": {
+                "type": "object",
+                "properties": {
+                    "timezone": {
+                        "type": "string",
+                        "example": "Africa/Lagos",
+                        "description": "IANA timezone identifier, e.g. \"Africa/Lagos\" or \"Europe/London\""
+                    },
+                    "baseCurrency": {
+                        "type": "string",
+                        "example": "NGN",
+                        "description": "ISO 4217 currency code, e.g. \"NGN\", \"USD\", \"GBP\""
+                    },
+                    "dateFormat": {
+                        "type": "string",
+                        "example": "DD/MM/YY",
+                        "description": "Date format string, e.g. \"DD/MM/YY\", \"MM/DD/YYYY\", \"YYYY-MM-DD\""
+                    },
+                    "language": {
+                        "type": "string",
+                        "example": "en",
+                        "description": "Interface language code, e.g. \"en\", \"fr\", \"ar\""
+                    }
+                }
+            },
+            "ToggleFeatureDto": {
+                "type": "object",
+                "properties": {
+                    "enabled": {
+                        "type": "boolean",
+                        "example": true,
+                        "description": "Set to true to enable, false to disable"
+                    }
+                },
+                "required": [
+                    "enabled"
+                ]
+            },
+            "CreateNavigationItemDto": {
+                "type": "object",
+                "properties": {
+                    "key": {
+                        "type": "string",
+                        "example": "reports"
+                    },
+                    "label": {
+                        "type": "string",
+                        "example": "Reports"
+                    },
+                    "icon": {
+                        "type": "string",
+                        "example": "pi-chart-bar"
+                    },
+                    "parentKey": {
+                        "type": "string",
+                        "example": "teams"
+                    },
+                    "route": {
+                        "type": "string",
+                        "example": "/dashboard/reports"
+                    },
+                    "sortOrder": {
+                        "type": "number",
+                        "example": 5
+                    },
+                    "requiredFeatures": {
+                        "example": [
+                            "weekly_monthly_reports"
+                        ],
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "adminOnly": {
+                        "type": "boolean",
+                        "example": false
+                    }
+                },
+                "required": [
+                    "key",
+                    "label"
+                ]
+            },
+            "UpdateNavigationItemDto": {
+                "type": "object",
+                "properties": {
+                    "label": {
+                        "type": "string",
+                        "example": "Reports"
+                    },
+                    "icon": {
+                        "type": "string",
+                        "example": "pi-chart-bar"
+                    },
+                    "parentKey": {
+                        "type": "string",
+                        "example": "teams"
+                    },
+                    "route": {
+                        "type": "string",
+                        "example": "/dashboard/reports"
+                    },
+                    "sortOrder": {
+                        "type": "number",
+                        "example": 5
+                    },
+                    "requiredFeatures": {
+                        "example": [
+                            "weekly_monthly_reports"
+                        ],
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "adminOnly": {
+                        "type": "boolean",
+                        "example": false
+                    }
+                }
+            },
+            "UpsertNavigationOverrideDto": {
+                "type": "object",
+                "properties": {
+                    "role": {
+                        "type": "string",
+                        "example": "admin",
+                        "enum": [
+                            "admin",
+                            "manager",
+                            "member"
+                        ]
+                    },
+                    "labelOverride": {
+                        "type": "string",
+                        "example": "My Tasks"
+                    },
+                    "hidden": {
+                        "type": "boolean",
+                        "example": false
+                    }
+                },
+                "required": [
+                    "role"
+                ]
+            },
+            "SetupWorkspaceDto": {
+                "type": "object",
+                "properties": {
+                    "packageKey": {
+                        "type": "string",
+                        "description": "The workspace package key to activate",
+                        "enum": [
+                            "time-tracking",
+                            "project-management",
+                            "workforce"
+                        ],
+                        "example": "project-management"
+                    }
+                },
+                "required": [
+                    "packageKey"
+                ]
+            },
+            "UpdateWorkScheduleDto": {
+                "type": "object",
+                "properties": {
+                    "workDays": {
+                        "type": "array",
+                        "description": "Active work days for the organisation. At least one day required.",
+                        "example": [
+                            "mon",
+                            "tue",
+                            "wed",
+                            "thu",
+                            "fri"
+                        ],
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "mon",
+                                "tue",
+                                "wed",
+                                "thu",
+                                "fri",
+                                "sat",
+                                "sun"
+                            ]
+                        }
+                    },
+                    "startTime": {
+                        "type": "string",
+                        "description": "Work start time in HH:mm 24-hour format",
+                        "example": "08:00"
+                    },
+                    "endTime": {
+                        "type": "string",
+                        "description": "Work end time in HH:mm 24-hour format. Must be after startTime.",
+                        "example": "17:30"
+                    }
+                },
+                "required": [
+                    "workDays",
+                    "startTime",
+                    "endTime"
+                ]
+            },
+            "UpdateBreakPolicyDto": {
+                "type": "object",
+                "properties": {
+                    "includeLunchBreak": {
+                        "type": "boolean",
+                        "description": "Whether the organisation enforces a lunch/break period during the work day.",
+                        "example": true
+                    },
+                    "durationMins": {
+                        "type": "number",
+                        "description": "Break duration in minutes. Required when includeLunchBreak is true. Min 5, max 180.",
+                        "example": 30,
+                        "minimum": 5,
+                        "maximum": 180
+                    },
+                    "breakType": {
+                        "type": "string",
+                        "description": "Whether the break is paid or unpaid. Required when includeLunchBreak is true.",
+                        "example": "unpaid",
+                        "enum": [
+                            "paid",
+                            "unpaid"
+                        ]
+                    }
+                },
+                "required": [
+                    "includeLunchBreak"
+                ]
+            },
+            "UpdateOvertimePolicyDto": {
+                "type": "object",
+                "properties": {
+                    "enabled": {
+                        "type": "boolean",
+                        "description": "Whether overtime tracking is active for this organisation.",
+                        "example": true
+                    },
+                    "requireApproval": {
+                        "type": "boolean",
+                        "description": "Whether overtime hours require manager approval before being counted.",
+                        "example": false
+                    },
+                    "weeklyThresholdHrs": {
+                        "type": "number",
+                        "description": "Hours per week after which overtime kicks in. Required when enabled is true. Min 1, max 168.",
+                        "example": 40,
+                        "minimum": 1,
+                        "maximum": 168
+                    },
+                    "rateMultiplier": {
+                        "type": "number",
+                        "description": "Pay rate multiplier for overtime hours. Required when enabled is true. Min 1.0, max 5.0. E.g. 1.5 = time-and-a-half.",
+                        "example": 1.5,
+                        "minimum": 1,
+                        "maximum": 5
+                    }
+                },
+                "required": [
+                    "enabled",
+                    "requireApproval"
+                ]
+            },
+            "CreateHolidayDto": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Display name of the holiday. Maximum 100 characters.",
+                        "example": "Company Foundation Day",
+                        "maxLength": 100
+                    },
+                    "date": {
+                        "type": "string",
+                        "description": "Holiday date in YYYY-MM-DD format.",
+                        "example": "2026-03-15"
+                    },
+                    "type": {
+                        "type": "string",
+                        "description": "Holiday category.",
+                        "example": "custom",
+                        "enum": [
+                            "national",
+                            "religious",
+                            "custom"
+                        ]
+                    }
+                },
+                "required": [
+                    "name",
+                    "date",
+                    "type"
+                ]
+            },
+            "ImportHolidaysDto": {
+                "type": "object",
+                "properties": {
+                    "country": {
+                        "type": "string",
+                        "description": "ISO 3166-1 alpha-2 country code (2 uppercase letters). Supports 100+ countries worldwide. Examples: US, GB, NG, GH, KE, ZA, DE, FR, IN, AU.",
+                        "example": "NG",
+                        "minLength": 2,
+                        "maxLength": 2
+                    },
+                    "year": {
+                        "type": "number",
+                        "description": "Year to import holidays for. Defaults to the current year.",
+                        "example": 2026,
+                        "minimum": 2020,
+                        "maximum": 2030
+                    }
+                },
+                "required": [
+                    "country"
+                ]
+            },
+            "UpdateHolidayDto": {
+                "type": "object",
+                "properties": {
+                    "enabled": {
+                        "type": "boolean",
+                        "description": "Toggle the holiday on or off for this organisation.",
+                        "example": false
+                    },
+                    "name": {
+                        "type": "string",
+                        "description": "Rename the holiday. Applies to custom holidays only.",
+                        "example": "Founders Day",
+                        "maxLength": 100
+                    },
+                    "date": {
+                        "type": "string",
+                        "description": "Change the holiday date in YYYY-MM-DD format. Applies to custom holidays only.",
+                        "example": "2026-06-20"
+                    }
+                }
+            },
+            "CreateDepartmentDto": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "example": "Engineering",
+                        "description": "Department name (min 2 chars, unique per org)"
+                    },
+                    "managerId": {
+                        "type": "string",
+                        "example": "user-uuid-here",
+                        "description": "UUID of the user to assign as department manager"
+                    },
+                    "description": {
+                        "type": "string",
+                        "example": "Builds and maintains the core product.",
+                        "description": "Optional department description (max 500 chars)"
+                    }
+                },
+                "required": [
+                    "name",
+                    "managerId"
+                ]
+            },
+            "UpdateDepartmentStatusDto": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "active",
+                            "suspended"
+                        ],
+                        "example": "suspended",
+                        "description": "\"active\" or \"suspended\""
+                    }
+                },
+                "required": [
+                    "status"
+                ]
+            },
+            "NotificationSettingsDto": {
+                "type": "object",
+                "properties": {
+                    "taskAssignments": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "deadlineReminders": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "dailySummary": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "weeklyReport": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "teamUpdates": {
+                        "type": "boolean",
+                        "example": false
+                    }
+                },
+                "required": [
+                    "taskAssignments",
+                    "deadlineReminders",
+                    "dailySummary",
+                    "weeklyReport",
+                    "teamUpdates"
+                ]
+            },
+            "CreateTeamMemberDto": {
+                "type": "object",
+                "properties": {
+                    "fullName": {
+                        "type": "string",
+                        "example": "John Ossai",
+                        "description": "Full name (min 2 chars)"
+                    },
+                    "phone": {
+                        "type": "string",
+                        "example": "+234192090190922",
+                        "description": "Phone number (min 6 chars)"
+                    },
+                    "email": {
+                        "type": "string",
+                        "example": "john@afronix.com"
+                    },
+                    "dateOfBirth": {
+                        "type": "string",
+                        "example": "1996-03-12",
+                        "description": "YYYY-MM-DD"
+                    },
+                    "gender": {
+                        "type": "string",
+                        "enum": [
+                            "male",
+                            "female",
+                            "non-binary",
+                            "prefer-not"
+                        ],
+                        "example": "male"
+                    },
+                    "address": {
+                        "type": "string",
+                        "example": "12 Admiralty Way, Lekki, Lagos"
+                    },
+                    "departmentId": {
+                        "type": "string",
+                        "example": "dept-uuid-here",
+                        "description": "Optional — if provided must belong to the same org"
+                    },
+                    "userRole": {
+                        "type": "string",
+                        "enum": [
+                            "staff",
+                            "manager",
+                            "administration",
+                            "team-lead"
+                        ],
+                        "example": "manager"
+                    },
+                    "projectAccess": {
+                        "type": "string",
+                        "example": "google-marketing-development"
+                    },
+                    "notificationSettings": {
+                        "$ref": "#/components/schemas/NotificationSettingsDto"
+                    }
+                },
+                "required": [
+                    "fullName",
+                    "phone",
+                    "email",
+                    "dateOfBirth",
+                    "gender",
+                    "userRole",
+                    "notificationSettings"
+                ]
+            }
+        }
+    }
+}

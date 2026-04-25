@@ -15,7 +15,17 @@
       "mcp__figma__get_variable_defs",
       "mcp__figma__use_figma",
       "WebFetch(domain:dribbble.com)",
-      "WebFetch(domain:www.aufaitux.com)"
+      "WebFetch(domain:www.aufaitux.com)",
+      "WebFetch(domain:staging.flow.afronix.com)",
+      "Bash(curl *)",
+      "Bash(python3 -m json.tool)",
+      "Bash(grep -E \"\\\\.\\(tsx?|jsx?\\)$\")",
+      "Bash(python3 -c ' *)",
+      "Bash(python3 -c \"import sys, json; data = json.load\\(sys.stdin\\); print\\(data['accessToken']\\)\")",
+      "Bash(grep -E \"\\\\.\\(ts\\)$\")",
+      "Bash(grep -E \"\\\\.\\(ts|html\\)$\")",
+      "Bash([ -f \"./src/app/shared/ui/$component/$component.ts\" ])",
+      "Bash(grep -E \"page\\\\.ts$\")"
     ],
     "additionalDirectories": [
       "C:\\Users\\JohnOssai\\.claude"
