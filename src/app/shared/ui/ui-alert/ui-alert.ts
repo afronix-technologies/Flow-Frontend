@@ -5,6 +5,40 @@ import { UiButton } from '../ui-button/ui-button';
 export type AlertType = 'info' | 'success' | 'warning' | 'error' | 'danger';
 export type AlertSize = 'default' | 'compact';
 
+interface AlertStyles {
+  bg: string;
+  icon: string;
+  badge: string;
+}
+
+const ALERT_STYLE_MAP: Record<AlertType, AlertStyles> = {
+  info: {
+    bg: 'bg-linear-to-r from-blue-900 to-blue-800',
+    icon: 'text-blue-200',
+    badge: 'bg-white/15',
+  },
+  success: {
+    bg: 'bg-linear-to-r from-emerald-900 to-emerald-800',
+    icon: 'text-emerald-200',
+    badge: 'bg-white/15',
+  },
+  warning: {
+    bg: 'bg-linear-to-r from-amber-900 to-amber-800',
+    icon: 'text-amber-200',
+    badge: 'bg-white/15',
+  },
+  error: {
+    bg: 'bg-linear-to-r from-orange-900 to-orange-800',
+    icon: 'text-orange-200',
+    badge: 'bg-white/15',
+  },
+  danger: {
+    bg: 'bg-linear-to-r from-rose-900 to-rose-800',
+    icon: 'text-rose-200',
+    badge: 'bg-white/15',
+  },
+};
+
 @Component({
   selector: 'ui-alert',
   standalone: true,
@@ -29,26 +63,12 @@ export class UiAlert {
 
   // Helper to get background gradient based on type
   getBackgroundClass(): string {
-    const gradients: Record<AlertType, string> = {
-      info: 'bg-linear-to-r from-blue-900 to-blue-800',
-      success: 'bg-linear-to-r from-emerald-900 to-emerald-800',
-      warning: 'bg-linear-to-r from-amber-900 to-amber-800',
-      error: 'bg-linear-to-r from-orange-900 to-orange-800',
-      danger: 'bg-linear-to-r from-rose-900 to-rose-800',
-    };
-    return gradients[this.type()] || gradients.info;
+    return ALERT_STYLE_MAP[this.type()].bg;
   }
 
   // Helper to get icon color based on type
   getIconClass(): string {
-    const colors: Record<AlertType, string> = {
-      info: 'text-blue-200',
-      success: 'text-emerald-200',
-      warning: 'text-amber-200',
-      error: 'text-orange-200',
-      danger: 'text-rose-200',
-    };
-    return colors[this.type()] || colors.info;
+    return ALERT_STYLE_MAP[this.type()].icon;
   }
 
   // Helper to get badge background based on type

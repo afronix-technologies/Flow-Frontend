@@ -1,16 +1,12 @@
-/**
- * Audit Log Page Component
- *
- * Displays system activity logs with filtering, pagination, and export capabilities.
- * Uses signals for reactive state management and services for business logic.
- */
-
 import { CommonModule } from '@angular/common';
-import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit, DestroyRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { AuditLogEntry, AuditLogFilter } from '@core/models/audit-log.models';
 import { AuditLogService } from '@core/services/audit-log.service';
+import { formatDate } from '@core/utils/date-format.utils';
+import { downloadBlob } from '@core/utils/file-download.utils';
 import {
   AUDIT_LOG_STATUS_OPTIONS,
   AUDIT_LOG_SEVERITY_OPTIONS,
@@ -50,6 +46,7 @@ import { PageHeader } from '@shared/ui/page-header/page-header';
 })
 export class AuditLogPage implements OnInit {
   private readonly auditLogService = inject(AuditLogService);
+  private readonly destroyRef = inject(DestroyRef);
 
   // ── Constants (from configuration) ──────────────
   protected readonly statusOptions = AUDIT_LOG_STATUS_OPTIONS;
@@ -151,15 +148,18 @@ export class AuditLogPage implements OnInit {
     this.isExporting.set(true);
     const filter = this.buildFilter();
 
-    this.auditLogService.exportToCSV(filter).subscribe({
-      next: (blob) => {
-        this.downloadBlob(blob, `audit-log-${new Date().toISOString().split('T')[0]}.csv`);
-        this.isExporting.set(false);
-      },
-      error: () => {
-        this.isExporting.set(false);
-      },
-    });
+    this.auditLogService
+      .exportToCSV(filter)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (blob) => {
+          downloadBlob(blob, `audit-log-${new Date().toISOString().split('T')[0]}.csv`);
+          this.isExporting.set(false);
+        },
+        error: () => {
+          this.isExporting.set(false);
+        },
+      });
   }
 
   // ── Display Helpers ────────────────────────────
@@ -176,17 +176,7 @@ export class AuditLogPage implements OnInit {
     return AUDIT_LOG_SEVERITY_COLOR_MAP[severity] ?? 'bg-slate-50 text-slate-600';
   }
 
-  protected formatDate(dateString: string): string {
-    const date = new Date(dateString);
-    return new Intl.DateTimeFormat('en-GB', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-    }).format(date);
-  }
+  protected formatDate = formatDate;
 
   protected trackById(_i: number, item: AuditLogEntry): string {
     return item.id;
@@ -198,26 +188,35 @@ export class AuditLogPage implements OnInit {
     this.isLoading.set(true);
     const filter = this.buildFilter();
 
-    this.auditLogService.getEntries(this.currentPage(), this.pageSize(), filter).subscribe({
-      next: (response) => {
-        this.entries.set(response.entries);
-        this.totalCount.set(response.total);
-        this.isLoading.set(false);
-      },
-      error: () => {
-        this.isLoading.set(false);
-      },
-    });
+    this.auditLogService
+      .getEntries(this.currentPage(), this.pageSize(), filter)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+          this.entries.set(response.entries);
+          this.totalCount.set(response.total);
+          this.isLoading.set(false);
+        },
+        error: () => {
+          this.isLoading.set(false);
+        },
+      });
   }
 
   private loadAvailableFilters(): void {
-    this.auditLogService.getAvailableActions().subscribe((actions) => {
-      this.availableActions.set(actions);
-    });
+    this.auditLogService
+      .getAvailableActions()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((actions) => {
+        this.availableActions.set(actions);
+      });
 
-    this.auditLogService.getAvailableResourceTypes().subscribe((types) => {
-      this.availableResourceTypes.set(types);
-    });
+    this.auditLogService
+      .getAvailableResourceTypes()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((types) => {
+        this.availableResourceTypes.set(types);
+      });
   }
 
   private buildFilter(): AuditLogFilter {
@@ -228,16 +227,5 @@ export class AuditLogPage implements OnInit {
       severity: this.filterSeverity() as any,
       actor: this.filterActor(),
     };
-  }
-
-  private downloadBlob(blob: Blob, filename: string): void {
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    window.URL.revokeObjectURL(url);
-    document.body.removeChild(a);
   }
 }

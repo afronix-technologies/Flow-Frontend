@@ -1,14 +1,11 @@
-/**
- * Data & Privacy Page Component
- *
- * Manages user data privacy controls including exports, deletions,
- * access logs, and third-party integrations with comprehensive controls.
- */
-
 import { CommonModule } from '@angular/common';
-import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { forkJoin } from 'rxjs';
 
 import { DataPrivacyService } from '@core/services/data-privacy.service';
+import { AccessLog, ThirdPartyApp, ExportStatus } from '@core/models/data-privacy.models';
+import { formatDate } from '@core/utils/date-format.utils';
 import { PageHeader } from '@shared/ui/page-header/page-header';
 import { UiButton } from '@shared/ui/ui-button/ui-button';
 import { UiSelect } from '@shared/ui/ui-select/ui-select';
@@ -26,6 +23,7 @@ import { UiTable, UiTableHeader, UiTableRow } from '@shared/ui/ui-table/ui-table
 })
 export class DataPrivacyPage implements OnInit {
   private readonly dataPrivacyService = inject(DataPrivacyService);
+  private readonly destroyRef = inject(DestroyRef);
 
   // ── UI State ────────────────────────────────────
   protected readonly isExportingData = signal(false);
@@ -36,11 +34,11 @@ export class DataPrivacyPage implements OnInit {
   protected readonly pageSize = signal(10);
 
   // ── Data State ──────────────────────────────────
-  protected readonly accessLogs = signal<any[]>([]);
+  protected readonly accessLogs = signal<AccessLog[]>([]);
   protected readonly totalAccessLogs = signal(0);
-  protected readonly thirdPartyApps = signal<any[]>([]);
+  protected readonly thirdPartyApps = signal<ThirdPartyApp[]>([]);
   protected readonly lastDataExportDate = signal<string | null>(null);
-  protected readonly dataExportStatuses = signal<any[]>([]);
+  protected readonly dataExportStatuses = signal<ExportStatus[]>([]);
 
   // ── Derived State ───────────────────────────────
   protected readonly totalAccessPages = computed(() =>
@@ -62,24 +60,40 @@ export class DataPrivacyPage implements OnInit {
   });
 
   ngOnInit(): void {
-    this.loadAccessLogs();
-    this.loadThirdPartyApps();
-    this.loadDataExportStatus();
+    forkJoin([
+      this.loadAccessLogsInternal(),
+      this.loadThirdPartyAppsInternal(),
+      this.loadDataExportStatusInternal(),
+    ]).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: ([accessLogsRes, appsRes, exportRes]) => {
+        this.accessLogs.set(accessLogsRes.logs);
+        this.totalAccessLogs.set(accessLogsRes.total);
+        this.isLoadingAccessLogs.set(false);
+
+        this.thirdPartyApps.set(appsRes);
+        this.isLoadingIntegrations.set(false);
+
+        this.dataExportStatuses.set(exportRes.exports);
+        this.lastDataExportDate.set(exportRes.lastExportDate);
+      },
+    });
   }
 
   // ── Event Handlers ──────────────────────────────
 
   protected requestDataExport(): void {
     this.isExportingData.set(true);
-    this.dataPrivacyService.requestDataExport().subscribe({
-      next: () => {
-        this.isExportingData.set(false);
-        this.loadDataExportStatus();
-      },
-      error: () => {
-        this.isExportingData.set(false);
-      },
-    });
+    this.dataPrivacyService.requestDataExport()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.isExportingData.set(false);
+          this.loadDataExportStatus();
+        },
+        error: () => {
+          this.isExportingData.set(false);
+        },
+      });
   }
 
   protected requestDataDeletion(): void {
@@ -88,22 +102,29 @@ export class DataPrivacyPage implements OnInit {
     }
 
     this.isDeletingData.set(true);
-    this.dataPrivacyService.requestDataDeletion().subscribe({
-      next: () => {
-        this.isDeletingData.set(false);
-      },
-      error: () => {
-        this.isDeletingData.set(false);
-      },
-    });
+    this.dataPrivacyService.requestDataDeletion()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.isDeletingData.set(false);
+        },
+        error: () => {
+          this.isDeletingData.set(false);
+        },
+      });
   }
 
   protected revokeAppAccess(appId: string): void {
-    this.dataPrivacyService.revokeAppAccess(appId).subscribe({
-      next: () => {
-        this.loadThirdPartyApps();
-      },
-    });
+    this.dataPrivacyService.revokeAppAccess(appId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.loadThirdPartyApps();
+        },
+        error: () => {
+          // User should see error in UI
+        },
+      });
   }
 
   protected nextAccessPage(): void {
@@ -122,16 +143,7 @@ export class DataPrivacyPage implements OnInit {
 
   // ── Display Helpers ────────────────────────────
 
-  protected formatDate(dateString: string): string {
-    const date = new Date(dateString);
-    return new Intl.DateTimeFormat('en-GB', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(date);
-  }
+  protected formatDate = formatDate;
 
   protected getAccessLevelBadgeClass(level: string): string {
     const classes: Record<string, string> = {
@@ -158,38 +170,62 @@ export class DataPrivacyPage implements OnInit {
   // ── Private Helpers ────────────────────────────
 
   private loadAccessLogs(): void {
+    this.loadAccessLogsInternal()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => {
+          this.accessLogs.set(res.logs);
+          this.totalAccessLogs.set(res.total);
+          this.isLoadingAccessLogs.set(false);
+        },
+        error: () => {
+          this.isLoadingAccessLogs.set(false);
+        },
+      });
+  }
+
+  private loadAccessLogsInternal() {
     this.isLoadingAccessLogs.set(true);
-    this.dataPrivacyService.getAccessLogs(this.currentAccessLogPage(), this.pageSize()).subscribe({
-      next: (response) => {
-        this.accessLogs.set(response.logs);
-        this.totalAccessLogs.set(response.total);
-        this.isLoadingAccessLogs.set(false);
-      },
-      error: () => {
-        this.isLoadingAccessLogs.set(false);
-      },
-    });
+    return this.dataPrivacyService
+      .getAccessLogs({ page: this.currentAccessLogPage(), pageSize: this.pageSize() })
+      .pipe(takeUntilDestroyed(this.destroyRef));
   }
 
   private loadThirdPartyApps(): void {
+    this.loadThirdPartyAppsInternal()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (apps) => {
+          this.thirdPartyApps.set(apps);
+          this.isLoadingIntegrations.set(false);
+        },
+        error: () => {
+          this.isLoadingIntegrations.set(false);
+        },
+      });
+  }
+
+  private loadThirdPartyAppsInternal() {
     this.isLoadingIntegrations.set(true);
-    this.dataPrivacyService.getThirdPartyApps().subscribe({
-      next: (apps) => {
-        this.thirdPartyApps.set(apps);
-        this.isLoadingIntegrations.set(false);
-      },
-      error: () => {
-        this.isLoadingIntegrations.set(false);
-      },
-    });
+    return this.dataPrivacyService.getThirdPartyApps().pipe(
+      takeUntilDestroyed(this.destroyRef)
+    );
   }
 
   private loadDataExportStatus(): void {
-    this.dataPrivacyService.getDataExportStatus().subscribe({
-      next: (status) => {
-        this.lastDataExportDate.set(status.lastExportDate);
-        this.dataExportStatuses.set(status.exports || []);
-      },
-    });
+    this.loadDataExportStatusInternal()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => {
+          this.dataExportStatuses.set(res.exports);
+          this.lastDataExportDate.set(res.lastExportDate);
+        },
+      });
+  }
+
+  private loadDataExportStatusInternal() {
+    return this.dataPrivacyService.getDataExportStatus().pipe(
+      takeUntilDestroyed(this.destroyRef)
+    );
   }
 }
