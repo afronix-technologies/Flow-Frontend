@@ -1,24 +1,36 @@
-import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, output, ChangeDetectionStrategy, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LucideAngularModule } from 'lucide-angular';
-import { importProvidersFrom } from '@angular/core';
+
+type ChipVariant = 'default' | 'orange';
+
+interface ChipStyleMap {
+  bg: Record<ChipVariant, string>;
+  text: Record<ChipVariant, string>;
+  border: Record<ChipVariant, string>;
+}
+
+const CHIP_STYLE_MAP: ChipStyleMap = {
+  bg: {
+    default: 'bg-slate-100',
+    orange: 'bg-orange-50',
+  },
+  text: {
+    default: 'text-slate-700',
+    orange: 'text-orange-700',
+  },
+  border: {
+    default: 'border-slate-200',
+    orange: 'border-orange-200',
+  },
+};
 
 @Component({
   selector: 'ui-chip',
   standalone: true,
   imports: [CommonModule, LucideAngularModule],
-  providers: [],
   template: `
-    <div
-      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200"
-      [class.bg-orange-50]="variant() === 'orange'"
-      [class.text-orange-700]="variant() === 'orange'"
-      [class.border]="true"
-      [class.border-orange-200]="variant() === 'orange'"
-      [class.bg-slate-100]="variant() === 'default'"
-      [class.text-slate-700]="variant() === 'default'"
-      [class.border-slate-200]="variant() === 'default'"
-    >
+    <div [ngClass]="chipClasses()">
       <span><ng-content></ng-content></span>
       @if (removable()) {
         <button
@@ -41,7 +53,14 @@ import { importProvidersFrom } from '@angular/core';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiChip {
-  variant = input<'default' | 'orange'>('orange');
+  variant = input<ChipVariant>('orange');
   removable = input<boolean>(false);
   remove = output<void>();
+
+  chipClasses = computed(() => {
+    const baseClasses = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 border';
+    const variantValue = this.variant();
+
+    return `${baseClasses} ${CHIP_STYLE_MAP.bg[variantValue]} ${CHIP_STYLE_MAP.text[variantValue]} ${CHIP_STYLE_MAP.border[variantValue]}`;
+  });
 }

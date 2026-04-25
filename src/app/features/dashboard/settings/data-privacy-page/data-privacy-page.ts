@@ -8,15 +8,13 @@ import { AccessLog, ThirdPartyApp, ExportStatus } from '@core/models/data-privac
 import { formatDate } from '@core/utils/date-format.utils';
 import { PageHeader } from '@shared/ui/page-header/page-header';
 import { UiButton } from '@shared/ui/ui-button/ui-button';
-import { UiSelect } from '@shared/ui/ui-select/ui-select';
-import { UiInput } from '@shared/ui/ui-input/ui-input';
 import { UiAlert } from '@shared/ui/ui-alert/ui-alert';
 import { UiTable, UiTableHeader, UiTableRow } from '@shared/ui/ui-table/ui-table';
 
 @Component({
   selector: 'app-data-privacy-page',
   standalone: true,
-  imports: [CommonModule, PageHeader, UiButton, UiSelect, UiInput, UiAlert, UiTable, UiTableHeader, UiTableRow],
+  imports: [CommonModule, PageHeader, UiButton, UiAlert, UiTable, UiTableHeader, UiTableRow],
   templateUrl: './data-privacy-page.html',
   styleUrl: './data-privacy-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

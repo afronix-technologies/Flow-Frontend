@@ -1,4 +1,4 @@
-<button [type]="type()" [className]="classes" [disabled]="disabled() || loading()">
+<button [type]="type()" [className]="classes()" [disabled]="disabled() || loading()">
   <!-- Loader always takes precedence if loading -->
   @if (loading()) {
   <span class="animate-spin">
@@ -12,7 +12,7 @@
   } @else {
   <!-- Icon Input -->
   @if (icon()) {
-  <i [ngClass]="['pi', icon(), getIconClass()]"></i>
+  <i [ngClass]="['pi', icon(), iconClass()]"></i>
   }
 
   <!-- Left Content/Icon slot -->

@@ -18,9 +18,6 @@ import {
 import { UiButton } from '@shared/ui/ui-button/ui-button';
 import { UiInput } from '@shared/ui/ui-input/ui-input';
 import { UiSelect } from '@shared/ui/ui-select/ui-select';
-import { UiTable, UiTableHeader, UiTableRow, UiTableFooter } from '@shared/ui/ui-table/ui-table';
-import { UiChip } from '@shared/ui/ui-chip/ui-chip';
-import { UiCard } from '@shared/ui/ui-card/ui-card';
 import { PageHeader } from '@shared/ui/page-header/page-header';
 
 @Component({
@@ -32,12 +29,6 @@ import { PageHeader } from '@shared/ui/page-header/page-header';
     UiButton,
     UiInput,
     UiSelect,
-    UiTable,
-    UiTableHeader,
-    UiTableRow,
-    UiTableFooter,
-    UiChip,
-    UiCard,
     PageHeader,
   ],
   templateUrl: './audit-log-page.html',
