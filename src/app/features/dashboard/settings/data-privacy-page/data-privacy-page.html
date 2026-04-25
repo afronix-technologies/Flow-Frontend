@@ -1,0 +1,154 @@
+<page-header [breadcrumbs]="['', 'Settings', 'Data & Privacy']"
+  description="Manage your personal data, privacy settings, and third-party access with full control and transparency" />
+
+<div class="space-y-5 pb-6">
+  <!-- Data Export Section -->
+  <section class="rounded-[1.25rem] bg-white p-6">
+    <div class="flex items-start justify-between mb-4">
+      <div>
+        <h2 class="text-lg font-semibold text-slate-900">Data Export</h2>
+        <p class="text-sm text-slate-600 mt-1">Download a copy of all your personal data in standard format</p>
+      </div>
+      <ui-button [loading]="isExportingData()" (click)="requestDataExport()" icon="pi-download">
+        Request Export
+      </ui-button>
+    </div>
+
+    @if (lastDataExportDate()) {
+    <div class="pt-4 border-t border-slate-200">
+      <p class="text-xs text-slate-600">Last export: {{ formatDate(lastDataExportDate()!) }}</p>
+    </div>
+    }
+
+    @if (dataExportStatuses().length > 0) {
+    <div class="mt-4 space-y-2">
+      <h3 class="text-xs font-medium text-slate-700">Recent Exports</h3>
+      @for (exportStatus of dataExportStatuses(); track trackById($index, exportStatus)) {
+      <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+        <div>
+          <p class="text-sm font-medium text-slate-900">Data Export</p>
+          <p class="text-xs text-slate-600">{{ formatDate(exportStatus.createdAt) }}</p>
+        </div>
+        <span class="inline-block px-2.5 py-1 rounded-md text-xs font-medium"
+          [ngClass]="getStatusBadgeClass(exportStatus.status)">
+          {{ exportStatus.status | uppercase }}
+        </span>
+      </div>
+      }
+    </div>
+    }
+  </section>
+
+  <!-- Third-Party Access Section -->
+  <section class="rounded-[1.25rem] bg-white p-6">
+    <div class="mb-4">
+      <h2 class="text-lg font-semibold text-slate-900">Third-Party Access</h2>
+      <p class="text-sm text-slate-600 mt-1">Manage which applications can access your data</p>
+    </div>
+
+    @if (isLoadingIntegrations()) {
+    <div class="text-center py-8">
+      <i class="pi pi-spin pi-spinner text-2xl text-slate-400 block mb-2"></i>
+      <p class="text-sm text-slate-500">Loading integrations...</p>
+    </div>
+    } @else {
+    @if (thirdPartyApps().length === 0) {
+    <div class="text-center py-8">
+      <i class="pi pi-inbox text-4xl text-slate-300 block mb-3"></i>
+      <p class="text-sm font-medium text-slate-900">No active integrations</p>
+      <p class="text-xs text-slate-500">Third-party applications will appear here once connected</p>
+    </div>
+    } @else {
+    <div class="space-y-3">
+      @for (app of thirdPartyApps(); track trackById($index, app)) {
+      <div
+        class="flex items-center justify-between p-4 border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors">
+        <div class="flex items-center gap-3">
+          @if (app.logo) {
+          <img [src]="app.logo" [alt]="app.name" class="w-10 h-10 rounded-lg object-cover" />
+          } @else {
+          <div class="w-10 h-10 rounded-lg bg-slate-200 flex items-center justify-center">
+            <i class="pi pi-plug text-slate-600 text-lg"></i>
+          </div>
+          }
+          <div>
+            <p class="text-sm font-medium text-slate-900">{{ app.name }}</p>
+            <div class="flex items-center gap-2 mt-1">
+              <span class="inline-block px-2 py-0.5 rounded text-xs font-medium"
+                [ngClass]="getAccessLevelBadgeClass(app.accessLevel)">
+                {{ app.accessLevel | uppercase }}
+              </span>
+              <span class="text-xs text-slate-600">Authorized {{ formatDate(app.authorizedAt) }}</span>
+            </div>
+          </div>
+        </div>
+        <ui-button variant="secondary" size="sm" (click)="revokeAppAccess(app.id)" icon="pi-trash">
+          Revoke
+        </ui-button>
+      </div>
+      }
+    </div>
+    }
+    }
+  </section>
+
+  <!-- Access Activity Log Section -->
+  <section class="rounded-[1.25rem] bg-white p-6">
+    <div class="mb-4">
+      <h2 class="text-lg font-semibold text-slate-900">Access Activity</h2>
+      <p class="text-sm text-slate-600 mt-1">Track when and where your data was accessed</p>
+    </div>
+
+    @if (isLoadingAccessLogs()) {
+    <div class="text-center py-8">
+      <i class="pi pi-spin pi-spinner text-2xl text-slate-400 block mb-2"></i>
+      <p class="text-sm text-slate-500">Loading access logs...</p>
+    </div>
+    } @else {
+    @if (accessLogs().length === 0) {
+    <div class="text-center py-8">
+      <i class="pi pi-inbox text-4xl text-slate-300 block mb-3"></i>
+      <p class="text-sm font-medium text-slate-900">No access activity</p>
+      <p class="text-xs text-slate-500">Activity will be logged when your data is accessed</p>
+    </div>
+    } @else {
+    <ui-table [data]="accessLogs()" [paginate]="true" [pageSize]="pageSize()"
+      emptyTitle="No access activity"
+      emptyDescription="Activity will be logged when your data is accessed">
+      <ng-template uiTableHeader>
+        <th class="px-4 py-3 text-left text-xs font-semibold text-slate-700">Timestamp</th>
+        <th class="px-4 py-3 text-left text-xs font-semibold text-slate-700">Application</th>
+        <th class="px-4 py-3 text-left text-xs font-semibold text-slate-700">Access Type</th>
+        <th class="px-4 py-3 text-left text-xs font-semibold text-slate-700">IP Address</th>
+        <th class="px-4 py-3 text-left text-xs font-semibold text-slate-700">Status</th>
+      </ng-template>
+
+      <ng-template uiTableRow let-log>
+        <td class="px-4 py-3 text-xs text-slate-600">{{ formatDate(log.timestamp) }}</td>
+        <td class="px-4 py-3 text-xs font-medium text-slate-900">{{ log.applicationName }}</td>
+        <td class="px-4 py-3">
+          <span class="inline-block px-2.5 py-1 rounded-md text-xs font-medium"
+            [ngClass]="getAccessLevelBadgeClass(log.accessType)">
+            {{ log.accessType | uppercase }}
+          </span>
+        </td>
+        <td class="px-4 py-3 text-xs text-slate-600 font-mono">{{ log.ipAddress }}</td>
+        <td class="px-4 py-3">
+          <span class="inline-block px-2.5 py-1 rounded-md text-xs font-medium"
+            [ngClass]="getStatusBadgeClass(log.status)">
+            {{ log.status | uppercase }}
+          </span>
+        </td>
+      </ng-template>
+    </ui-table>
+    }
+    }
+  </section>
+
+  <!-- Data Deletion Section -->
+  <ui-alert type="danger" size="compact" badge="Danger Zone" icon="pi-exclamation-triangle" title="Delete All Data"
+    description="Permanently delete all your personal data from our systems. This action is irreversible and cannot be undone."
+    actionLabel="Delete Data" actionIcon="pi-trash" (actionClicked)="requestDataDeletion()"
+    [attr.data-loading]="isDeletingData()">
+  </ui-alert>
+</div>

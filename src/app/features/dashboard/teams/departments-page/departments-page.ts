@@ -24,6 +24,7 @@ import {
 } from '@core/models/team-management.models';
 import { PageHeader } from '@shared/ui/page-header/page-header';
 import { UiButton } from '@shared/ui/ui-button/ui-button';
+import { UiTabs, UiTabItem } from '@shared/ui/ui-tabs/ui-tabs';
 import { SelectOption } from '@shared/ui/ui-select/ui-select';
 import { ToastService } from '@shared/ui/ui-toast/toast';
 import { AddDepartmentModalComponent } from './components/add-department-modal/add-department-modal';
@@ -35,7 +36,7 @@ type DepartmentSortMode = 'name' | 'members' | 'projects';
 @Component({
   selector: 'app-departments-page',
   standalone: true,
-  imports: [CommonModule, PageHeader, UiButton, AddDepartmentModalComponent, AddMemberModalComponent],
+  imports: [CommonModule, PageHeader, UiButton, UiTabs, AddDepartmentModalComponent, AddMemberModalComponent],
   templateUrl: './departments-page.html',
   styleUrl: './departments-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -57,6 +58,10 @@ export class DepartmentsPage implements OnInit {
   );
   readonly projectOptions = signal<SelectOption[]>([]);
   readonly activeMembers = signal<TeamMember[]>([]);
+  readonly viewModeTabs = computed<UiTabItem[]>(() => [
+    { value: 'card', label: 'Card View' },
+    { value: 'table', label: 'Table View' },
+  ]);
   readonly loading = signal(true);
   readonly saving = signal(false);
   readonly membersLoading = signal(false);
@@ -186,6 +191,10 @@ export class DepartmentsPage implements OnInit {
 
   setViewMode(mode: DepartmentViewMode): void {
     this.viewMode.set(mode);
+  }
+
+  onViewModeChange(value: string): void {
+    this.setViewMode(value as DepartmentViewMode);
   }
 
   setSortMode(event: Event): void {

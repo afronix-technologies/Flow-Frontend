@@ -25,7 +25,8 @@
       "Bash(grep -E \"\\\\.\\(ts\\)$\")",
       "Bash(grep -E \"\\\\.\\(ts|html\\)$\")",
       "Bash([ -f \"./src/app/shared/ui/$component/$component.ts\" ])",
-      "Bash(grep -E \"page\\\\.ts$\")"
+      "Bash(grep -E \"page\\\\.ts$\")",
+      "Bash(grep -E \"\\\\.\\(ts|css|html\\)$\")"
     ],
     "additionalDirectories": [
       "C:\\Users\\JohnOssai\\.claude"

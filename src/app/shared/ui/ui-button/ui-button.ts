@@ -19,10 +19,11 @@ export class UiButton {
   disabled = input<boolean>(false);
   loading = input<boolean>(false);
   fullWidth = input<boolean>(false);
+  icon = input<string>();
 
   get classes(): string {
     const baseClasses =
-      'inline-flex gap-2 items-center justify-center rounded-lg cursor-pointer font-medium text-[0.85rem] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed';
+      'inline-flex gap-2 items-center justify-center rounded-lg cursor-pointer font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed';
 
     const sizeClasses = {
       sm: 'px-3 py-1.5 text-xs',
@@ -42,5 +43,14 @@ export class UiButton {
     return `${baseClasses} ${sizeClasses[this.size()]} ${variantClasses[this.variant()]} ${
       this.fullWidth() ? 'w-full' : ''
     }`;
+  }
+
+  getIconClass(): string {
+    const sizeClasses = {
+      sm: 'text-sm',
+      md: 'text-base',
+      lg: 'text-lg',
+    };
+    return sizeClasses[this.size()];
   }
 }
