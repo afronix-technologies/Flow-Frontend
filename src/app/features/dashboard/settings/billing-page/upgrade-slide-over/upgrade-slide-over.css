@@ -1,8 +1,7 @@
-/* Step indicator */
+/* ── Step indicator ──────────────────────────────────────────────── */
 .upgrade-steps {
   display: flex;
   align-items: center;
-  gap: 0;
   margin-bottom: 28px;
 }
 
@@ -62,7 +61,7 @@
 
 .upgrade-step-line.done { background: #10b981; }
 
-/* Plan summary card */
+/* ── Plan card ───────────────────────────────────────────────────── */
 .upgrade-plan-card {
   border: 1.5px solid #dbeafe;
   border-radius: 14px;
@@ -70,7 +69,7 @@
   background: #f0f7ff;
 }
 
-/* Seat +/- button */
+/* ── Seat stepper ────────────────────────────────────────────────── */
 .upgrade-seat-btn {
   width: 32px;
   height: 32px;
@@ -86,7 +85,7 @@
 }
 .upgrade-seat-btn:hover { background: var(--wazi-light-bg-secondary); }
 
-/* Billing cycle toggle */
+/* ── Billing cycle toggle ────────────────────────────────────────── */
 .upgrade-cycle-toggle {
   display: flex;
   border: 1px solid var(--wazi-border-light);
@@ -109,10 +108,7 @@
   transition: background 150ms ease, color 150ms ease;
 }
 
-.upgrade-cycle-btn.active {
-  background: #2563eb;
-  color: #fff;
-}
+.upgrade-cycle-btn.active { background: #2563eb; color: #fff; }
 
 .upgrade-save-badge {
   font-size: 10px;
@@ -128,41 +124,182 @@
   color: #fff;
 }
 
-/* Cost summary box */
+/* ── Summary box ─────────────────────────────────────────────────── */
 .upgrade-summary {
   border: 1px solid var(--wazi-border-light);
   border-radius: 12px;
   padding: 14px 16px;
   background: var(--wazi-light-bg-secondary);
-  space-y: 8px;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-/* Trust bar */
-.upgrade-trust-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  background: #f8fafc;
-  border: 1px solid var(--wazi-border-light);
-  border-radius: 10px;
-  padding: 10px 14px;
+/* ── Payment method grid ─────────────────────────────────────────── */
+.upgrade-method-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
 }
 
-.upgrade-trust-item {
+.upgrade-method-btn {
+  position: relative;
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 10px 12px;
+  border: 1.5px solid var(--wazi-border-light);
+  border-radius: 12px;
+  background: var(--wazi-light-bg);
+  cursor: pointer;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+  text-align: center;
+}
+
+.upgrade-method-btn:hover {
+  border-color: #93c5fd;
+  background: #f8fbff;
+}
+
+.upgrade-method-btn.active {
+  border-color: #2563eb;
+  background: #eff6ff;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.upgrade-method-icons {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.upgrade-method-logo {
+  width: 28px;
+  height: 18px;
+}
+
+.upgrade-method-logo.visa {
+  fill: #1a1f71;
+}
+
+.upgrade-method-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--wazi-text-light);
+  line-height: 1.2;
+}
+
+.upgrade-method-btn.active .upgrade-method-label {
+  color: #2563eb;
+  font-weight: 600;
+}
+
+/* Flutterwave / Paystack info button */
+.upgrade-method-info {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  border-radius: 50%;
+  font-size: 12px;
+  transition: color 150ms ease;
+}
+
+.upgrade-method-info:hover { color: #2563eb; }
+
+/* ── Local payment notice ────────────────────────────────────────── */
+.upgrade-local-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+/* ── Local payment redirect placeholder ─────────────────────────── */
+.upgrade-local-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 28px 20px;
+  border: 1.5px dashed var(--wazi-border-light);
+  border-radius: 12px;
+  background: var(--wazi-light-bg-secondary);
+  text-align: center;
+}
+
+/* ── Trust pills (replaces trust bar) ───────────────────────────── */
+.upgrade-trust-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.upgrade-trust-pill {
+  display: inline-flex;
   align-items: center;
   gap: 5px;
   font-size: 11px;
   font-weight: 500;
   color: #475569;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  padding: 4px 10px;
 }
 
-.upgrade-trust-item i { font-size: 12px; color: #2563eb; }
+.upgrade-trust-pill i {
+  font-size: 11px;
+  color: #2563eb;
+}
 
-/* Form fields */
+/* ── Card SVG logos inside input ─────────────────────────────────── */
+.upgrade-card-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.upgrade-card-input-wrap .upgrade-input { padding-right: 68px; }
+
+.upgrade-card-logos {
+  position: absolute;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.upgrade-card-svg {
+  width: 24px;
+  height: 16px;
+}
+
+.upgrade-card-svg.visa { fill: #1a1f71; }
+
+.upgrade-cvc-hint {
+  position: absolute;
+  right: 10px;
+  font-size: 14px;
+  color: var(--wazi-text-lighter);
+  cursor: help;
+}
+
+/* ── Form fields ─────────────────────────────────────────────────── */
 .upgrade-field { display: flex; flex-direction: column; gap: 6px; }
 
 .upgrade-label {
@@ -200,43 +337,7 @@
   margin-top: 2px;
 }
 
-/* Card number input row */
-.upgrade-card-input-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.upgrade-card-input-wrap .upgrade-input { padding-right: 80px; }
-
-.upgrade-card-icons {
-  position: absolute;
-  right: 10px;
-  display: flex;
-  gap: 4px;
-}
-
-.upgrade-card-brand {
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.5px;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: #1a1f71;
-  color: #fff;
-}
-
-.upgrade-card-brand.mc { background: #eb001b; }
-
-.upgrade-cvc-hint {
-  position: absolute;
-  right: 10px;
-  font-size: 14px;
-  color: var(--wazi-text-lighter);
-  cursor: help;
-}
-
-/* Review card */
+/* ── Review card ─────────────────────────────────────────────────── */
 .upgrade-review-card {
   border: 1px solid var(--wazi-border-light);
   border-radius: 14px;

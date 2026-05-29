@@ -33,6 +33,8 @@ export class UpgradeSlideOver implements OnChanges {
   step = signal<Step>('confirm');
   submitting = signal(false);
   complete = signal(false);
+  paymentMethod = signal<'card' | 'flutterwave' | 'paystack'>('card');
+  showLocalPayInfo = signal(false);
 
   readonly steps: Step[] = ['confirm', 'payment', 'review'];
 
@@ -62,6 +64,8 @@ export class UpgradeSlideOver implements OnChanges {
       this.step.set('confirm');
       this.complete.set(false);
       this.submitting.set(false);
+      this.paymentMethod.set('card');
+      this.showLocalPayInfo.set(false);
       this.seats.set(this.currentSeatCount || 1);
       this.billingForm.reset({ cycle: 'monthly' });
     }
@@ -95,6 +99,7 @@ export class UpgradeSlideOver implements OnChanges {
   next(): void {
     if (this.step() === 'confirm') { this.step.set('payment'); return; }
     if (this.step() === 'payment') {
+      if (this.paymentMethod() !== 'card') { this.step.set('review'); return; }
       const payFields = ['cardName', 'cardNumber', 'cardExpiry', 'cardCvc', 'addressLine', 'city', 'country'];
       payFields.forEach(k => this.billingForm.get(k)?.markAsTouched());
       if (payFields.some(k => this.billingForm.get(k)?.invalid)) return;
@@ -146,7 +151,15 @@ export class UpgradeSlideOver implements OnChanges {
     this.billingForm.get('cardExpiry')?.markAsDirty();
   }
 
+  isLocalPayment = computed(() => this.paymentMethod() !== 'card');
+
+  paymentMethodLabel = computed(() => {
+    const m: Record<string, string> = { card: 'Credit / Debit Card', flutterwave: 'Flutterwave', paystack: 'Paystack' };
+    return m[this.paymentMethod()] ?? '';
+  });
+
   maskedCard(): string {
+    if (this.isLocalPayment()) return this.paymentMethodLabel();
     const raw = (this.billingForm.get('cardNumber')?.value ?? '').replace(/\s/g, '');
     return raw.length >= 4 ? `•••• •••• •••• ${raw.slice(-4)}` : '•••• •••• •••• ••••';
   }
@@ -159,13 +172,14 @@ function cardNumberValidator(ctrl: AbstractControl) {
 }
 
 function expiryValidator(ctrl: AbstractControl) {
-  const val = (ctrl.value ?? '').replace(/\s/g, '');
+  const val = (ctrl.value ?? '').replace(/[\s/]/g, '');
   if (!val) return null;
-  const match = val.match(/^(\d{2})\/(\d{2})$/);
-  if (!match) return { expiry: true };
-  const [, mm, yy] = match;
-  const month = parseInt(mm, 10);
+  if (!/^\d{4}$/.test(val)) return { expiry: true };
+  const month = parseInt(val.slice(0, 2), 10);
+  const year  = 2000 + parseInt(val.slice(2, 4), 10);
   if (month < 1 || month > 12) return { expiry: true };
-  const exp = new Date(2000 + parseInt(yy, 10), month - 1, 1);
-  return exp >= new Date() ? null : { expiry: true };
+  const now = new Date();
+  // Valid if the card expires this month or later
+  return (year > now.getFullYear()) || (year === now.getFullYear() && month >= now.getMonth() + 1)
+    ? null : { expiry: true };
 }

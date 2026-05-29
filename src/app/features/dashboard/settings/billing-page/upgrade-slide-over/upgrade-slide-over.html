@@ -36,17 +36,14 @@
         }
       </div>
 
-      <!-- ── Step 1: Confirm plan ───────────────────────────────────── -->
+      <!-- ── Step 1: Confirm plan ─────────────────────────────────── -->
       @if (step() === 'confirm') {
         <div class="space-y-6">
           <div>
-            <h3 class="text-base font-semibold mb-1" style="color: var(--wazi-text-dark);">
-              Upgrading to {{ plan?.name }}
-            </h3>
+            <h3 class="text-base font-semibold mb-1" style="color: var(--wazi-text-dark);">Upgrading to {{ plan?.name }}</h3>
             <p class="text-sm" style="color: var(--wazi-text-light);">{{ plan?.tagline }}</p>
           </div>
 
-          <!-- Plan card -->
           <div class="upgrade-plan-card">
             <div class="flex items-start justify-between gap-4">
               <div class="space-y-1">
@@ -70,7 +67,6 @@
             </ul>
           </div>
 
-          <!-- Seat count -->
           <div class="space-y-2">
             <label class="text-xs font-semibold uppercase tracking-wide" style="color: var(--wazi-text-lighter);">Number of seats</label>
             <div class="flex items-center gap-3">
@@ -88,7 +84,6 @@
             </div>
           </div>
 
-          <!-- Billing cycle toggle -->
           @if ((plan?.annualDiscount ?? 0) > 0) {
             <div class="space-y-2">
               <label class="text-xs font-semibold uppercase tracking-wide" style="color: var(--wazi-text-lighter);">Billing cycle</label>
@@ -107,7 +102,6 @@
             </div>
           }
 
-          <!-- Cost summary -->
           <div class="upgrade-summary">
             <div class="flex items-center justify-between text-sm">
               <span style="color: var(--wazi-text-light);">{{ seats() }} seat{{ seats() > 1 ? 's' : '' }} × ${{ plan?.pricePerSeat }}/mo</span>
@@ -134,131 +128,203 @@
         </div>
       }
 
-      <!-- ── Step 2: Payment ────────────────────────────────────────── -->
+      <!-- ── Step 2: Payment ──────────────────────────────────────── -->
       @if (step() === 'payment') {
         <form [formGroup]="billingForm" class="space-y-5" (ngSubmit)="next()">
           <div>
             <h3 class="text-base font-semibold mb-1" style="color: var(--wazi-text-dark);">Payment details</h3>
-            <p class="text-sm" style="color: var(--wazi-text-light);">Your payment is encrypted and never stored on our servers.</p>
+            <p class="text-sm" style="color: var(--wazi-text-light);">Choose how you'd like to pay.</p>
           </div>
 
-          <!-- Security trust bar -->
-          <div class="upgrade-trust-bar">
-            <span class="upgrade-trust-item"><i class="pi pi-lock"></i> 256-bit TLS encryption</span>
-            <span class="upgrade-trust-item"><i class="pi pi-shield"></i> PCI DSS Level 1</span>
-            <span class="upgrade-trust-item"><i class="pi pi-eye-slash"></i> Card data never stored</span>
-          </div>
+          <!-- Payment method selector -->
+          <div class="space-y-2">
+            <label class="text-xs font-semibold uppercase tracking-wide" style="color: var(--wazi-text-lighter);">Payment method</label>
+            <div class="upgrade-method-grid">
 
-          <!-- Card number -->
-          <div class="upgrade-field">
-            <label class="upgrade-label">Card number</label>
-            <div class="upgrade-card-input-wrap">
-              <input
-                type="text"
-                inputmode="numeric"
-                autocomplete="cc-number"
-                placeholder="1234 5678 9012 3456"
-                maxlength="19"
-                class="upgrade-input"
-                [class.error]="billingForm.get('cardNumber')?.touched && billingForm.get('cardNumber')?.invalid"
-                (input)="formatCardInput($event)"
-                (blur)="billingForm.get('cardNumber')?.markAsTouched()"
-              />
-              <div class="upgrade-card-icons">
-                <span class="upgrade-card-brand">VISA</span>
-                <span class="upgrade-card-brand mc">MC</span>
-              </div>
+              <!-- Card -->
+              <button type="button" class="upgrade-method-btn" [class.active]="paymentMethod() === 'card'"
+                (click)="paymentMethod.set('card')">
+                <div class="upgrade-method-icons">
+                  <!-- Visa SVG -->
+                  <svg viewBox="0 0 24 24" class="upgrade-method-logo visa" xmlns="http://www.w3.org/2000/svg" aria-label="Visa">
+                    <path d="M9.112 8.262L5.97 15.758H3.92L2.374 9.775c-.094-.368-.175-.503-.461-.658C1.447 8.864.677 8.627 0 8.479l.046-.217h3.3a.904.904 0 01.894.764l.817 4.338 2.018-5.102zm8.033 5.049c.008-1.979-2.736-2.088-2.717-2.972.006-.269.262-.555.822-.628a3.66 3.66 0 011.913.336l.34-1.59a5.207 5.207 0 00-1.814-.333c-1.917 0-3.266 1.02-3.278 2.479-.012 1.079.963 1.68 1.698 2.04.756.367 1.01.603 1.006.931-.005.504-.602.725-1.16.734-.975.015-1.54-.263-1.992-.473l-.351 1.642c.453.208 1.289.39 2.156.398 2.037 0 3.37-1.006 3.377-2.564m5.061 2.447H24l-1.565-7.496h-1.656a.883.883 0 00-.826.55l-2.909 6.946h2.036l.405-1.12h2.488zm-2.163-2.656l1.02-2.815.588 2.815zm-8.16-4.84l-1.603 7.496H8.34l1.605-7.496z"/>
+                  </svg>
+                  <!-- Mastercard SVG -->
+                  <svg viewBox="0 0 24 24" class="upgrade-method-logo mc" xmlns="http://www.w3.org/2000/svg" aria-label="Mastercard">
+                    <circle cx="8" cy="12" r="7" fill="#EB001B"/>
+                    <circle cx="16" cy="12" r="7" fill="#F79E1B" opacity="0.9"/>
+                    <path d="M12 6.174c-.096.075-.189.15-.28.231C10.156 7.764 9.169 9.765 9.169 12c0 2.236.987 4.236 2.551 5.595.09.08.185.158.28.232.096-.074.189-.152.28-.232 1.563-1.359 2.551-3.359 2.551-5.595 0-2.235-.987-4.236-2.551-5.595-.09-.08-.184-.156-.28-.231z" fill="#FF5F00"/>
+                  </svg>
+                </div>
+                <span class="upgrade-method-label">Credit / Debit Card</span>
+              </button>
+
+              <!-- Flutterwave -->
+              <button type="button" class="upgrade-method-btn" [class.active]="paymentMethod() === 'flutterwave'"
+                (click)="paymentMethod.set('flutterwave')">
+                <div class="upgrade-method-fw-logo">
+                  <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6">
+                    <rect width="40" height="40" rx="8" fill="#F5A623"/>
+                    <path d="M10 20c0-5.523 4.477-10 10-10s10 4.477 10 10-4.477 10-10 10S10 25.523 10 20z" fill="#F5A623"/>
+                    <path d="M14 17h12M14 20h8M14 23h10" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <span class="upgrade-method-label">Flutterwave</span>
+                <button type="button" class="upgrade-method-info" (click)="$event.stopPropagation(); showLocalPayInfo.set(!showLocalPayInfo())" title="How billing works">
+                  <i class="pi pi-info-circle"></i>
+                </button>
+              </button>
+
+              <!-- Paystack -->
+              <button type="button" class="upgrade-method-btn" [class.active]="paymentMethod() === 'paystack'"
+                (click)="paymentMethod.set('paystack')">
+                <div class="upgrade-method-ps-logo">
+                  <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6">
+                    <rect width="40" height="40" rx="8" fill="#00C3F7"/>
+                    <path d="M20 10c-5.523 0-10 4.477-10 10s4.477 10 10 10 10-4.477 10-10S25.523 10 20 10zm0 3a7 7 0 110 14A7 7 0 0120 13z" fill="#fff" opacity="0.3"/>
+                    <path d="M16 20h8M20 16v8" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <span class="upgrade-method-label">Paystack</span>
+                <button type="button" class="upgrade-method-info" (click)="$event.stopPropagation(); showLocalPayInfo.set(!showLocalPayInfo())" title="How billing works">
+                  <i class="pi pi-info-circle"></i>
+                </button>
+              </button>
+
             </div>
-            @if (fieldError('cardNumber')) {
-              <p class="upgrade-field-error">{{ fieldError('cardNumber') }}</p>
+
+            <!-- Local payment notice -->
+            @if (showLocalPayInfo()) {
+              <div class="upgrade-local-notice">
+                <div class="upgrade-local-notice-icon">
+                  <i class="pi pi-info-circle text-amber-500 text-base"></i>
+                </div>
+                <div class="space-y-1">
+                  <p class="text-sm font-semibold" style="color: var(--wazi-text-dark);">Manual billing applies</p>
+                  <p class="text-xs leading-relaxed" style="color: var(--wazi-text-light);">
+                    {{ paymentMethod() === 'flutterwave' ? 'Flutterwave' : 'Paystack' }} payments are processed manually.
+                    We'll send you a reminder <strong>7 days before</strong> your plan renews. If payment isn't received by the renewal date, your plan will automatically revert to <strong>Free</strong>.
+                  </p>
+                </div>
+                <button type="button" class="ml-auto flex-shrink-0 text-slate-400 hover:text-slate-600 self-start" (click)="showLocalPayInfo.set(false)">
+                  <i class="pi pi-times text-xs"></i>
+                </button>
+              </div>
             }
           </div>
 
-          <!-- Expiry + CVC -->
-          <div class="grid grid-cols-2 gap-4">
-            <div class="upgrade-field">
-              <label class="upgrade-label">Expiry date</label>
-              <input
-                type="text"
-                inputmode="numeric"
-                autocomplete="cc-exp"
-                placeholder="MM / YY"
-                maxlength="7"
-                class="upgrade-input"
-                [class.error]="billingForm.get('cardExpiry')?.touched && billingForm.get('cardExpiry')?.invalid"
-                (input)="formatExpiry($event)"
-                (blur)="billingForm.get('cardExpiry')?.markAsTouched()"
-              />
-              @if (fieldError('cardExpiry')) {
-                <p class="upgrade-field-error">{{ fieldError('cardExpiry') }}</p>
-              }
+          <!-- Card fields — only shown when card method is selected -->
+          @if (paymentMethod() === 'card') {
+
+            <!-- Trust indicators -->
+            <div class="upgrade-trust-row">
+              <span class="upgrade-trust-pill">
+                <i class="pi pi-lock"></i> 256-bit TLS
+              </span>
+              <span class="upgrade-trust-pill">
+                <i class="pi pi-shield"></i> PCI DSS Level 1
+              </span>
+              <span class="upgrade-trust-pill">
+                <i class="pi pi-eye-slash"></i> Card not stored
+              </span>
             </div>
+
             <div class="upgrade-field">
-              <label class="upgrade-label">CVC / CVV</label>
+              <label class="upgrade-label">Card number</label>
               <div class="upgrade-card-input-wrap">
                 <input
                   type="text"
                   inputmode="numeric"
-                  autocomplete="cc-csc"
-                  placeholder="•••"
-                  maxlength="4"
+                  autocomplete="cc-number"
+                  placeholder="1234 5678 9012 3456"
+                  maxlength="19"
                   class="upgrade-input"
-                  [class.error]="billingForm.get('cardCvc')?.touched && billingForm.get('cardCvc')?.invalid"
-                  formControlName="cardCvc"
-                  (blur)="billingForm.get('cardCvc')?.markAsTouched()"
+                  [class.error]="billingForm.get('cardNumber')?.touched && billingForm.get('cardNumber')?.invalid"
+                  (input)="formatCardInput($event)"
+                  (blur)="billingForm.get('cardNumber')?.markAsTouched()"
                 />
-                <i class="pi pi-question-circle upgrade-cvc-hint" title="3 digits on the back of your card"></i>
+                <div class="upgrade-card-logos">
+                  <svg viewBox="0 0 24 24" class="upgrade-card-svg visa" xmlns="http://www.w3.org/2000/svg" aria-label="Visa">
+                    <path d="M9.112 8.262L5.97 15.758H3.92L2.374 9.775c-.094-.368-.175-.503-.461-.658C1.447 8.864.677 8.627 0 8.479l.046-.217h3.3a.904.904 0 01.894.764l.817 4.338 2.018-5.102zm8.033 5.049c.008-1.979-2.736-2.088-2.717-2.972.006-.269.262-.555.822-.628a3.66 3.66 0 011.913.336l.34-1.59a5.207 5.207 0 00-1.814-.333c-1.917 0-3.266 1.02-3.278 2.479-.012 1.079.963 1.68 1.698 2.04.756.367 1.01.603 1.006.931-.005.504-.602.725-1.16.734-.975.015-1.54-.263-1.992-.473l-.351 1.642c.453.208 1.289.39 2.156.398 2.037 0 3.37-1.006 3.377-2.564m5.061 2.447H24l-1.565-7.496h-1.656a.883.883 0 00-.826.55l-2.909 6.946h2.036l.405-1.12h2.488zm-2.163-2.656l1.02-2.815.588 2.815zm-8.16-4.84l-1.603 7.496H8.34l1.605-7.496z"/>
+                  </svg>
+                  <svg viewBox="0 0 24 24" class="upgrade-card-svg" xmlns="http://www.w3.org/2000/svg" aria-label="Mastercard">
+                    <circle cx="8" cy="12" r="7" fill="#EB001B"/>
+                    <circle cx="16" cy="12" r="7" fill="#F79E1B" opacity="0.9"/>
+                    <path d="M12 6.174c-.096.075-.189.15-.28.231C10.156 7.764 9.169 9.765 9.169 12c0 2.236.987 4.236 2.551 5.595.09.08.185.158.28.232.096-.074.189-.152.28-.232 1.563-1.359 2.551-3.359 2.551-5.595 0-2.235-.987-4.236-2.551-5.595-.09-.08-.184-.156-.28-.231z" fill="#FF5F00"/>
+                  </svg>
+                </div>
               </div>
-              @if (fieldError('cardCvc')) {
-                <p class="upgrade-field-error">{{ fieldError('cardCvc') }}</p>
+              @if (fieldError('cardNumber')) {
+                <p class="upgrade-field-error">{{ fieldError('cardNumber') }}</p>
               }
-            </div>
-          </div>
-
-          <!-- Cardholder name -->
-          <div class="upgrade-field">
-            <label class="upgrade-label">Cardholder name</label>
-            <input
-              type="text"
-              autocomplete="cc-name"
-              placeholder="Name as it appears on card"
-              class="upgrade-input"
-              [class.error]="billingForm.get('cardName')?.touched && billingForm.get('cardName')?.invalid"
-              formControlName="cardName"
-            />
-            @if (fieldError('cardName')) {
-              <p class="upgrade-field-error">{{ fieldError('cardName') }}</p>
-            }
-          </div>
-
-          <div class="border-t border-slate-100 pt-4 space-y-4">
-            <p class="text-xs font-semibold uppercase tracking-wide" style="color: var(--wazi-text-lighter);">Billing address</p>
-
-            <div class="upgrade-field">
-              <label class="upgrade-label">Address</label>
-              <input type="text" autocomplete="street-address" placeholder="123 Main Street" class="upgrade-input"
-                [class.error]="billingForm.get('addressLine')?.touched && billingForm.get('addressLine')?.invalid"
-                formControlName="addressLine" />
-              @if (fieldError('addressLine')) { <p class="upgrade-field-error">{{ fieldError('addressLine') }}</p> }
             </div>
 
             <div class="grid grid-cols-2 gap-4">
               <div class="upgrade-field">
-                <label class="upgrade-label">City</label>
-                <input type="text" autocomplete="address-level2" placeholder="Lagos" class="upgrade-input"
-                  [class.error]="billingForm.get('city')?.touched && billingForm.get('city')?.invalid"
-                  formControlName="city" />
-                @if (fieldError('city')) { <p class="upgrade-field-error">{{ fieldError('city') }}</p> }
+                <label class="upgrade-label">Expiry date</label>
+                <input type="text" inputmode="numeric" autocomplete="cc-exp" placeholder="MM / YY" maxlength="7"
+                  class="upgrade-input"
+                  [class.error]="billingForm.get('cardExpiry')?.touched && billingForm.get('cardExpiry')?.invalid"
+                  (input)="formatExpiry($event)" (blur)="billingForm.get('cardExpiry')?.markAsTouched()" />
+                @if (fieldError('cardExpiry')) { <p class="upgrade-field-error">{{ fieldError('cardExpiry') }}</p> }
               </div>
               <div class="upgrade-field">
-                <label class="upgrade-label">Country</label>
-                <input type="text" autocomplete="country-name" placeholder="Nigeria" class="upgrade-input"
-                  [class.error]="billingForm.get('country')?.touched && billingForm.get('country')?.invalid"
-                  formControlName="country" />
-                @if (fieldError('country')) { <p class="upgrade-field-error">{{ fieldError('country') }}</p> }
+                <label class="upgrade-label">CVC / CVV</label>
+                <div class="upgrade-card-input-wrap">
+                  <input type="text" inputmode="numeric" autocomplete="cc-csc" placeholder="•••" maxlength="4"
+                    class="upgrade-input"
+                    [class.error]="billingForm.get('cardCvc')?.touched && billingForm.get('cardCvc')?.invalid"
+                    formControlName="cardCvc" (blur)="billingForm.get('cardCvc')?.markAsTouched()" />
+                  <i class="pi pi-question-circle upgrade-cvc-hint" title="3-4 digits on the back of your card"></i>
+                </div>
+                @if (fieldError('cardCvc')) { <p class="upgrade-field-error">{{ fieldError('cardCvc') }}</p> }
               </div>
             </div>
-          </div>
+
+            <div class="upgrade-field">
+              <label class="upgrade-label">Cardholder name</label>
+              <input type="text" autocomplete="cc-name" placeholder="Name as it appears on card" class="upgrade-input"
+                [class.error]="billingForm.get('cardName')?.touched && billingForm.get('cardName')?.invalid"
+                formControlName="cardName" />
+              @if (fieldError('cardName')) { <p class="upgrade-field-error">{{ fieldError('cardName') }}</p> }
+            </div>
+
+            <div class="border-t border-slate-100 pt-4 space-y-4">
+              <p class="text-xs font-semibold uppercase tracking-wide" style="color: var(--wazi-text-lighter);">Billing address</p>
+              <div class="upgrade-field">
+                <label class="upgrade-label">Address</label>
+                <input type="text" autocomplete="street-address" placeholder="123 Main Street" class="upgrade-input"
+                  [class.error]="billingForm.get('addressLine')?.touched && billingForm.get('addressLine')?.invalid"
+                  formControlName="addressLine" />
+                @if (fieldError('addressLine')) { <p class="upgrade-field-error">{{ fieldError('addressLine') }}</p> }
+              </div>
+              <div class="grid grid-cols-2 gap-4">
+                <div class="upgrade-field">
+                  <label class="upgrade-label">City</label>
+                  <input type="text" autocomplete="address-level2" placeholder="Lagos" class="upgrade-input"
+                    [class.error]="billingForm.get('city')?.touched && billingForm.get('city')?.invalid"
+                    formControlName="city" />
+                  @if (fieldError('city')) { <p class="upgrade-field-error">{{ fieldError('city') }}</p> }
+                </div>
+                <div class="upgrade-field">
+                  <label class="upgrade-label">Country</label>
+                  <input type="text" autocomplete="country-name" placeholder="Nigeria" class="upgrade-input"
+                    [class.error]="billingForm.get('country')?.touched && billingForm.get('country')?.invalid"
+                    formControlName="country" />
+                  @if (fieldError('country')) { <p class="upgrade-field-error">{{ fieldError('country') }}</p> }
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- Local payment placeholder -->
+          @if (paymentMethod() !== 'card') {
+            <div class="upgrade-local-placeholder">
+              <i class="pi pi-external-link text-2xl" style="color: var(--wazi-text-lighter);"></i>
+              <p class="text-sm font-medium" style="color: var(--wazi-text-dark);">Continue with {{ paymentMethodLabel() }}</p>
+              <p class="text-xs" style="color: var(--wazi-text-light);">You'll be redirected to complete payment after reviewing your order.</p>
+            </div>
+          }
 
           <div class="flex gap-3">
             <ui-button type="button" variant="outline" size="md" (click)="back()">Back</ui-button>
@@ -269,7 +335,7 @@
         </form>
       }
 
-      <!-- ── Step 3: Review & confirm ───────────────────────────────── -->
+      <!-- ── Step 3: Review & confirm ─────────────────────────────── -->
       @if (step() === 'review') {
         <div class="space-y-6">
           <div>
@@ -278,7 +344,6 @@
           </div>
 
           <div class="upgrade-review-card space-y-4">
-            <!-- Plan row -->
             <div class="upgrade-review-row">
               <span class="upgrade-review-label">Plan</span>
               <span class="upgrade-review-value">{{ plan?.name }}</span>
@@ -292,8 +357,8 @@
               <span class="upgrade-review-value capitalize">{{ cycle }}</span>
             </div>
             <div class="upgrade-review-row">
-              <span class="upgrade-review-label">Payment card</span>
-              <span class="upgrade-review-value font-mono text-sm">{{ maskedCard() }}</span>
+              <span class="upgrade-review-label">Payment via</span>
+              <span class="upgrade-review-value">{{ maskedCard() }}</span>
             </div>
             <div class="border-t border-slate-100"></div>
             <div class="upgrade-review-row">
@@ -305,18 +370,19 @@
             </div>
           </div>
 
-          <!-- Legal notice -->
-          <p class="text-xs leading-relaxed" style="color: var(--wazi-text-lighter);">
-            By confirming, you authorise Flow to charge your card for the amount above on a recurring basis until cancelled.
-            Charges appear as <strong>AFRONIX FLOW</strong> on your statement. You can cancel anytime from billing settings.
-          </p>
-
-          <!-- Security reassurance -->
-          <div class="upgrade-trust-bar">
-            <span class="upgrade-trust-item"><i class="pi pi-lock"></i> Encrypted payment</span>
-            <span class="upgrade-trust-item"><i class="pi pi-refresh"></i> Cancel anytime</span>
-            <span class="upgrade-trust-item"><i class="pi pi-file"></i> Invoice emailed</span>
-          </div>
+          @if (isLocalPayment()) {
+            <div class="upgrade-local-notice">
+              <i class="pi pi-info-circle text-amber-500 text-base flex-shrink-0 mt-0.5"></i>
+              <p class="text-xs leading-relaxed" style="color: var(--wazi-text-light);">
+                We'll remind you <strong>7 days before</strong> your renewal date. If payment isn't received, your plan reverts to <strong>Free</strong> automatically.
+              </p>
+            </div>
+          } @else {
+            <p class="text-xs leading-relaxed" style="color: var(--wazi-text-lighter);">
+              By confirming, you authorise Flow to charge your card on a recurring basis until cancelled.
+              Charges appear as <strong>AFRONIX FLOW</strong>. You can cancel anytime from billing settings.
+            </p>
+          }
 
           <div class="flex gap-3">
             <ui-button variant="outline" size="md" (click)="back()">Back</ui-button>
@@ -324,7 +390,7 @@
               @if (submitting()) {
                 <i class="pi pi-spin pi-spinner text-sm"></i> Processing…
               } @else {
-                <i class="pi pi-shield text-sm"></i> Confirm & Pay
+                <i class="pi pi-lock text-sm"></i> Confirm & Pay
               }
             </ui-button>
           </div>

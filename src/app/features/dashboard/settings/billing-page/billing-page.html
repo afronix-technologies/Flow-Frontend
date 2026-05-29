@@ -8,6 +8,14 @@
   </div>
 }
 
+<app-upgrade-slide-over
+  [open]="upgradeOpen()"
+  [plan]="upgradePlan()"
+  [currentSeatCount]="sub()?.seatCount ?? 1"
+  (closeRequest)="upgradeOpen.set(false)"
+  (upgradeConfirmed)="onUpgradeConfirmed()">
+</app-upgrade-slide-over>
+
 @if (!loading() && sub(); as s) {
   <div class="mt-4 space-y-5">
 
@@ -101,11 +109,11 @@
                     <ui-icon name="pi-envelope" size="xs" /> Contact Sales
                   </ui-button>
                 } @else if (isPlanBelow(plan.name, s.planName)) {
-                  <ui-button variant="ghost" size="sm">
+                  <ui-button variant="ghost" size="sm" (click)="openUpgrade(plan)">
                     Downgrade
                   </ui-button>
                 } @else {
-                  <ui-button variant="primary" size="sm">
+                  <ui-button variant="primary" size="sm" (click)="openUpgrade(plan)">
                     Upgrade
                   </ui-button>
                 }
@@ -208,3 +216,11 @@
 
   </div>
 }
+
+<app-upgrade-slide-over
+  [open]="upgradeOpen()"
+  [plan]="upgradePlan()"
+  [currentSeatCount]="sub()?.seatCount ?? 1"
+  (closeRequest)="upgradeOpen.set(false)"
+  (upgradeConfirmed)="onUpgradeConfirmed()">
+</app-upgrade-slide-over>

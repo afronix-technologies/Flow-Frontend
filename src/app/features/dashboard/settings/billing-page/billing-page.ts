@@ -30,6 +30,9 @@ export class BillingPage implements OnInit {
   allPlans    = signal<BillingPlan[]>([]);
   showPlans   = signal(false);
 
+  upgradeOpen = signal(false);
+  upgradePlan = signal<BillingPlan | null>(null);
+
   seatPct = computed(() => {
     const s = this.sub();
     if (!s || !s.seatLimit) return 100;
@@ -83,6 +86,18 @@ export class BillingPage implements OnInit {
       'workforce':          'Workforce Management',
     };
     return map[key] ?? key;
+  }
+
+  openUpgrade(plan: BillingPlan): void {
+    this.upgradePlan.set(plan);
+    this.upgradeOpen.set(true);
+    this.showPlans.set(false);
+  }
+
+  onUpgradeConfirmed(): void {
+    const org = this.auth.getCurrentOrganization();
+    if (!org) return;
+    this.billingService.getSubscription(org.id).subscribe(s => this.sub.set(s));
   }
 
   private readonly planRank: Record<string, number> = { Free: 0, Starter: 1, Professional: 2, Enterprise: 3 };
