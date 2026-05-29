@@ -8,17 +8,35 @@
     <ui-button variant="outline" size="sm" routerLink="/dashboard/projects/overview">
       <i slot="start" class="pi pi-arrow-left"></i> Back
     </ui-button>
-    <div class="flex gap-2 flex-wrap">
+
+    <div class="flex gap-2 flex-wrap items-center">
       <ui-button variant="outline" size="sm" [routerLink]="['/dashboard/projects/tasks']" [queryParams]="{ projectId: project()?.id }">
         <i slot="start" class="pi pi-list"></i> Tasks
       </ui-button>
+
       @if (project(); as currentProject) {
         <ui-button variant="outline" size="sm" [routerLink]="['/dashboard/projects', currentProject.id, 'edit']">
           <i slot="start" class="pi pi-pencil"></i> Edit
         </ui-button>
-        <ui-button variant="danger" size="sm" (click)="deleteProject()" [loading]="isDeleting()">
-          <i slot="start" class="pi pi-trash"></i> Delete
-        </ui-button>
+
+        <!-- Fix #11: inline confirm — no window.confirm, warn about task cascade -->
+        @if (pendingDelete()) {
+          <div class="flex items-center gap-2 rounded-lg border px-3 py-1.5" style="border-color: var(--wazi-status-danger); background-color: rgba(239,68,68,0.05);">
+            <p class="text-xs font-semibold" style="color: var(--wazi-status-danger);">
+              Delete "{{ currentProject.name }}" and all its tasks?
+            </p>
+            <ui-button variant="danger" size="sm" (click)="confirmDelete()" [loading]="isDeleting()">
+              Yes, delete
+            </ui-button>
+            <ui-button variant="outline" size="sm" (click)="cancelDelete()">
+              Cancel
+            </ui-button>
+          </div>
+        } @else {
+          <ui-button variant="danger" size="sm" (click)="requestDelete()" [loading]="isDeleting()">
+            <i slot="start" class="pi pi-trash"></i> Delete
+          </ui-button>
+        }
       }
     </div>
   </div>
@@ -33,7 +51,7 @@
             {{ p.projectCode }}
           </span>
           <h1 class="header-primary mt-4">{{ p.name }}</h1>
-          <p class="mt-3 text-base leading-relaxed" style="color: var(--wazi-text-light);">{{ p.description || 'No project description yet.' }}</p>
+          <p class="mt-3 text-sm leading-relaxed" style="color: var(--wazi-text-light);">{{ p.description || 'No project description yet.' }}</p>
         </div>
 
         <div class="flex flex-col gap-3">
@@ -78,7 +96,7 @@
         <div summaryCardIcon>
           <i class="pi pi-chart-line text-base"></i>
         </div>
-        <p summaryCardValue class="text-3xl font-bold" style="color: var(--wazi-text-dark);">
+        <p summaryCardValue class="text-3xl font-semibold" style="color: var(--wazi-text-dark);">
           {{ p.completionPercentage }}%
         </p>
       </ui-summary-stat-card>
@@ -87,7 +105,7 @@
         <div summaryCardIcon>
           <i class="pi pi-list-check text-base"></i>
         </div>
-        <p summaryCardValue class="text-3xl font-bold" style="color: var(--wazi-text-dark);">
+        <p summaryCardValue class="text-3xl font-semibold" style="color: var(--wazi-text-dark);">
           {{ getCompletedPercentage() }}%
         </p>
       </ui-summary-stat-card>
@@ -131,10 +149,10 @@
           </ng-template>
 
           <ng-template uiTableRow let-task>
-            <td><span class="font-medium" style="color: var(--wazi-text-dark);">{{ task.title }}</span></td>
+            <td><span class="font-semibold" style="color: var(--wazi-text-dark);">{{ task.title }}</span></td>
             <td>
               <div class="flex items-center gap-2">
-                <span class="h-6 w-6 rounded-full flex items-center justify-center text-xs font-bold"
+                <span class="h-6 w-6 rounded-full flex items-center justify-center text-xs font-semibold"
                   style="background-color: var(--wazi-light-bg-secondary); color: var(--wazi-text-light);">
                   {{ (task.assigneeName || 'U').charAt(0) }}
                 </span>
@@ -142,54 +160,57 @@
               </div>
             </td>
             <td>
-              <span class="badge-base text-[0.65rem]"
-                [ngClass]="{
-                  'badge-success': task.status === 'Done',
-                  'badge-warning': task.status === 'In Progress',
-                }"
-                *ngIf="task.status !== 'Todo'"
-              >
-                {{ task.status }}
-              </span>
-              <span class="inline-block px-2 py-0.5 rounded text-xs font-semibold" *ngIf="task.status === 'Todo'"
-                style="background-color: var(--wazi-light-bg-secondary); color: var(--wazi-text-light);">
-                Todo
-              </span>
+              @if (task.status !== 'Todo') {
+                <span class="badge-base text-[0.65rem]"
+                  [ngClass]="{
+                    'badge-success': task.status === 'Done',
+                    'badge-warning': task.status === 'In Progress',
+                  }"
+                >
+                  {{ task.status }}
+                </span>
+              } @else {
+                <span class="inline-block px-2 py-0.5 rounded text-xs font-semibold"
+                  style="background-color: var(--wazi-light-bg-secondary); color: var(--wazi-text-light);">
+                  Todo
+                </span>
+              }
             </td>
             <td class="text-xs" style="color: var(--wazi-text-light);">{{ formatDueDate(task.dueDate) }}</td>
           </ng-template>
         </ui-table>
       </article>
 
+      <!-- Fix #10: honest label — this is "Task Contributors", not "Team Members" -->
       <article class="card-base p-6">
         <div class="mb-6">
-          <p class="label-small">Ownership</p>
-          <h3 class="header-tertiary mt-2">Team Members</h3>
+          <p class="label-small">Derived from tasks</p>
+          <h3 class="header-tertiary mt-2">Task Contributors</h3>
         </div>
 
         <div class="space-y-4">
-          @for (member of teamMembers(); track member.name) {
+          @for (member of taskContributors(); track member.name) {
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-3">
-                <div class="h-8 w-8 rounded-lg flex items-center justify-center text-xs font-bold"
+                <div class="h-8 w-8 rounded-lg flex items-center justify-center text-xs font-semibold"
                   style="background-color: var(--wazi-light-bg-secondary); color: var(--wazi-accent-blue);">
                   {{ member.initials }}
                 </div>
                 <div>
                   <p class="text-sm font-semibold" style="color: var(--wazi-text-dark);">{{ member.name }}</p>
-                  <p class="text-xs" style="color: var(--wazi-text-light);">{{ member.taskCount }} tasks</p>
+                  <p class="text-xs" style="color: var(--wazi-text-light);">{{ member.taskCount }} task{{ member.taskCount === 1 ? '' : 's' }}</p>
                 </div>
               </div>
             </div>
           } @empty {
-            <p class="text-sm text-center py-4" style="color: var(--wazi-text-light);">No team members assigned</p>
+            <p class="text-sm text-center py-4" style="color: var(--wazi-text-light);">No tasks assigned yet</p>
           }
         </div>
 
         <div class="mt-6 pt-6 border-t" style="border-color: var(--wazi-border-light);">
           <p class="text-xs font-semibold mb-2" style="color: var(--wazi-text-light);">CAPACITY</p>
           <p class="text-sm" style="color: var(--wazi-text-dark);">
-            {{ teamMembers().length }} active contributors
+            {{ taskContributors().length }} active contributor{{ taskContributors().length === 1 ? '' : 's' }}
           </p>
         </div>
       </article>

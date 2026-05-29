@@ -6,21 +6,23 @@
 <div class="space-y-6 pb-12 mt-4">
   <!-- Hero Section -->
   <section class="card-base">
-    <!-- Title + description -->
     <div class="mb-6">
       <h1 class="header-primary mb-2">Projects Overview</h1>
-      <p class="text-base leading-relaxed" style="color: var(--wazi-text-light);">
+      <p class="text-sm leading-relaxed" style="color: var(--wazi-text-light);">
         Monitor active projects, track delivery progress, and identify projects needing attention at a glance.
       </p>
     </div>
 
-    <!-- Controls: Period tabs (left) + Action buttons (right) -->
     <div class="flex flex-wrap items-center justify-between gap-4 pt-5 border-t" style="border-color: var(--wazi-border-light);">
-      <ui-tabs
-        [items]="periodOptions"
-        [activeValue]="selectedPeriod()"
-        (valueChange)="selectedPeriod.set($event)"
-      ></ui-tabs>
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- Fix #3: period is scoped only to logged-time metric — label it explicitly -->
+        <span class="label-small">Logged time period:</span>
+        <ui-tabs
+          [items]="periodOptions"
+          [activeValue]="selectedPeriod()"
+          (valueChange)="selectedPeriod.set($event)"
+        ></ui-tabs>
+      </div>
 
       <div class="flex gap-2 flex-wrap justify-end">
         <ui-button variant="outline" size="sm" routerLink="/dashboard/projects/reports">
@@ -35,296 +37,644 @@
     </div>
   </section>
 
-  <!-- Metrics Cards (managers and above only) -->
-  @if (canViewProjectMetrics()) {
-  <section class="grid gap-4 lg:grid-cols-4">
-    <ui-summary-stat-card label="Active Projects" description="Across client and internal">
-      <div summaryCardIcon>
-        <i class="pi pi-briefcase text-base"></i>
-      </div>
-      <p summaryCardValue class="text-4xl font-bold" style="color: var(--wazi-text-dark);">
-        {{ stats()?.totalProjects || projects().length }}
-      </p>
-    </ui-summary-stat-card>
-
-    <ui-summary-stat-card label="On Track" description="Healthy momentum">
-      <div summaryCardIcon>
-        <i class="pi pi-check-circle text-base"></i>
-      </div>
-      <p summaryCardValue class="text-4xl font-bold" style="color: var(--wazi-text-dark);">
-        {{ stats()?.onTrackCount || 0 }}
-      </p>
-    </ui-summary-stat-card>
-
-    <ui-summary-stat-card label="Needs Attention" description="At risk or critical">
-      <div summaryCardIcon>
-        <i class="pi pi-exclamation-triangle text-base"></i>
-      </div>
-      <p summaryCardValue class="text-4xl font-bold" style="color: var(--wazi-text-dark);">
-        {{ (stats()?.atRiskCount || 0) + (stats()?.criticalCount || 0) }}
-      </p>
-    </ui-summary-stat-card>
-
-    <ui-summary-stat-card label="Internal Capacity" [description]="(selectedPeriod() | lowercase) + ' logged'">
-      <div summaryCardIcon>
-        <i class="pi pi-clock text-base"></i>
-      </div>
-      <p summaryCardValue class="text-4xl font-bold" style="color: var(--wazi-text-dark);">
-        {{ internalCapacityHours() | number:'1.0-1' }}h
-      </p>
-    </ui-summary-stat-card>
-  </section>
-
-  <!-- Projects Grid + Sidebar -->
-  <div class="grid gap-6 lg:grid-cols-[1fr_300px]">
-    <!-- Main Projects Section -->
-    <section class="space-y-4">
-      <div class="flex items-center justify-between mb-4">
-        <div>
-          <p class="label-secondary">Delivery Portfolio</p>
-          <h2 class="header-secondary mt-2">Client Projects</h2>
-        </div>
-        <div class="flex gap-2">
-          <ui-tabs
-            [items]="viewModeOptions"
-            [activeValue]="projectViewMode()"
-            (valueChange)="setProjectViewMode($event)"
-          ></ui-tabs>
-          <ui-button variant="outline" size="sm" routerLink="/dashboard/projects/tasks">
-            <i slot="start" class="pi pi-list"></i> Tasks
-          </ui-button>
-        </div>
+  <!-- Fix #4: show role-appropriate content for members who can't see full metrics -->
+  @if (!canViewProjectMetrics()) {
+    <section class="card-base">
+      <div class="mb-4">
+        <p class="label-small mb-2">My Work</p>
+        <h2 class="header-secondary">Projects I'm On</h2>
       </div>
 
       @if (loading()) {
-        <div class="h-64 animate-pulse card-base"></div>
-      } @else if (projectViewMode() === 'card') {
-        <!-- Card View -->
-        <div class="grid gap-4 lg:grid-cols-2">
-          @for (project of spotlightProjects(); track project.id) {
-            <article class="card-base p-6">
-              <!-- Header -->
-              <div class="flex items-start justify-between gap-4 mb-4">
-                <div>
-                  <span class="inline-block rounded-full border px-2.5 py-1 text-[0.7rem] font-semibold"
-                    style="border-color: var(--wazi-border-light); background-color: var(--wazi-light-bg-secondary); color: var(--wazi-text-light);">
-                    {{ project.projectCode }}
-                  </span>
-                  <h3 class="header-tertiary mt-3">{{ project.name }}</h3>
-                  <p class="mt-1 text-sm" style="color: var(--wazi-text-light);">{{ project.description }}</p>
-                </div>
-
-                <!-- Status Badge -->
-                <span
-                  class="badge-base whitespace-nowrap"
-                  [ngClass]="{
-                    'badge-success': project.health === 'On Track',
-                    'badge-warning': project.health === 'At Risk',
-                    'badge-danger': project.health === 'Critical'
-                  }"
-                >
-                  {{ project.health }}
-                </span>
-              </div>
-
-              <!-- Metadata Grid -->
-              <dl class="mb-4 grid gap-4 border-t border-b" style="border-color: var(--wazi-border-light); padding: 16px 0;">
-                <div class="grid grid-cols-2 gap-4">
-                  <div>
-                    <dt class="text-xs font-semibold mb-1" style="color: var(--wazi-text-light);">Client</dt>
-                    <dd class="text-sm font-semibold" style="color: var(--wazi-text-dark);">{{ project.clientName || 'Internal' }}</dd>
-                  </div>
-                  <div>
-                    <dt class="text-xs font-semibold mb-1" style="color: var(--wazi-text-light);">Timeline</dt>
-                    <dd class="text-sm font-semibold" style="color: var(--wazi-text-dark);">{{ getTimelineLabel(project) }}</dd>
-                  </div>
-                </div>
-                <div class="grid grid-cols-2 gap-4">
-                  <div>
-                    <dt class="text-xs font-semibold mb-1" style="color: var(--wazi-text-light);">Logged</dt>
-                    <dd class="text-sm font-semibold" style="color: var(--wazi-text-dark);">{{ getLoggedTime(project) }}</dd>
-                  </div>
-                  <div>
-                    <dt class="text-xs font-semibold mb-1" style="color: var(--wazi-text-light);">Budget</dt>
-                    <dd class="text-sm font-semibold" style="color: var(--wazi-text-dark);">{{ getBudgetLabel(project) }}</dd>
-                  </div>
-                </div>
-              </dl>
-
-              <!-- Progress Section -->
-              <div class="mb-4">
-                <div class="flex items-center justify-between mb-2">
-                  <p class="text-xs font-semibold" style="color: var(--wazi-text-light);">Completion</p>
-                  <p class="text-sm font-bold" style="color: var(--wazi-text-dark);">{{ project.completionPercentage }}%</p>
-                </div>
-                <div class="h-2 rounded-full overflow-hidden" style="background-color: var(--wazi-light-bg-secondary);">
-                  <div
-                    class="h-full rounded-full transition-all duration-300"
-                    [style.width.%]="project.completionPercentage"
-                    style="background-color: var(--wazi-accent-blue);"
-                  ></div>
-                </div>
-              </div>
-
-              <!-- Footer -->
-              <div class="flex items-center justify-between pt-4 border-t" style="border-color: var(--wazi-border-light);">
-                <div class="text-xs" style="color: var(--wazi-text-light);">
-                  <span>{{ project.teamMemberCount }} contributors</span>
-                  <span class="mx-2">•</span>
-                  <span>{{ getRelativeActivityLabel(project) }}</span>
-                </div>
-                <button
-                  [routerLink]="['/dashboard/projects', project.id]"
-                  class="inline-flex items-center gap-1 font-semibold transition-all hover:gap-2"
-                  style="color: var(--wazi-accent-blue); font-size: 13px;"
-                >
-                  View <i class="pi pi-arrow-right text-xs"></i>
-                </button>
-              </div>
-            </article>
-          }
+        <div class="h-40 animate-pulse rounded-lg" style="background-color: var(--wazi-light-bg-secondary);"></div>
+      } @else if (myProjects().length === 0) {
+        <div class="rounded-lg border border-dashed px-8 py-12 text-center" style="border-color: var(--wazi-border-light);">
+          <p class="text-sm" style="color: var(--wazi-text-light);">You haven't been added to any projects yet.</p>
         </div>
       } @else {
-        <!-- Table View -->
-        <article class="card-base p-6">
-          <ui-table [data]="spotlightProjects()">
-            <ng-template uiTableHeader>
-              <th style="color: var(--wazi-text-light);">Project</th>
-              <th style="color: var(--wazi-text-light);">Client</th>
-              <th style="color: var(--wazi-text-light);">Timeline</th>
-              <th style="color: var(--wazi-text-light);">Logged</th>
-              <th style="color: var(--wazi-text-light);">Budget</th>
-              <th style="color: var(--wazi-text-light);">Progress</th>
-              <th style="color: var(--wazi-text-light);">Status</th>
-              <th style="color: var(--wazi-text-light);">Action</th>
-            </ng-template>
-
-            <ng-template uiTableRow let-project>
-              <td>
-                <div>
-                  <p class="font-medium" style="color: var(--wazi-text-dark);">{{ project.name }}</p>
-                  <p class="text-xs mt-1" style="color: var(--wazi-text-light);">{{ project.projectCode }}</p>
-                </div>
-              </td>
-              <td><span style="color: var(--wazi-text-dark);">{{ project.clientName || 'Internal' }}</span></td>
-              <td><span style="color: var(--wazi-text-dark);">{{ getTimelineLabel(project) }}</span></td>
-              <td><span style="color: var(--wazi-text-dark);">{{ getLoggedTime(project) }}</span></td>
-              <td><span style="color: var(--wazi-text-dark);">{{ getBudgetLabel(project) }}</span></td>
-              <td>
-                <div class="flex items-center gap-2">
-                  <div class="flex-1 h-2 rounded-full" style="background-color: var(--wazi-light-bg-secondary);">
-                    <div
-                      class="h-full rounded-full"
-                      [style.width.%]="project.completionPercentage"
-                      style="background-color: var(--wazi-accent-blue);"
-                    ></div>
-                  </div>
-                  <span class="text-xs font-semibold" style="color: var(--wazi-text-dark); min-width: 30px;">{{ project.completionPercentage }}%</span>
-                </div>
-              </td>
-              <td>
-                <span
-                  class="badge-base"
-                  [ngClass]="{
-                    'badge-success': project.health === 'On Track',
-                    'badge-warning': project.health === 'At Risk',
-                    'badge-danger': project.health === 'Critical'
-                  }"
-                >
-                  {{ project.health }}
-                </span>
-              </td>
-              <td>
-                <button
-                  [routerLink]="['/dashboard/projects', project.id]"
-                  class="text-sm font-semibold transition-all"
-                  style="color: var(--wazi-accent-blue);"
-                >
-                  View
-                </button>
-              </td>
-            </ng-template>
-          </ui-table>
-        </article>
-      }
-    </section>
-
-    <!-- Sidebar -->
-    <aside class="space-y-4">
-      <!-- Attention Queue -->
-      <article class="card-base">
-        <div class="mb-4 flex items-center justify-between">
-          <div>
-            <p class="label-small">Attention</p>
-            <p class="header-tertiary mt-1">Needs Review</p>
-          </div>
-          <span class="rounded-full px-2 py-1 text-xs font-bold"
-            style="background-color: var(--wazi-light-bg-secondary); color: var(--wazi-text-light);">
-            {{ projectsNeedingAttention().length }}
-          </span>
-        </div>
-
-        <div class="space-y-2">
-          @for (project of projectsNeedingAttention(); track project.id) {
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          @for (project of myProjects(); track project.id) {
             <a
               [routerLink]="['/dashboard/projects', project.id]"
-              class="card-hover block rounded-lg p-3 transition-colors"
-              style="background-color: #f3f4f6;"
+              class="card-hover block rounded-lg border p-4 transition-colors"
+              style="border-color: var(--wazi-border-light); background-color: var(--wazi-light-bg);"
             >
               <div class="flex items-start justify-between gap-2 mb-2">
                 <p class="text-sm font-semibold leading-tight" style="color: var(--wazi-text-dark);">{{ project.name }}</p>
                 <span
-                  class="badge-base text-[0.6rem]"
+                  class="badge-base text-[0.6rem] whitespace-nowrap"
                   [ngClass]="{
+                    'badge-success': project.health === 'On Track',
                     'badge-warning': project.health === 'At Risk',
                     'badge-danger': project.health === 'Critical'
                   }"
-                >
-                  {{ project.health }}
-                </span>
+                >{{ project.health }}</span>
               </div>
-              <p class="text-xs mb-2" style="color: var(--wazi-text-light);">{{ project.clientName || 'Internal' }}</p>
-              <div class="flex items-center justify-between text-xs" style="color: var(--wazi-text-light);">
-                <span>{{ project.completionPercentage }}%</span>
-                <span>{{ getRelativeActivityLabel(project) }}</span>
+              <p class="text-xs mb-3" style="color: var(--wazi-text-light);">{{ project.clientName || 'Internal' }}</p>
+              <div class="h-1.5 rounded-full overflow-hidden" style="background-color: var(--wazi-light-bg-secondary);">
+                <div
+                  class="h-full rounded-full"
+                  [style.width.%]="project.completionPercentage"
+                  style="background-color: var(--wazi-accent-blue);"
+                ></div>
               </div>
+              <p class="text-xs mt-1.5" style="color: var(--wazi-text-lighter);">{{ project.completionPercentage }}% complete</p>
             </a>
-          } @empty {
-            <div class="rounded-lg border border-dashed p-3"
-              style="border-color: var(--wazi-status-success); background-color: rgba(16, 185, 129, 0.05);">
-              <p class="text-xs font-semibold" style="color: var(--wazi-status-success);">✓ All projects on track</p>
-            </div>
           }
         </div>
-      </article>
+      }
+    </section>
+  }
 
-      <!-- Internal Work -->
-      <article class="card-base">
-        <div class="mb-4">
-          <p class="label-small">Internal</p>
-          <p class="header-tertiary mt-1">{{ internalProjects().length }} projects</p>
+  <!-- Metrics Cards (managers and above only) -->
+  @if (canViewProjectMetrics()) {
+    <section class="grid gap-4 lg:grid-cols-4">
+      <ui-summary-stat-card label="Active Projects" description="Across client and internal">
+        <div summaryCardIcon>
+          <i class="pi pi-briefcase text-base"></i>
+        </div>
+        <p summaryCardValue class="text-4xl font-semibold" style="color: var(--wazi-text-dark);">
+          {{ stats()?.totalProjects || projects().length }}
+        </p>
+      </ui-summary-stat-card>
+
+      <ui-summary-stat-card label="On Track" description="Healthy momentum">
+        <div summaryCardIcon>
+          <i class="pi pi-check-circle text-base"></i>
+        </div>
+        <p summaryCardValue class="text-4xl font-semibold" style="color: var(--wazi-text-dark);">
+          {{ stats()?.onTrackCount || 0 }}
+        </p>
+      </ui-summary-stat-card>
+
+      <ui-summary-stat-card label="Needs Attention" description="At risk or critical">
+        <div summaryCardIcon>
+          <i class="pi pi-exclamation-triangle text-base"></i>
+        </div>
+        <p summaryCardValue class="text-4xl font-semibold" style="color: var(--wazi-text-dark);">
+          {{ (stats()?.atRiskCount || 0) + (stats()?.criticalCount || 0) }}
+        </p>
+      </ui-summary-stat-card>
+
+      <!-- Fix #3: label makes clear this metric is period-sensitive -->
+      <ui-summary-stat-card label="Internal Capacity" [description]="(selectedPeriod() | lowercase) + ' logged hours'">
+        <div summaryCardIcon>
+          <i class="pi pi-clock text-base"></i>
+        </div>
+        <p summaryCardValue class="text-4xl font-semibold" style="color: var(--wazi-text-dark);">
+          {{ internalCapacityHours() | number:'1.0-1' }}h
+        </p>
+      </ui-summary-stat-card>
+    </section>
+
+    <!-- Projects Grid + Sidebar -->
+    <div class="grid gap-6 lg:grid-cols-[1fr_300px]">
+      <!-- Main Projects Section -->
+      <section class="space-y-4">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <p class="label-secondary">Delivery Portfolio</p>
+            <h2 class="header-secondary mt-2">Client Projects</h2>
+          </div>
+          <div class="flex gap-2">
+            <ui-tabs
+              [items]="viewModeOptions"
+              [activeValue]="projectViewMode()"
+              (valueChange)="setProjectViewMode($event)"
+            ></ui-tabs>
+            <ui-button variant="outline" size="sm" routerLink="/dashboard/projects/tasks">
+              <i slot="start" class="pi pi-list"></i> Tasks
+            </ui-button>
+          </div>
         </div>
 
-        <div class="space-y-2">
-          @for (project of internalProjects(); track project.id) {
-            <div class="rounded-lg p-3" style="background-color: #f3f4f6;">
-              <p class="text-sm font-semibold mb-1" style="color: var(--wazi-text-dark);">{{ project.name }}</p>
-              <p class="text-xs mb-2" style="color: var(--wazi-text-light);">{{ project.projectCode }}</p>
-              <div class="grid grid-cols-2 gap-3 text-xs">
-                <div>
-                  <p class="label-small mb-0.5">Logged</p>
-                  <p class="font-semibold" style="color: var(--wazi-text-dark);">{{ getLoggedTime(project) }}</p>
+        @if (loading()) {
+          <div class="h-64 animate-pulse card-base"></div>
+        } @else if (projectViewMode() === 'card') {
+          <!-- Card View -->
+          <div class="grid gap-4 lg:grid-cols-2">
+            @for (project of spotlightProjects(); track project.id) {
+              <article class="card-base p-6 cursor-pointer" (click)="selectedProject.set(project)">
+                <!-- Header -->
+                <div class="flex items-start justify-between gap-4 mb-4">
+                  <div>
+                    <span class="inline-block rounded-full border px-2.5 py-1 text-[0.7rem] font-semibold"
+                      style="border-color: var(--wazi-border-light); background-color: var(--wazi-light-bg-secondary); color: var(--wazi-text-light);">
+                      {{ project.projectCode }}
+                    </span>
+                    <h3 class="header-tertiary mt-3">{{ project.name }}</h3>
+                    <p class="mt-1 text-sm" style="color: var(--wazi-text-light);">{{ project.description }}</p>
+                  </div>
+
+                  <span
+                    class="badge-base whitespace-nowrap"
+                    [ngClass]="{
+                      'badge-success': project.health === 'On Track',
+                      'badge-warning': project.health === 'At Risk',
+                      'badge-danger': project.health === 'Critical'
+                    }"
+                  >
+                    {{ project.health }}
+                  </span>
                 </div>
-                <div>
-                  <p class="label-small mb-0.5">Team</p>
-                  <p class="font-semibold" style="color: var(--wazi-text-dark);">{{ project.teamMemberCount }} members</p>
+
+                <!-- Metadata Grid -->
+                <dl class="mb-4 grid gap-4 border-t border-b" style="border-color: var(--wazi-border-light); padding: 16px 0;">
+                  <div class="grid grid-cols-2 gap-4">
+                    <div>
+                      <dt class="text-xs font-semibold mb-1" style="color: var(--wazi-text-light);">Client</dt>
+                      <dd class="text-sm font-semibold" style="color: var(--wazi-text-dark);">{{ project.clientName || 'Internal' }}</dd>
+                    </div>
+                    <div>
+                      <dt class="text-xs font-semibold mb-1" style="color: var(--wazi-text-light);">Timeline</dt>
+                      <dd class="text-sm font-semibold" style="color: var(--wazi-text-dark);">{{ getTimelineLabel(project) }}</dd>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-4">
+                    <div>
+                      <!-- Fix #3: label this column as period-sensitive -->
+                      <dt class="text-xs font-semibold mb-1" style="color: var(--wazi-text-light);">
+                        Logged ({{ selectedPeriod() | lowercase }})
+                      </dt>
+                      <dd class="text-sm font-semibold" style="color: var(--wazi-text-dark);">{{ getLoggedTime(project) }}</dd>
+                    </div>
+                    <div>
+                      <dt class="text-xs font-semibold mb-1" style="color: var(--wazi-text-light);">Budget</dt>
+                      <dd class="text-sm font-semibold" style="color: var(--wazi-text-dark);">{{ getBudgetLabel(project) }}</dd>
+                    </div>
+                  </div>
+                </dl>
+
+                <!-- Progress Section -->
+                <div class="mb-4">
+                  <div class="flex items-center justify-between mb-2">
+                    <p class="text-xs font-semibold" style="color: var(--wazi-text-light);">Completion</p>
+                    <p class="text-sm font-semibold" style="color: var(--wazi-text-dark);">{{ project.completionPercentage }}%</p>
+                  </div>
+                  <div class="h-2 rounded-full overflow-hidden" style="background-color: var(--wazi-light-bg-secondary);">
+                    <div
+                      class="h-full rounded-full transition-all duration-300"
+                      [style.width.%]="project.completionPercentage"
+                      style="background-color: var(--wazi-accent-blue);"
+                    ></div>
+                  </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="flex items-center justify-between pt-4 border-t" style="border-color: var(--wazi-border-light);">
+                  <div class="text-xs" style="color: var(--wazi-text-light);">
+                    <span>{{ project.teamMemberCount }} contributors</span>
+                    <span class="mx-2">•</span>
+                    <span>{{ getRelativeActivityLabel(project) }}</span>
+                  </div>
+                  <span
+                    class="inline-flex items-center gap-1 font-semibold"
+                    style="color: var(--wazi-accent-blue); font-size: 13px; pointer-events: none;"
+                  >
+                    Details <i class="pi pi-chevron-right text-xs"></i>
+                  </span>
+                </div>
+              </article>
+            }
+          </div>
+
+          <!-- Fix #2: show hidden count and toggle to reveal all -->
+          @if (hiddenProjectCount() > 0) {
+            <div class="flex items-center justify-between rounded-lg border border-dashed px-5 py-3" style="border-color: var(--wazi-border-light);">
+              <p class="text-sm" style="color: var(--wazi-text-light);">
+                +{{ hiddenProjectCount() }} more project{{ hiddenProjectCount() === 1 ? '' : 's' }} not shown
+              </p>
+              <button
+                (click)="showAllProjects.set(true)"
+                class="text-sm font-semibold transition-colors"
+                style="color: var(--wazi-accent-blue);"
+              >
+                Show all
+              </button>
+            </div>
+          }
+          @if (showAllProjects() && clientProjects().length > 3) {
+            <div class="flex justify-end">
+              <button
+                (click)="showAllProjects.set(false)"
+                class="text-sm font-semibold transition-colors"
+                style="color: var(--wazi-text-light);"
+              >
+                Show less
+              </button>
+            </div>
+          }
+        } @else {
+          <!-- Table View — shows all, no limit -->
+          <article class="card-base p-6">
+            <ui-table [data]="spotlightProjects()">
+              <ng-template uiTableHeader>
+                <th style="color: var(--wazi-text-light);">Project</th>
+                <th style="color: var(--wazi-text-light);">Client</th>
+                <th style="color: var(--wazi-text-light);">Timeline</th>
+                <th style="color: var(--wazi-text-light);">Logged ({{ selectedPeriod() | lowercase }})</th>
+                <th style="color: var(--wazi-text-light);">Budget</th>
+                <th style="color: var(--wazi-text-light);">Progress</th>
+                <th style="color: var(--wazi-text-light);">Status</th>
+                <th style="color: var(--wazi-text-light);">Action</th>
+              </ng-template>
+
+              <ng-template uiTableRow let-project>
+                <td>
+                  <div>
+                    <p class="font-semibold" style="color: var(--wazi-text-dark);">{{ project.name }}</p>
+                    <p class="text-xs mt-1" style="color: var(--wazi-text-light);">{{ project.projectCode }}</p>
+                  </div>
+                </td>
+                <td><span style="color: var(--wazi-text-dark);">{{ project.clientName || 'Internal' }}</span></td>
+                <td><span style="color: var(--wazi-text-dark);">{{ getTimelineLabel(project) }}</span></td>
+                <td><span style="color: var(--wazi-text-dark);">{{ getLoggedTime(project) }}</span></td>
+                <td><span style="color: var(--wazi-text-dark);">{{ getBudgetLabel(project) }}</span></td>
+                <td>
+                  <div class="flex items-center gap-2">
+                    <div class="flex-1 h-2 rounded-full" style="background-color: var(--wazi-light-bg-secondary);">
+                      <div
+                        class="h-full rounded-full"
+                        [style.width.%]="project.completionPercentage"
+                        style="background-color: var(--wazi-accent-blue);"
+                      ></div>
+                    </div>
+                    <span class="text-xs font-semibold" style="color: var(--wazi-text-dark); min-width: 30px;">{{ project.completionPercentage }}%</span>
+                  </div>
+                </td>
+                <td>
+                  <span
+                    class="badge-base"
+                    [ngClass]="{
+                      'badge-success': project.health === 'On Track',
+                      'badge-warning': project.health === 'At Risk',
+                      'badge-danger': project.health === 'Critical'
+                    }"
+                  >
+                    {{ project.health }}
+                  </span>
+                </td>
+                <td>
+                  <button
+                    [routerLink]="['/dashboard/projects', project.id]"
+                    class="text-sm font-semibold transition-all"
+                    style="color: var(--wazi-accent-blue);"
+                  >
+                    View
+                  </button>
+                </td>
+              </ng-template>
+            </ui-table>
+          </article>
+        }
+      </section>
+
+      <!-- Sidebar -->
+      <aside class="space-y-4">
+        <!-- Attention Queue -->
+        <article class="card-base">
+          <div class="mb-4 flex items-center justify-between">
+            <div>
+              <p class="label-small">Attention</p>
+              <p class="header-tertiary mt-1">Needs Review</p>
+            </div>
+            <span class="rounded-full px-2 py-1 text-xs font-semibold"
+              style="background-color: var(--wazi-light-bg-secondary); color: var(--wazi-text-light);">
+              {{ projectsNeedingAttention().length }}
+            </span>
+          </div>
+
+          <div class="space-y-2">
+            @for (project of projectsNeedingAttention(); track project.id) {
+              <a
+                [routerLink]="['/dashboard/projects', project.id]"
+                class="card-hover block rounded-lg p-3 transition-colors"
+                style="background-color: #f3f4f6;"
+              >
+                <div class="flex items-start justify-between gap-2 mb-2">
+                  <p class="text-sm font-semibold leading-tight" style="color: var(--wazi-text-dark);">{{ project.name }}</p>
+                  <span
+                    class="badge-base text-[0.6rem]"
+                    [ngClass]="{
+                      'badge-warning': project.health === 'At Risk',
+                      'badge-danger': project.health === 'Critical'
+                    }"
+                  >
+                    {{ project.health }}
+                  </span>
+                </div>
+                <p class="text-xs mb-2" style="color: var(--wazi-text-light);">{{ project.clientName || 'Internal' }}</p>
+                <div class="flex items-center justify-between text-xs" style="color: var(--wazi-text-light);">
+                  <span>{{ project.completionPercentage }}%</span>
+                  <span>{{ getRelativeActivityLabel(project) }}</span>
+                </div>
+              </a>
+            } @empty {
+              <div class="rounded-lg border border-dashed p-3"
+                style="border-color: var(--wazi-status-success); background-color: rgba(16, 185, 129, 0.05);">
+                <p class="text-xs font-semibold" style="color: var(--wazi-status-success);">✓ All projects on track</p>
+              </div>
+            }
+          </div>
+        </article>
+
+        <!-- Internal Work -->
+        <article class="card-base">
+          <div class="mb-4">
+            <p class="label-small">Internal</p>
+            <p class="header-tertiary mt-1">{{ internalProjects().length }} projects</p>
+          </div>
+
+          <div class="space-y-2">
+            @for (project of internalProjects(); track project.id) {
+              <div class="rounded-lg p-3" style="background-color: #f3f4f6;">
+                <p class="text-sm font-semibold mb-1" style="color: var(--wazi-text-dark);">{{ project.name }}</p>
+                <p class="text-xs mb-2" style="color: var(--wazi-text-light);">{{ project.projectCode }}</p>
+                <div class="grid grid-cols-2 gap-3 text-xs">
+                  <div>
+                    <p class="label-small mb-0.5">Logged ({{ selectedPeriod() | lowercase }})</p>
+                    <p class="font-semibold" style="color: var(--wazi-text-dark);">{{ getLoggedTime(project) }}</p>
+                  </div>
+                  <div>
+                    <p class="label-small mb-0.5">Team</p>
+                    <p class="font-semibold" style="color: var(--wazi-text-dark);">{{ project.teamMemberCount }} members</p>
+                  </div>
                 </div>
               </div>
-            </div>
-          }
-        </div>
-      </article>
-    </aside>
-  </div>
+            }
+          </div>
+        </article>
+      </aside>
+    </div>
   }
 </div>
+
+<!-- Project detail slide-over -->
+<ui-slide-over
+  [open]="!!selectedProject()"
+  [title]="selectedProject()?.name || ''"
+  [subtitle]="selectedProject()?.projectCode || ''"
+  (closeRequest)="selectedProject.set(null)"
+>
+  <ng-template uiSlideOverContent>
+    @if (selectedProject(); as p) {
+      <div class="space-y-6">
+        <!-- Health & status row -->
+        <div class="flex flex-wrap items-center gap-3">
+          <span
+            class="badge-base"
+            [ngClass]="{
+              'badge-success': p.health === 'On Track',
+              'badge-warning': p.health === 'At Risk',
+              'badge-danger': p.health === 'Critical'
+            }"
+          >{{ p.health }}</span>
+          <span class="text-xs" style="color: var(--wazi-text-light);">{{ p.status }}</span>
+          <span class="text-xs" style="color: var(--wazi-text-light);">Last activity: {{ getRelativeActivityLabel(p) }}</span>
+        </div>
+
+        <!-- Description -->
+        @if (p.description) {
+          <p class="text-sm leading-relaxed" style="color: var(--wazi-text-light);">{{ p.description }}</p>
+        }
+
+        <!-- Key metrics grid -->
+        <div class="grid grid-cols-2 gap-4 rounded-xl p-5" style="background-color: var(--wazi-light-bg-secondary);">
+          <div>
+            <p class="label-small mb-1">Client</p>
+            <p class="text-sm font-semibold" style="color: var(--wazi-text-dark);">{{ p.clientName || 'Internal' }}</p>
+          </div>
+          <div>
+            <p class="label-small mb-1">Category</p>
+            <p class="text-sm font-semibold" style="color: var(--wazi-text-dark);">{{ p.category }}</p>
+          </div>
+          <div>
+            <p class="label-small mb-1">Timeline</p>
+            <p class="text-sm font-semibold" style="color: var(--wazi-text-dark);">{{ getTimelineLabel(p) }}</p>
+          </div>
+          <div>
+            <p class="label-small mb-1">Budget</p>
+            <p class="text-sm font-semibold" style="color: var(--wazi-text-dark);">{{ getBudgetLabel(p) }}</p>
+          </div>
+          <div>
+            <p class="label-small mb-1">Team</p>
+            <p class="text-sm font-semibold" style="color: var(--wazi-text-dark);">{{ p.teamMemberCount }} contributors</p>
+          </div>
+          <div>
+            <p class="label-small mb-1">Logged ({{ selectedPeriod() | lowercase }})</p>
+            <p class="text-sm font-semibold" style="color: var(--wazi-text-dark);">{{ getLoggedTime(p) }}</p>
+          </div>
+        </div>
+
+        <!-- Completion progress -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-sm font-semibold" style="color: var(--wazi-text-dark);">Delivery Progress</p>
+            <p class="text-sm font-semibold" style="color: var(--wazi-accent-blue);">{{ p.completionPercentage }}%</p>
+          </div>
+          <div class="h-3 rounded-full overflow-hidden" style="background-color: var(--wazi-light-bg-secondary);">
+            <div
+              class="h-full rounded-full transition-all duration-500"
+              [style.width.%]="p.completionPercentage"
+              style="background-color: var(--wazi-accent-blue);"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap gap-3 pt-2 border-t" style="border-color: var(--wazi-border-light);">
+          <ui-button
+            variant="primary"
+            size="sm"
+            [routerLink]="['/dashboard/projects', p.id]"
+            (click)="selectedProject.set(null)"
+          >
+            <i slot="start" class="pi pi-external-link"></i> Open Full View
+          </ui-button>
+          <ui-button
+            variant="outline"
+            size="sm"
+            [routerLink]="['/dashboard/projects/tasks']"
+            [queryParams]="{ projectId: p.id }"
+            (click)="selectedProject.set(null)"
+          >
+            <i slot="start" class="pi pi-list"></i> View Tasks
+          </ui-button>
+          @if (canManageProjects()) {
+            <ui-button
+              variant="outline"
+              size="sm"
+              (click)="openEditSlideOver(p); selectedProject.set(null)"
+            >
+              <i slot="start" class="pi pi-pencil"></i> Edit
+            </ui-button>
+          }
+        </div>
+      </div>
+    }
+  </ng-template>
+</ui-slide-over>
+
+<!-- Project edit slide-over (60% width) -->
+<ui-slide-over
+  width="60%"
+  [open]="!!editingProject()"
+  [title]="'Edit: ' + (editingProject()?.name || '')"
+  [subtitle]="editingProject()?.projectCode || ''"
+  (closeRequest)="closeEditSlideOver()"
+>
+  <ng-template uiSlideOverContent>
+    <div class="flex gap-6 h-full">
+      <!-- Stepper sidebar -->
+      <div class="w-44 flex-shrink-0">
+        <ui-vertical-stepper
+          [currentStep]="editCurrentStep()"
+          [steps]="editStepItems"
+        ></ui-vertical-stepper>
+      </div>
+
+      <!-- Form -->
+      <div class="flex-1 min-w-0">
+        <form [formGroup]="editForm" class="space-y-6" (ngSubmit)="submitEdit()">
+
+          <!-- Step 1: Identity -->
+          @if (editCurrentStep() === 1) {
+            <div class="space-y-6 animate-in fade-in duration-300">
+              <div>
+                <h3 class="header-tertiary">Basic Information</h3>
+                <p class="mt-1 text-sm" style="color: var(--wazi-text-light);">How will you identify this project?</p>
+              </div>
+
+              <div class="grid md:grid-cols-2 gap-4">
+                <ui-input
+                  formControlName="projectCode"
+                  label="Project Code"
+                  placeholder="e.g. WAZ-001"
+                  hint="Unique reference code"
+                  [required]="true"
+                  [error]="getEditControlError('projectCode')"
+                  (blur)="markEditFieldTouched('projectCode')"
+                ></ui-input>
+
+                <ui-input
+                  formControlName="name"
+                  label="Project Name"
+                  placeholder="e.g. Mobile App Redesign"
+                  [required]="true"
+                  [error]="getEditControlError('name')"
+                  (blur)="markEditFieldTouched('name')"
+                ></ui-input>
+              </div>
+
+              <ui-input
+                formControlName="description"
+                label="Description"
+                placeholder="What are the main goals of this project?"
+              ></ui-input>
+            </div>
+          }
+
+          <!-- Step 2: Work Details -->
+          @if (editCurrentStep() === 2) {
+            <div class="space-y-6 animate-in fade-in duration-300">
+              <div>
+                <h3 class="header-tertiary">Work Details</h3>
+                <p class="mt-1 text-sm" style="color: var(--wazi-text-light);">Optional — update budget and timeline when needed.</p>
+              </div>
+
+              <div class="grid md:grid-cols-2 gap-4">
+                <div class="space-y-2">
+                  <label class="label-small">Time Estimate</label>
+                  <div class="flex gap-2">
+                    <div class="flex-1">
+                      <ui-input formControlName="timeEstimateAmount" type="number" placeholder="0"></ui-input>
+                    </div>
+                    <div class="w-28">
+                      <ui-select formControlName="timeEstimateUnit" [options]="durationUnitOptions" placeholder="Unit"></ui-select>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="space-y-2">
+                  <label class="label-small">Total Budget</label>
+                  <div class="flex gap-2">
+                    <div class="w-24">
+                      <ui-select formControlName="budgetCurrency" [options]="currencyOptions" placeholder="..."></ui-select>
+                    </div>
+                    <div class="flex-1">
+                      <ui-input
+                        formControlName="budget"
+                        type="number"
+                        placeholder="0.00"
+                        [prefix]="getEditCurrencySymbol()"
+                      ></ui-input>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <ui-select
+                formControlName="category"
+                label="Project Category"
+                [options]="categoryOptions"
+                placeholder="Select category"
+              ></ui-select>
+            </div>
+          }
+
+          <!-- Step 3: Access -->
+          @if (editCurrentStep() === 3) {
+            <div class="space-y-6 animate-in fade-in duration-300">
+              <div>
+                <h3 class="header-tertiary">Access & Visibility</h3>
+                <p class="mt-1 text-sm" style="color: var(--wazi-text-light);">Control who can see and work on this project.</p>
+              </div>
+
+              <ui-input
+                formControlName="clientName"
+                label="Client Name"
+                placeholder="e.g. MoniePoint"
+                hint="Leave empty for internal projects"
+              ></ui-input>
+
+              <div class="rounded-lg border p-5" style="border-color: var(--wazi-border-light); background-color: var(--wazi-light-bg-secondary);">
+                <div class="flex items-start justify-between gap-4">
+                  <div>
+                    <p class="font-semibold" style="color: var(--wazi-text-dark);">Make this a default project</p>
+                    <p class="mt-1 text-sm" style="color: var(--wazi-text-light);">Visible to all team members for time tracking.</p>
+                  </div>
+                  <ui-toggle formControlName="isDefault"></ui-toggle>
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- Nav footer -->
+          <div class="flex items-center justify-between pt-5 border-t" style="border-color: var(--wazi-border-light);">
+            <ui-button variant="outline" size="sm" type="button" (click)="editPreviousStep()" [disabled]="editCurrentStep() === 1">
+              Back
+            </ui-button>
+
+            <div class="flex gap-2">
+              <ui-button variant="outline" size="sm" type="button" (click)="closeEditSlideOver()">Cancel</ui-button>
+
+              @if (editCurrentStep() < editTotalSteps) {
+                <ui-button variant="primary" size="sm" type="button" (click)="editNextStep()">
+                  Next <i slot="end" class="pi pi-arrow-right text-xs"></i>
+                </ui-button>
+              } @else {
+                <ui-button variant="primary" size="sm" type="submit" [loading]="isSubmittingEdit()">
+                  @if (!isSubmittingEdit()) {
+                    <i slot="start" class="pi pi-check"></i>
+                  }
+                  Save Changes
+                </ui-button>
+              }
+            </div>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </ng-template>
+</ui-slide-over>

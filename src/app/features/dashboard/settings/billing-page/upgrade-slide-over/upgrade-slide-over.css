@@ -1,0 +1,263 @@
+/* Step indicator */
+.upgrade-steps {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 28px;
+}
+
+.upgrade-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.upgrade-step-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--wazi-light-bg-secondary);
+  color: var(--wazi-text-lighter);
+  border: 2px solid var(--wazi-border-light);
+  transition: all 200ms ease;
+}
+
+.upgrade-step.active .upgrade-step-dot {
+  background: #2563eb;
+  color: #fff;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.upgrade-step.done .upgrade-step-dot {
+  background: #10b981;
+  color: #fff;
+  border-color: #10b981;
+}
+
+.upgrade-step-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--wazi-text-lighter);
+  transition: color 200ms ease;
+}
+
+.upgrade-step.active .upgrade-step-label { color: #2563eb; font-weight: 600; }
+.upgrade-step.done  .upgrade-step-label  { color: #10b981; }
+
+.upgrade-step-line {
+  flex: 1;
+  height: 2px;
+  background: var(--wazi-border-light);
+  margin-bottom: 22px;
+  transition: background 200ms ease;
+}
+
+.upgrade-step-line.done { background: #10b981; }
+
+/* Plan summary card */
+.upgrade-plan-card {
+  border: 1.5px solid #dbeafe;
+  border-radius: 14px;
+  padding: 18px 20px;
+  background: #f0f7ff;
+}
+
+/* Seat +/- button */
+.upgrade-seat-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--wazi-border-light);
+  background: var(--wazi-light-bg);
+  color: var(--wazi-text-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+.upgrade-seat-btn:hover { background: var(--wazi-light-bg-secondary); }
+
+/* Billing cycle toggle */
+.upgrade-cycle-toggle {
+  display: flex;
+  border: 1px solid var(--wazi-border-light);
+  border-radius: 10px;
+  overflow: hidden;
+  width: fit-content;
+}
+
+.upgrade-cycle-btn {
+  padding: 7px 18px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--wazi-text-light);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.upgrade-cycle-btn.active {
+  background: #2563eb;
+  color: #fff;
+}
+
+.upgrade-save-badge {
+  font-size: 10px;
+  font-weight: 600;
+  background: #d1fae5;
+  color: #065f46;
+  border-radius: 999px;
+  padding: 1px 7px;
+}
+
+.upgrade-cycle-btn.active .upgrade-save-badge {
+  background: rgba(255,255,255,0.25);
+  color: #fff;
+}
+
+/* Cost summary box */
+.upgrade-summary {
+  border: 1px solid var(--wazi-border-light);
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: var(--wazi-light-bg-secondary);
+  space-y: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Trust bar */
+.upgrade-trust-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: #f8fafc;
+  border: 1px solid var(--wazi-border-light);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.upgrade-trust-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #475569;
+}
+
+.upgrade-trust-item i { font-size: 12px; color: #2563eb; }
+
+/* Form fields */
+.upgrade-field { display: flex; flex-direction: column; gap: 6px; }
+
+.upgrade-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--wazi-text-light);
+}
+
+.upgrade-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1.5px solid var(--wazi-border-light);
+  border-radius: 9px;
+  font-size: 14px;
+  color: var(--wazi-text-dark);
+  background: var(--wazi-light-bg);
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.upgrade-input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.upgrade-input.error {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.08);
+}
+
+.upgrade-field-error {
+  font-size: 11px;
+  color: #ef4444;
+  margin-top: 2px;
+}
+
+/* Card number input row */
+.upgrade-card-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.upgrade-card-input-wrap .upgrade-input { padding-right: 80px; }
+
+.upgrade-card-icons {
+  position: absolute;
+  right: 10px;
+  display: flex;
+  gap: 4px;
+}
+
+.upgrade-card-brand {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #1a1f71;
+  color: #fff;
+}
+
+.upgrade-card-brand.mc { background: #eb001b; }
+
+.upgrade-cvc-hint {
+  position: absolute;
+  right: 10px;
+  font-size: 14px;
+  color: var(--wazi-text-lighter);
+  cursor: help;
+}
+
+/* Review card */
+.upgrade-review-card {
+  border: 1px solid var(--wazi-border-light);
+  border-radius: 14px;
+  padding: 18px 20px;
+  background: var(--wazi-light-bg-secondary);
+}
+
+.upgrade-review-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.upgrade-review-label {
+  font-size: 13px;
+  color: var(--wazi-text-light);
+}
+
+.upgrade-review-value {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--wazi-text-dark);
+}

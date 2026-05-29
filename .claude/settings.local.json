@@ -29,7 +29,8 @@
       "Bash(grep -E \"\\\\.\\(ts|css|html\\)$\")",
       "Bash(git commit *)",
       "Bash(git show *)",
-      "Bash(grep -E \"ui-.*\\\\.ts$\")"
+      "Bash(grep -E \"ui-.*\\\\.ts$\")",
+      "Bash(npx skills *)"
     ],
     "additionalDirectories": [
       "C:\\Users\\JohnOssai\\.claude"

@@ -27,29 +27,34 @@
       <div *ngFor="let workspace of workspaces"
         class="relative flex flex-col rounded-[24px] border-2 transition-all p-4 md:p-5 bg-white h-full max-h-[600px] overflow-hidden"
         [ngClass]="{
-             'border-blue-500 border-opacity-100 shadow-[0_0_0_4px_rgba(59,130,246,0.1)]': workspace.isSelected,
-             'border-slate-100 hover:border-slate-200': !workspace.isSelected
-           }">
+          'border-blue-500 shadow-[0_0_0_4px_rgba(59,130,246,0.1)]': workspace.isSelected && !isLocked(workspace),
+          'border-slate-100 hover:border-slate-200': !workspace.isSelected && !isLocked(workspace),
+          'border-slate-100 opacity-70': isLocked(workspace)
+        }">
 
         <!-- Recommended Badge -->
-        <div *ngIf="workspace.recommended"
+        <div *ngIf="workspace.recommended && !isLocked(workspace)"
           class="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#f97316] text-white text-[12px] font-medium px-4 py-0.5 rounded-full shadow-sm whitespace-nowrap z-10 tracking-wide">
           Recommended
         </div>
 
+        <!-- Lock overlay badge -->
+        <div *ngIf="isLocked(workspace)"
+          class="absolute -top-3 left-1/2 -translate-x-1/2 bg-slate-700 text-white text-[11px] font-medium px-3 py-0.5 rounded-full shadow-sm whitespace-nowrap z-10 tracking-wide flex items-center gap-1">
+          <i class="pi pi-lock text-[10px]"></i> {{ requiredPlan(workspace) }} plan required
+        </div>
+
         <!-- Card Header Info -->
         <div class="mb-3 md:mb-4 flex flex-col items-start pt-1">
-          <!-- Icon -->
-          <div class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-3">
-            <i class="pi pi-clock text-base"></i>
+          <div class="w-8 h-8 rounded-full flex items-center justify-center mb-3"
+            [ngClass]="isLocked(workspace) ? 'bg-slate-100 text-slate-400' : 'bg-blue-50 text-blue-600'">
+            <i class="pi text-base" [ngClass]="isLocked(workspace) ? 'pi-lock' : 'pi-clock'"></i>
           </div>
 
-          <!-- Title -->
           <h3 class="text-[1.05rem] font-bold text-slate-900 mb-1.5 leading-tight">{{ workspace.title }}</h3>
 
-          <!-- Badge -->
-          <span
-            class="inline-flex items-center rounded-full bg-slate-900 text-white px-2 py-0.5 text-[10px] font-medium">
+          <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium"
+            [ngClass]="isLocked(workspace) ? 'bg-slate-200 text-slate-500' : 'bg-slate-900 text-white'">
             {{ workspace.badge }}
           </span>
         </div>
@@ -69,16 +74,15 @@
           </ul>
         </div>
 
-        <!-- Spacer to push features and button down -->
         <div class="flex-grow"></div>
 
-        <!-- Features list (Light background container) -->
+        <!-- Features list -->
         <div class="bg-slate-50 rounded-2xl p-3 md:p-4 mb-4 md:mb-5">
           <ul class="space-y-2 md:space-y-2.5">
             <li *ngFor="let feature of workspace.features"
               class="flex items-center text-[12px] font-medium text-slate-700">
-              <div
-                class="mr-2.5 shrink-0 w-4 h-4 rounded-full bg-green-500 flex items-center justify-center text-white">
+              <div class="mr-2.5 shrink-0 w-4 h-4 rounded-full flex items-center justify-center text-white"
+                [ngClass]="isLocked(workspace) ? 'bg-slate-300' : 'bg-green-500'">
                 <i class="pi pi-check text-[9px]"></i>
               </div>
               <span class="line-clamp-1">{{ feature }}</span>
@@ -88,14 +92,23 @@
 
         <!-- Action Button -->
         <div class="mt-auto">
-          <!-- Outline button mimicking design -->
-          <button (click)="selectWorkspace(workspace)"
-            class="w-full rounded-xl py-2 px-3 text-[13px] font-medium transition-colors border" [ngClass]="{
-                    'border-slate-200 text-slate-700 hover:bg-slate-50 bg-white': !workspace.isSelected,
-                    'border-blue-200 text-slate-700 hover:bg-slate-50 bg-white': workspace.isSelected
-                  }">
-            {{ workspace.actionText }}
-          </button>
+          <ng-container *ngIf="isLocked(workspace); else selectBtn">
+            <a routerLink="/dashboard/settings/billing"
+              class="w-full rounded-xl py-2 px-3 text-[13px] font-medium transition-colors border border-slate-200 text-slate-500 bg-slate-50 flex items-center justify-center gap-1.5 cursor-pointer hover:bg-slate-100"
+              (click)="close()">
+              <i class="pi pi-arrow-up-right text-[11px]"></i> Upgrade to {{ requiredPlan(workspace) }}
+            </a>
+          </ng-container>
+          <ng-template #selectBtn>
+            <button (click)="selectWorkspace(workspace)"
+              class="w-full rounded-xl py-2 px-3 text-[13px] font-medium transition-colors border"
+              [ngClass]="{
+                'border-slate-200 text-slate-700 hover:bg-slate-50 bg-white': !workspace.isSelected,
+                'border-blue-200 text-slate-700 hover:bg-slate-50 bg-white': workspace.isSelected
+              }">
+              {{ workspace.actionText }}
+            </button>
+          </ng-template>
         </div>
 
       </div>

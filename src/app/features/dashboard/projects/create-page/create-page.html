@@ -10,7 +10,7 @@
         <div class="space-y-2">
           <h2 class="header-secondary">{{ pageTitle }}</h2>
           <p class="text-sm" style="color: var(--wazi-text-light);">
-            {{ isEditMode() ? 'Review each step to update the project safely.' : 'Complete all steps to create your project.' }}
+            {{ isEditMode() ? 'Review each section to update the project.' : 'Fill in the required fields, then add optional details.' }}
           </p>
         </div>
 
@@ -27,6 +27,8 @@
       } @else {
         <div class="card-base">
           <form [formGroup]="projectForm" class="space-y-8">
+
+            <!-- Step 1: Basic Information — only projectCode and name are truly required -->
             @if (currentStep() === 1) {
               <div class="space-y-8 animate-in fade-in duration-300">
                 <div>
@@ -57,33 +59,31 @@
 
                 <ui-input
                   formControlName="description"
-                  label="Description (Optional)"
+                  label="Description"
                   placeholder="What are the main goals of this project?"
                 ></ui-input>
               </div>
             }
 
+            <!-- Step 2: Work Details — all optional, no required asterisks -->
             @if (currentStep() === 2) {
               <div class="space-y-8 animate-in fade-in duration-300">
                 <div>
                   <h3 class="header-tertiary">Work Details</h3>
-                  <p class="mt-1 text-sm" style="color: var(--wazi-text-light);">Define timeline and budget information.</p>
+                  <p class="mt-1 text-sm" style="color: var(--wazi-text-light);">
+                    Optional — add budget and timeline when known.
+                  </p>
                 </div>
 
                 <div class="grid md:grid-cols-2 gap-6">
                   <div class="space-y-2">
-                    <label class="label-small">
-                      Time Estimate
-                      <span class="ml-1" style="color: var(--wazi-status-danger);">*</span>
-                    </label>
+                    <label class="label-small">Time Estimate</label>
                     <div class="flex gap-2">
                       <div class="flex-1">
                         <ui-input
                           formControlName="timeEstimateAmount"
                           type="number"
                           placeholder="0"
-                          [error]="getControlError('timeEstimateAmount')"
-                          (blur)="markFieldTouched('timeEstimateAmount')"
                         ></ui-input>
                       </div>
                       <div class="w-32">
@@ -97,10 +97,7 @@
                   </div>
 
                   <div class="space-y-2">
-                    <label class="label-small">
-                      Total Budget
-                      <span class="ml-1" style="color: var(--wazi-status-danger);">*</span>
-                    </label>
+                    <label class="label-small">Total Budget</label>
                     <div class="flex gap-2">
                       <div class="w-24">
                         <ui-select
@@ -115,8 +112,6 @@
                           type="number"
                           placeholder="0.00"
                           [prefix]="getSelectedCurrencySymbol()"
-                          [error]="getControlError('budget')"
-                          (blur)="markFieldTouched('budget')"
                         ></ui-input>
                       </div>
                     </div>
@@ -128,11 +123,11 @@
                   label="Project Category"
                   [options]="categoryOptions"
                   placeholder="Select category"
-                  [error]="shouldShowError('category') ? 'Please select a category' : ''"
                 ></ui-select>
               </div>
             }
 
+            <!-- Step 3: Access — all optional -->
             @if (currentStep() === 3) {
               <div class="space-y-8 animate-in fade-in duration-300">
                 <div>
@@ -177,11 +172,7 @@
                 </ui-button>
 
                 @if (currentStep() < totalSteps) {
-                  <ui-button
-                    variant="primary"
-                    size="lg"
-                    (click)="nextStep()"
-                  >
+                  <ui-button variant="primary" size="lg" (click)="nextStep()">
                     Next <i slot="end" class="pi pi-arrow-right text-xs ml-2"></i>
                   </ui-button>
                 } @else {
@@ -191,13 +182,17 @@
                     (click)="onSubmit()"
                     [disabled]="projectForm.invalid || isSubmitting()"
                   >
-                    <i slot="start" class="pi pi-check" *ngIf="!isSubmitting()"></i>
-                    <i slot="start" class="pi pi-spin pi-spinner" *ngIf="isSubmitting()"></i>
+                    @if (!isSubmitting()) {
+                      <i slot="start" class="pi pi-check"></i>
+                    } @else {
+                      <i slot="start" class="pi pi-spin pi-spinner"></i>
+                    }
                     {{ submitLabel }}
                   </ui-button>
                 }
               </div>
             </div>
+
           </form>
         </div>
       }

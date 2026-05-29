@@ -13,7 +13,7 @@ import {
   SummaryCardValueSlot,
   UiSummaryStatCard,
 } from '@shared/ui/ui-summary-stat-card/ui-summary-stat-card';
-import { UiTable } from '@shared/ui/ui-table/ui-table';
+import { UiTable, UiTableHeader, UiTableRow } from '@shared/ui/ui-table/ui-table';
 import { ToastService } from '@shared/ui/ui-toast/toast';
 
 @Component({
@@ -24,6 +24,8 @@ import { ToastService } from '@shared/ui/ui-toast/toast';
     RouterModule,
     UiButton,
     UiTable,
+    UiTableHeader,
+    UiTableRow,
     PageHeader,
     UiSummaryStatCard,
     SummaryCardIconSlot,
@@ -42,9 +44,12 @@ export class ProjectDetailsPage implements OnInit {
 
   loading = signal(true);
   isDeleting = signal(false);
+  // Fix #11: inline confirm state instead of window.confirm
+  pendingDelete = signal(false);
   project = signal<Project | null>(null);
   tasks = signal<ProjectTask[]>([]);
-  teamMembers = signal<Array<{ name: string; initials: string; taskCount: number }>>([]);
+  // Fix #10: renamed to reflect what this actually is — contributors derived from tasks
+  taskContributors = signal<Array<{ name: string; initials: string; taskCount: number }>>([]);
   completionCount = signal(0);
 
   ngOnInit(): void {
@@ -72,7 +77,7 @@ export class ProjectDetailsPage implements OnInit {
           this.project.set(project);
           this.tasks.set(orderedTasks);
           this.completionCount.set(orderedTasks.filter((task) => task.status === 'Done').length);
-          this.teamMembers.set(this.buildTeamMembers(orderedTasks));
+          this.taskContributors.set(this.buildContributors(orderedTasks));
           this.loading.set(false);
         },
         error: () => {
@@ -83,20 +88,20 @@ export class ProjectDetailsPage implements OnInit {
       });
   }
 
-  deleteProject(): void {
+  // Fix #11: two-step inline confirm
+  requestDelete(): void {
+    this.pendingDelete.set(true);
+  }
+
+  cancelDelete(): void {
+    this.pendingDelete.set(false);
+  }
+
+  confirmDelete(): void {
     const project = this.project();
-    if (!project) {
-      return;
-    }
+    if (!project) return;
 
-    const canDelete = typeof window === 'undefined'
-      ? true
-      : window.confirm(`Delete project "${project.name}" and all its tasks? This cannot be undone.`);
-
-    if (!canDelete) {
-      return;
-    }
-
+    this.pendingDelete.set(false);
     const orgId = this.orgContext.getOrgId();
     this.isDeleting.set(true);
     this.projectService
@@ -114,10 +119,7 @@ export class ProjectDetailsPage implements OnInit {
   }
 
   getBudgetLabel(project: Project): string {
-    if (!project.budget || !project.budgetCurrency) {
-      return 'Not budgeted';
-    }
-
+    if (!project.budget || !project.budgetCurrency) return 'Not budgeted';
     return new Intl.NumberFormat('en-NG', {
       style: 'currency',
       currency: project.budgetCurrency,
@@ -126,53 +128,39 @@ export class ProjectDetailsPage implements OnInit {
   }
 
   getTimelineLabel(project: Project): string {
-    if (!project.startDate || !project.endDate) {
-      return 'Timeline pending';
-    }
-
+    if (!project.startDate || !project.endDate) return 'Timeline pending';
     return `${this.formatDate(project.startDate)} - ${this.formatDate(project.endDate)}`;
   }
 
   getCompletedPercentage(): number {
-    if (!this.tasks().length) {
-      return 0;
-    }
-
+    if (!this.tasks().length) return 0;
     return Math.round((this.completionCount() / this.tasks().length) * 100);
   }
 
   formatDueDate(value?: string): string {
-    if (!value) {
-      return 'No date';
-    }
-
+    if (!value) return 'No date';
     return this.formatDate(value);
   }
 
-  private buildTeamMembers(tasks: ProjectTask[]): Array<{ name: string; initials: string; taskCount: number }> {
-    const memberMap = new Map<string, { name: string; initials: string; taskCount: number }>();
+  private buildContributors(tasks: ProjectTask[]): Array<{ name: string; initials: string; taskCount: number }> {
+    const map = new Map<string, { name: string; initials: string; taskCount: number }>();
 
     for (const task of tasks) {
-      const assigneeName = task.assigneeName ?? 'Unassigned';
-      const existing = memberMap.get(assigneeName);
+      const name = task.assigneeName ?? 'Unassigned';
+      const existing = map.get(name);
       if (existing) {
         existing.taskCount += 1;
         continue;
       }
 
-      memberMap.set(assigneeName, {
-        name: assigneeName,
-        initials: assigneeName
-          .split(' ')
-          .map((part) => part[0])
-          .join('')
-          .slice(0, 2)
-          .toUpperCase(),
+      map.set(name, {
+        name,
+        initials: name.split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase(),
         taskCount: 1,
       });
     }
 
-    return [...memberMap.values()];
+    return [...map.values()];
   }
 
   private formatDate(value: string): string {

@@ -61,6 +61,8 @@ export class TaskManagementPage implements OnInit {
   isDeletingTask = signal<string | null>(null);
   dialogOpen = signal(false);
   dialogMode = signal<'create' | 'edit'>('create');
+  // Confirm-inline delete state: holds the task.id pending confirmation
+  pendingDeleteTaskId = signal<string | null>(null);
   activeTaskId = signal<string | null>(null);
 
   projects = signal<Project[]>([]);
@@ -70,6 +72,7 @@ export class TaskManagementPage implements OnInit {
   projectFilter = signal<string | null>(null);
   projectName = signal<string | null>(null);
   currentUserName = signal(this.projectService.getCurrentUserDisplayName());
+  // Fix #5: use ID-based matching, not name-based
   currentUserId = signal(this.authService.getCurrentUser()?.id ?? '');
 
   tabOptions = [
@@ -109,8 +112,13 @@ export class TaskManagementPage implements OnInit {
   filteredTasks = computed(() => {
     let filtered = this.tasks();
 
+    // Fix #5: filter by assigneeId, fall back to name only when assigneeId is absent
     if (this.selectedTab() === 'my-tasks') {
-      filtered = filtered.filter((task) => task.assigneeName === this.currentUserName());
+      const uid = this.currentUserId();
+      const uname = this.currentUserName();
+      filtered = filtered.filter((task) =>
+        task.assigneeId ? task.assigneeId === uid : task.assigneeName === uname,
+      );
     }
 
     if (this.selectedTab() === 'completed') {
@@ -130,31 +138,25 @@ export class TaskManagementPage implements OnInit {
     });
   });
 
+  // Fix #7: stat cards read from unfiltered tasks(), not filteredTasks()
   overdueCount = computed(
-    () => this.filteredTasks().filter((task) => task.dueDate && this.isOverdue(task.dueDate)).length,
+    () => this.tasks().filter((task) => task.status !== 'Done' && task.dueDate && this.isOverdue(task.dueDate)).length,
   );
 
   dueThisWeekCount = computed(() =>
-    this.filteredTasks().filter((task) => task.dueDate && this.isDueThisWeek(task.dueDate)).length,
+    this.tasks().filter((task) => task.status !== 'Done' && task.dueDate && this.isDueThisWeek(task.dueDate)).length,
   );
 
   inProgressCount = computed(
-    () => this.filteredTasks().filter((task) => task.status === 'In Progress').length,
+    () => this.tasks().filter((task) => task.status === 'In Progress').length,
   );
 
   workspaceLabel = computed(() => {
     if (this.projectName()) {
       return `${this.projectName()} task workspace`;
     }
-
-    if (this.selectedTab() === 'my-tasks') {
-      return 'Assigned work';
-    }
-
-    if (this.selectedTab() === 'completed') {
-      return 'Completed work';
-    }
-
+    if (this.selectedTab() === 'my-tasks') return 'Assigned work';
+    if (this.selectedTab() === 'completed') return 'Completed work';
     return 'Organization task workspace';
   });
 
@@ -275,23 +277,25 @@ export class TaskManagementPage implements OnInit {
       });
   }
 
-  deleteTask(task: ProjectTask): void {
-    const canDelete = typeof window === 'undefined'
-      ? true
-      : window.confirm(`Delete task "${task.title}"? This cannot be undone.`);
+  // Fix #6: inline confirm pattern — first click arms the pending state, second click executes
+  requestDeleteTask(task: ProjectTask): void {
+    this.pendingDeleteTaskId.set(task.id);
+  }
 
-    if (!canDelete) {
-      return;
-    }
+  cancelDeleteTask(): void {
+    this.pendingDeleteTaskId.set(null);
+  }
 
+  confirmDeleteTask(task: ProjectTask): void {
     const orgId = this.orgContext.getOrgId();
+    this.pendingDeleteTaskId.set(null);
     this.isDeletingTask.set(task.id);
     this.projectService
       .deleteTask(orgId, task.projectId, task.id)
       .pipe(finalize(() => this.isDeletingTask.set(null)))
       .subscribe({
         next: () => {
-          this.toastService.success('Task deleted successfully');
+          this.toastService.success('Task deleted');
           this.loadTasks();
         },
         error: (err) => {
@@ -301,10 +305,7 @@ export class TaskManagementPage implements OnInit {
   }
 
   formatDueDate(value?: string): string {
-    if (!value) {
-      return 'No date';
-    }
-
+    if (!value) return 'No date';
     return new Intl.DateTimeFormat('en-NG', {
       month: 'short',
       day: 'numeric',
@@ -348,52 +349,28 @@ export class TaskManagementPage implements OnInit {
   }
 
   getTaskStateLabel(task: ProjectTask): string {
-    if (task.status === 'Done') {
-      return 'Completed';
-    }
-
-    if (task.dueDate && this.isOverdue(task.dueDate)) {
-      return 'Overdue';
-    }
-
-    if (task.status === 'In Progress') {
-      return 'In Progress';
-    }
-
+    if (task.status === 'Done') return 'Completed';
+    if (task.dueDate && this.isOverdue(task.dueDate)) return 'Overdue';
+    if (task.status === 'In Progress') return 'In Progress';
     return 'Queued';
   }
 
   getTaskStateClasses(task: ProjectTask): string {
-    if (task.status === 'Done') {
-      return 'bg-emerald-50 text-emerald-700';
-    }
-
-    if (task.dueDate && this.isOverdue(task.dueDate)) {
-      return 'bg-rose-50 text-rose-700';
-    }
-
-    if (task.status === 'In Progress') {
-      return 'bg-blue-50 text-blue-700';
-    }
-
+    if (task.status === 'Done') return 'bg-emerald-50 text-emerald-700';
+    if (task.dueDate && this.isOverdue(task.dueDate)) return 'bg-rose-50 text-rose-700';
+    if (task.status === 'In Progress') return 'bg-blue-50 text-blue-700';
     return 'bg-slate-100 text-slate-600';
   }
 
   private toDatetimeLocal(value?: string): string {
-    if (!value) {
-      return '';
-    }
-
+    if (!value) return '';
     const date = new Date(value);
     const pad = (part: number) => String(part).padStart(2, '0');
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
   }
 
   private toIsoString(value: string): string | undefined {
-    if (!value) {
-      return undefined;
-    }
-
+    if (!value) return undefined;
     return new Date(value).toISOString();
   }
 }

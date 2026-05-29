@@ -229,7 +229,7 @@ export const WORK_POLICY_REPOSITORY = new InjectionToken<WorkPolicyRepository>(
   'WORK_POLICY_REPOSITORY',
   {
     providedIn: 'root',
-    factory: () => inject(MockWorkPolicyRepository),
+    factory: () => inject(ApiWorkPolicyRepository),
   },
 );
 

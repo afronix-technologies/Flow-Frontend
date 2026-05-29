@@ -1,0 +1,337 @@
+<ui-slide-over
+  [open]="open"
+  title=""
+  width="52%"
+  (closeRequest)="close()">
+
+  <ng-template uiSlideOverContent>
+
+    <!-- Success state -->
+    @if (complete()) {
+      <div class="flex flex-col items-center justify-center h-full gap-6 py-16 text-center">
+        <div class="w-16 h-16 rounded-full bg-emerald-50 flex items-center justify-center">
+          <i class="pi pi-check-circle text-3xl text-emerald-500"></i>
+        </div>
+        <div class="space-y-2">
+          <h2 class="text-xl font-bold" style="color: var(--wazi-text-dark);">You're on {{ plan?.name }}!</h2>
+          <p class="text-sm" style="color: var(--wazi-text-light);">Your plan has been upgraded. Changes take effect immediately.</p>
+        </div>
+        <ui-button variant="primary" size="md" (click)="close()">Done</ui-button>
+      </div>
+    }
+
+    @if (!complete()) {
+
+      <!-- Step indicator -->
+      <div class="upgrade-steps">
+        @for (s of steps; track s; let i = $index) {
+          <div class="upgrade-step" [class.active]="stepIndex() === i" [class.done]="stepIndex() > i">
+            <div class="upgrade-step-dot">
+              @if (stepIndex() > i) { <i class="pi pi-check text-[10px]"></i> }
+              @else { {{ i + 1 }} }
+            </div>
+            <span class="upgrade-step-label">{{ stepLabel(s) }}</span>
+          </div>
+          @if (i < steps.length - 1) { <div class="upgrade-step-line" [class.done]="stepIndex() > i"></div> }
+        }
+      </div>
+
+      <!-- ── Step 1: Confirm plan ───────────────────────────────────── -->
+      @if (step() === 'confirm') {
+        <div class="space-y-6">
+          <div>
+            <h3 class="text-base font-semibold mb-1" style="color: var(--wazi-text-dark);">
+              Upgrading to {{ plan?.name }}
+            </h3>
+            <p class="text-sm" style="color: var(--wazi-text-light);">{{ plan?.tagline }}</p>
+          </div>
+
+          <!-- Plan card -->
+          <div class="upgrade-plan-card">
+            <div class="flex items-start justify-between gap-4">
+              <div class="space-y-1">
+                <p class="text-sm font-semibold" style="color: var(--wazi-text-dark);">{{ plan?.name }} Plan</p>
+                @if ((plan?.pricePerSeat ?? 0) > 0) {
+                  <p class="text-2xl font-bold" style="color: var(--wazi-text-dark);">
+                    ${{ plan?.pricePerSeat }}<span class="text-sm font-normal text-slate-400"> /seat/mo</span>
+                  </p>
+                } @else {
+                  <p class="text-2xl font-bold text-emerald-600">Free</p>
+                }
+              </div>
+              <ui-badge tone="blue">New plan</ui-badge>
+            </div>
+            <ul class="mt-4 space-y-2">
+              @for (h of plan?.highlights ?? []; track h) {
+                <li class="flex items-center gap-2 text-xs" style="color: var(--wazi-text-light);">
+                  <i class="pi pi-check-circle text-emerald-500 text-[13px]"></i> {{ h }}
+                </li>
+              }
+            </ul>
+          </div>
+
+          <!-- Seat count -->
+          <div class="space-y-2">
+            <label class="text-xs font-semibold uppercase tracking-wide" style="color: var(--wazi-text-lighter);">Number of seats</label>
+            <div class="flex items-center gap-3">
+              <button type="button" class="upgrade-seat-btn" (click)="seats.set(seats() > 1 ? seats() - 1 : 1)">
+                <i class="pi pi-minus text-xs"></i>
+              </button>
+              <span class="text-lg font-bold w-8 text-center" style="color: var(--wazi-text-dark);">{{ seats() }}</span>
+              <button type="button" class="upgrade-seat-btn"
+                (click)="seats.set(plan?.seatLimit == null || seats() < plan!.seatLimit! ? seats() + 1 : seats())">
+                <i class="pi pi-plus text-xs"></i>
+              </button>
+              @if (plan?.seatLimit) {
+                <span class="text-xs" style="color: var(--wazi-text-lighter);">max {{ plan?.seatLimit }}</span>
+              }
+            </div>
+          </div>
+
+          <!-- Billing cycle toggle -->
+          @if ((plan?.annualDiscount ?? 0) > 0) {
+            <div class="space-y-2">
+              <label class="text-xs font-semibold uppercase tracking-wide" style="color: var(--wazi-text-lighter);">Billing cycle</label>
+              <div class="upgrade-cycle-toggle">
+                <button type="button" class="upgrade-cycle-btn" [class.active]="cycle === 'monthly'"
+                  (click)="billingForm.get('cycle')?.setValue('monthly')">Monthly</button>
+                <button type="button" class="upgrade-cycle-btn" [class.active]="cycle === 'annual'"
+                  (click)="billingForm.get('cycle')?.setValue('annual')">
+                  Annual
+                  <span class="upgrade-save-badge">Save {{ (plan!.annualDiscount! * 100) | number:'1.0-0' }}%</span>
+                </button>
+              </div>
+              @if (cycle === 'annual' && annualSavings() > 0) {
+                <p class="text-xs text-emerald-600 font-medium">You save ${{ annualSavings() }} / year vs monthly billing.</p>
+              }
+            </div>
+          }
+
+          <!-- Cost summary -->
+          <div class="upgrade-summary">
+            <div class="flex items-center justify-between text-sm">
+              <span style="color: var(--wazi-text-light);">{{ seats() }} seat{{ seats() > 1 ? 's' : '' }} × ${{ plan?.pricePerSeat }}/mo</span>
+              <span class="font-medium" style="color: var(--wazi-text-dark);">${{ monthlyTotal() }}/mo</span>
+            </div>
+            @if (cycle === 'annual' && annualSavings() > 0) {
+              <div class="flex items-center justify-between text-sm">
+                <span style="color: var(--wazi-text-light);">Annual discount ({{ (plan!.annualDiscount! * 100) | number:'1.0-0' }}%)</span>
+                <span class="font-medium text-emerald-600">−${{ monthlyTotal() - effectiveMonthly() }}/mo</span>
+              </div>
+            }
+            <div class="flex items-center justify-between text-sm font-semibold border-t border-slate-100 pt-3 mt-1">
+              <span style="color: var(--wazi-text-dark);">Total due {{ cycle === 'annual' ? 'annually' : 'monthly' }}</span>
+              <span style="color: var(--wazi-text-dark);">
+                ${{ cycle === 'annual' ? effectiveMonthly() * 12 : effectiveMonthly() }}
+                <span class="text-xs font-normal text-slate-400">{{ cycle === 'annual' ? '/yr' : '/mo' }}</span>
+              </span>
+            </div>
+          </div>
+
+          <ui-button variant="primary" size="md" [fullWidth]="true" (click)="next()">
+            Continue to Payment <i class="pi pi-arrow-right text-xs ml-1"></i>
+          </ui-button>
+        </div>
+      }
+
+      <!-- ── Step 2: Payment ────────────────────────────────────────── -->
+      @if (step() === 'payment') {
+        <form [formGroup]="billingForm" class="space-y-5" (ngSubmit)="next()">
+          <div>
+            <h3 class="text-base font-semibold mb-1" style="color: var(--wazi-text-dark);">Payment details</h3>
+            <p class="text-sm" style="color: var(--wazi-text-light);">Your payment is encrypted and never stored on our servers.</p>
+          </div>
+
+          <!-- Security trust bar -->
+          <div class="upgrade-trust-bar">
+            <span class="upgrade-trust-item"><i class="pi pi-lock"></i> 256-bit TLS encryption</span>
+            <span class="upgrade-trust-item"><i class="pi pi-shield"></i> PCI DSS Level 1</span>
+            <span class="upgrade-trust-item"><i class="pi pi-eye-slash"></i> Card data never stored</span>
+          </div>
+
+          <!-- Card number -->
+          <div class="upgrade-field">
+            <label class="upgrade-label">Card number</label>
+            <div class="upgrade-card-input-wrap">
+              <input
+                type="text"
+                inputmode="numeric"
+                autocomplete="cc-number"
+                placeholder="1234 5678 9012 3456"
+                maxlength="19"
+                class="upgrade-input"
+                [class.error]="billingForm.get('cardNumber')?.touched && billingForm.get('cardNumber')?.invalid"
+                (input)="formatCardInput($event)"
+                (blur)="billingForm.get('cardNumber')?.markAsTouched()"
+              />
+              <div class="upgrade-card-icons">
+                <span class="upgrade-card-brand">VISA</span>
+                <span class="upgrade-card-brand mc">MC</span>
+              </div>
+            </div>
+            @if (fieldError('cardNumber')) {
+              <p class="upgrade-field-error">{{ fieldError('cardNumber') }}</p>
+            }
+          </div>
+
+          <!-- Expiry + CVC -->
+          <div class="grid grid-cols-2 gap-4">
+            <div class="upgrade-field">
+              <label class="upgrade-label">Expiry date</label>
+              <input
+                type="text"
+                inputmode="numeric"
+                autocomplete="cc-exp"
+                placeholder="MM / YY"
+                maxlength="7"
+                class="upgrade-input"
+                [class.error]="billingForm.get('cardExpiry')?.touched && billingForm.get('cardExpiry')?.invalid"
+                (input)="formatExpiry($event)"
+                (blur)="billingForm.get('cardExpiry')?.markAsTouched()"
+              />
+              @if (fieldError('cardExpiry')) {
+                <p class="upgrade-field-error">{{ fieldError('cardExpiry') }}</p>
+              }
+            </div>
+            <div class="upgrade-field">
+              <label class="upgrade-label">CVC / CVV</label>
+              <div class="upgrade-card-input-wrap">
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="cc-csc"
+                  placeholder="•••"
+                  maxlength="4"
+                  class="upgrade-input"
+                  [class.error]="billingForm.get('cardCvc')?.touched && billingForm.get('cardCvc')?.invalid"
+                  formControlName="cardCvc"
+                  (blur)="billingForm.get('cardCvc')?.markAsTouched()"
+                />
+                <i class="pi pi-question-circle upgrade-cvc-hint" title="3 digits on the back of your card"></i>
+              </div>
+              @if (fieldError('cardCvc')) {
+                <p class="upgrade-field-error">{{ fieldError('cardCvc') }}</p>
+              }
+            </div>
+          </div>
+
+          <!-- Cardholder name -->
+          <div class="upgrade-field">
+            <label class="upgrade-label">Cardholder name</label>
+            <input
+              type="text"
+              autocomplete="cc-name"
+              placeholder="Name as it appears on card"
+              class="upgrade-input"
+              [class.error]="billingForm.get('cardName')?.touched && billingForm.get('cardName')?.invalid"
+              formControlName="cardName"
+            />
+            @if (fieldError('cardName')) {
+              <p class="upgrade-field-error">{{ fieldError('cardName') }}</p>
+            }
+          </div>
+
+          <div class="border-t border-slate-100 pt-4 space-y-4">
+            <p class="text-xs font-semibold uppercase tracking-wide" style="color: var(--wazi-text-lighter);">Billing address</p>
+
+            <div class="upgrade-field">
+              <label class="upgrade-label">Address</label>
+              <input type="text" autocomplete="street-address" placeholder="123 Main Street" class="upgrade-input"
+                [class.error]="billingForm.get('addressLine')?.touched && billingForm.get('addressLine')?.invalid"
+                formControlName="addressLine" />
+              @if (fieldError('addressLine')) { <p class="upgrade-field-error">{{ fieldError('addressLine') }}</p> }
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div class="upgrade-field">
+                <label class="upgrade-label">City</label>
+                <input type="text" autocomplete="address-level2" placeholder="Lagos" class="upgrade-input"
+                  [class.error]="billingForm.get('city')?.touched && billingForm.get('city')?.invalid"
+                  formControlName="city" />
+                @if (fieldError('city')) { <p class="upgrade-field-error">{{ fieldError('city') }}</p> }
+              </div>
+              <div class="upgrade-field">
+                <label class="upgrade-label">Country</label>
+                <input type="text" autocomplete="country-name" placeholder="Nigeria" class="upgrade-input"
+                  [class.error]="billingForm.get('country')?.touched && billingForm.get('country')?.invalid"
+                  formControlName="country" />
+                @if (fieldError('country')) { <p class="upgrade-field-error">{{ fieldError('country') }}</p> }
+              </div>
+            </div>
+          </div>
+
+          <div class="flex gap-3">
+            <ui-button type="button" variant="outline" size="md" (click)="back()">Back</ui-button>
+            <ui-button type="submit" variant="primary" size="md" [fullWidth]="true" (click)="next()">
+              Review order <i class="pi pi-arrow-right text-xs ml-1"></i>
+            </ui-button>
+          </div>
+        </form>
+      }
+
+      <!-- ── Step 3: Review & confirm ───────────────────────────────── -->
+      @if (step() === 'review') {
+        <div class="space-y-6">
+          <div>
+            <h3 class="text-base font-semibold mb-1" style="color: var(--wazi-text-dark);">Review your order</h3>
+            <p class="text-sm" style="color: var(--wazi-text-light);">Check everything looks right before confirming.</p>
+          </div>
+
+          <div class="upgrade-review-card space-y-4">
+            <!-- Plan row -->
+            <div class="upgrade-review-row">
+              <span class="upgrade-review-label">Plan</span>
+              <span class="upgrade-review-value">{{ plan?.name }}</span>
+            </div>
+            <div class="upgrade-review-row">
+              <span class="upgrade-review-label">Seats</span>
+              <span class="upgrade-review-value">{{ seats() }}</span>
+            </div>
+            <div class="upgrade-review-row">
+              <span class="upgrade-review-label">Billing cycle</span>
+              <span class="upgrade-review-value capitalize">{{ cycle }}</span>
+            </div>
+            <div class="upgrade-review-row">
+              <span class="upgrade-review-label">Payment card</span>
+              <span class="upgrade-review-value font-mono text-sm">{{ maskedCard() }}</span>
+            </div>
+            <div class="border-t border-slate-100"></div>
+            <div class="upgrade-review-row">
+              <span class="text-sm font-semibold" style="color: var(--wazi-text-dark);">Total charged today</span>
+              <span class="text-base font-bold" style="color: var(--wazi-text-dark);">
+                ${{ cycle === 'annual' ? effectiveMonthly() * 12 : effectiveMonthly() }}
+                <span class="text-xs font-normal text-slate-400">{{ cycle === 'annual' ? '/yr' : '/mo' }}</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Legal notice -->
+          <p class="text-xs leading-relaxed" style="color: var(--wazi-text-lighter);">
+            By confirming, you authorise Flow to charge your card for the amount above on a recurring basis until cancelled.
+            Charges appear as <strong>AFRONIX FLOW</strong> on your statement. You can cancel anytime from billing settings.
+          </p>
+
+          <!-- Security reassurance -->
+          <div class="upgrade-trust-bar">
+            <span class="upgrade-trust-item"><i class="pi pi-lock"></i> Encrypted payment</span>
+            <span class="upgrade-trust-item"><i class="pi pi-refresh"></i> Cancel anytime</span>
+            <span class="upgrade-trust-item"><i class="pi pi-file"></i> Invoice emailed</span>
+          </div>
+
+          <div class="flex gap-3">
+            <ui-button variant="outline" size="md" (click)="back()">Back</ui-button>
+            <ui-button variant="primary" size="md" [fullWidth]="true" (click)="confirm()" [disabled]="submitting()">
+              @if (submitting()) {
+                <i class="pi pi-spin pi-spinner text-sm"></i> Processing…
+              } @else {
+                <i class="pi pi-shield text-sm"></i> Confirm & Pay
+              }
+            </ui-button>
+          </div>
+        </div>
+      }
+
+    }
+
+  </ng-template>
+</ui-slide-over>

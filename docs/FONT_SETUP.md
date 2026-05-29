@@ -15,7 +15,6 @@ https://www.fontshare.com/?q=General+Sans
 2. Copy all `.ttf` or `.otf` files to: `public/fonts/general-sans/`
 
 ### Step 3: Files You Need
-The font family includes these weights:
 - General Sans Regular (400)
 - General Sans Medium (500)
 - General Sans Semibold (600)

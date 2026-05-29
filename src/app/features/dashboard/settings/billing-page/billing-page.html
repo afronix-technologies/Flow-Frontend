@@ -1,0 +1,210 @@
+<page-header [breadcrumbs]="['', 'Settings', 'Billing']" description="Manage your plan, seats, feature packs, and invoices." />
+
+@if (loading()) {
+  <div class="space-y-4 mt-4">
+    @for (i of [1,2,3]; track i) {
+      <div class="h-32 rounded-xl bg-slate-100 animate-pulse"></div>
+    }
+  </div>
+}
+
+@if (!loading() && sub(); as s) {
+  <div class="mt-4 space-y-5">
+
+    <!-- 1 · Current Plan -->
+    <section class="card-base p-6">
+      <div class="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+        <div class="space-y-3">
+          <p class="label-small">Current Plan</p>
+          <div class="flex flex-wrap items-center gap-3">
+            <h2 class="header-secondary">{{ s.planName }}</h2>
+            <ui-badge [tone]="statusTone()">{{ s.status | titlecase }}</ui-badge>
+            <ui-badge tone="slate">{{ configLabel(s.workspaceConfig) }}</ui-badge>
+          </div>
+          <div class="flex flex-wrap gap-4 text-sm" style="color: var(--wazi-text-light);">
+            <span class="inline-flex items-center gap-1.5">
+              <ui-icon name="pi-refresh" size="xs" color="muted" />
+              {{ s.billingCycle | titlecase }}
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <ui-icon name="pi-calendar" size="xs" color="muted" />
+              Renews {{ formatDate(s.currentPeriodEnd) }}
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <ui-icon name="pi-dollar" size="xs" color="muted" />
+              {{ formatCurrency(s.monthlyTotal) }} / mo
+            </span>
+          </div>
+          @if (s.billingCycle === 'monthly' && cycleSavings() > 0) {
+            <p class="text-xs text-emerald-600 font-medium">
+              Switch to annual and save {{ formatCurrency(cycleSavings()) }} / year
+            </p>
+          }
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <ui-button variant="outline" size="sm" (click)="showPlans.set(!showPlans())">
+            <ui-icon name="pi-arrow-up-right" size="xs" /> Change Plan
+          </ui-button>
+          <ui-button variant="outline" size="sm" routerLink="/dashboard/settings/general">
+            <ui-icon name="pi-cog" size="xs" /> Change Workspace
+          </ui-button>
+        </div>
+      </div>
+
+      <!-- Plan comparison toggle -->
+      @if (showPlans()) {
+        <div class="mt-6 pt-6 border-t border-slate-100 divide-y divide-slate-100">
+          @for (plan of allPlans(); track plan.name) {
+            <div class="flex items-center gap-4 py-4"
+              [class.opacity-60]="isPlanBelow(plan.name, s.planName)">
+
+              <!-- Left: name + tagline -->
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <p class="text-sm font-semibold" style="color: var(--wazi-text-dark);">{{ plan.name }}</p>
+                  @if (plan.name === s.planName) {
+                    <ui-badge tone="blue">Current</ui-badge>
+                  }
+                  @if (isPlanBelow(plan.name, s.planName)) {
+                    <ui-badge tone="slate">Downgrade</ui-badge>
+                  }
+                </div>
+                <p class="text-xs mt-0.5" style="color: var(--wazi-text-light);">{{ plan.tagline }}</p>
+              </div>
+
+              <!-- Middle: price + key highlights -->
+              <div class="hidden sm:flex items-center gap-6 flex-shrink-0">
+                <p class="text-sm font-bold w-24 text-right" style="color: var(--wazi-text-dark);">
+                  @if (plan.name === 'Free') {
+                    <span class="text-emerald-600">Free</span>
+                  } @else if (plan.pricePerSeat > 0) {
+                    ${{ plan.pricePerSeat }}<span class="text-xs font-normal text-slate-400"> /seat/mo</span>
+                  } @else {
+                    <span>Custom</span>
+                  }
+                </p>
+                <ul class="flex flex-wrap gap-x-4 gap-y-1">
+                  @for (h of plan.highlights; track h) {
+                    <li class="flex items-center gap-1 text-xs" style="color: var(--wazi-text-light);">
+                      <ui-icon name="pi-check-circle" size="xs" color="green" /> {{ h }}
+                    </li>
+                  }
+                </ul>
+              </div>
+
+              <!-- Right: action -->
+              <div class="flex-shrink-0">
+                @if (plan.name === s.planName) {
+                  <p class="text-xs font-medium text-blue-600">Active</p>
+                } @else if (plan.name === 'Enterprise') {
+                  <ui-button variant="outline" size="sm">
+                    <ui-icon name="pi-envelope" size="xs" /> Contact Sales
+                  </ui-button>
+                } @else if (isPlanBelow(plan.name, s.planName)) {
+                  <ui-button variant="ghost" size="sm">
+                    Downgrade
+                  </ui-button>
+                } @else {
+                  <ui-button variant="primary" size="sm">
+                    Upgrade
+                  </ui-button>
+                }
+              </div>
+
+            </div>
+          }
+        </div>
+      }
+    </section>
+
+    <!-- 2 · Seats & Usage -->
+    <section class="card-base p-6 space-y-4">
+      <p class="label-small">Seats &amp; Usage</p>
+      <div class="flex items-end justify-between">
+        <div>
+          <p class="text-2xl font-bold" style="color: var(--wazi-text-dark);">
+            {{ s.seatCount }} <span class="text-base font-normal text-slate-400">of {{ s.seatLimit ?? '∞' }} seats</span>
+          </p>
+          <p class="text-xs mt-0.5" style="color: var(--wazi-text-light);">Active members in your organisation</p>
+        </div>
+        <ui-button variant="outline" size="sm">
+          <ui-icon name="pi-users" size="xs" /> Manage Seats
+        </ui-button>
+      </div>
+      <ui-progress-bar [value]="seatPct()" [color]="seatBarColor()" [height]="8" [showLabel]="true" />
+    </section>
+
+    <!-- 3 · Feature Packs -->
+    <section class="card-base p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="label-small">Feature Packs</p>
+          <p class="text-sm mt-1" style="color: var(--wazi-text-light);">Add capabilities from other workspace configurations.</p>
+        </div>
+        <ui-button variant="outline" size="sm" routerLink="/dashboard/settings/features">
+          <ui-icon name="pi-sliders-h" size="xs" /> Manage Features
+        </ui-button>
+      </div>
+
+      @if (s.activePacks.length) {
+        <div class="space-y-3">
+          @for (pack of s.activePacks; track pack.id) {
+            <div class="flex items-center justify-between rounded-lg border border-slate-200 px-4 py-3">
+              <div>
+                <p class="text-sm font-semibold" style="color: var(--wazi-text-dark);">{{ pack.name }}</p>
+                <p class="text-xs mt-0.5" style="color: var(--wazi-text-light);">{{ formatCurrency(pack.pricePerSeat) }} / seat / mo</p>
+              </div>
+              <ui-badge tone="green">Active</ui-badge>
+            </div>
+          }
+        </div>
+      }
+
+      <div class="space-y-3">
+        <p class="text-xs font-semibold uppercase tracking-wide" style="color: var(--wazi-text-lighter);">Available to add</p>
+        @for (pack of availPacks(); track pack.id) {
+          <div class="flex items-start justify-between rounded-lg border border-dashed border-slate-200 px-4 py-3 gap-4">
+            <div class="space-y-1 min-w-0">
+              <p class="text-sm font-semibold" style="color: var(--wazi-text-dark);">{{ pack.name }}</p>
+              <p class="text-xs" style="color: var(--wazi-text-light);">{{ pack.description }}</p>
+              <div class="flex flex-wrap gap-1 mt-1">
+                @for (f of pack.features; track f) {
+                  <ui-badge tone="slate">{{ featureName(f) }}</ui-badge>
+                }
+              </div>
+            </div>
+            <div class="flex flex-col items-end gap-2 flex-shrink-0">
+              <p class="text-sm font-bold" style="color: var(--wazi-text-dark);">+{{ formatCurrency(pack.pricePerSeat) }}<span class="text-xs font-normal text-slate-400">/seat/mo</span></p>
+              <ui-button variant="primary" size="sm">Add Pack</ui-button>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- 4 · Invoice History -->
+    <section class="card-base p-6 space-y-4">
+      <p class="label-small">Invoice History</p>
+      <div class="divide-y divide-slate-100">
+        @for (inv of invoices(); track inv.id) {
+          <div class="flex items-center justify-between py-3 gap-4">
+            <div class="min-w-0">
+              <p class="text-sm font-medium truncate" style="color: var(--wazi-text-dark);">{{ inv.description }}</p>
+              <p class="text-xs mt-0.5" style="color: var(--wazi-text-light);">{{ formatDate(inv.date) }}</p>
+            </div>
+            <div class="flex items-center gap-4 flex-shrink-0">
+              <ui-badge [tone]="inv.status === 'paid' ? 'green' : 'yellow'">{{ inv.status | titlecase }}</ui-badge>
+              <p class="text-sm font-semibold" style="color: var(--wazi-text-dark);">{{ formatCurrency(inv.amount, inv.currency) }}</p>
+              <ui-button variant="ghost" size="sm">
+                <ui-icon name="pi-download" size="xs" color="muted" />
+              </ui-button>
+            </div>
+          </div>
+        } @empty {
+          <p class="py-6 text-center text-sm" style="color: var(--wazi-text-light);">No invoices yet.</p>
+        }
+      </div>
+    </section>
+
+  </div>
+}

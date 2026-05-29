@@ -71,11 +71,11 @@ export class ProjectCreatePage implements OnInit {
     projectCode: ['', [Validators.required, Validators.minLength(3)]],
     name: ['', [Validators.required, Validators.minLength(3)]],
     description: [''],
-    timeEstimateAmount: [0, [Validators.required, Validators.min(1)]],
-    timeEstimateUnit: ['Weeks', Validators.required],
-    budget: [0, [Validators.required, Validators.min(0)]],
-    budgetCurrency: ['NGN', Validators.required],
-    category: ['Billable', Validators.required],
+    timeEstimateAmount: [null],
+    timeEstimateUnit: ['Weeks'],
+    budget: [null],
+    budgetCurrency: ['NGN'],
+    category: ['Billable'],
     clientName: [''],
     isDefault: [false],
   });
@@ -123,23 +123,18 @@ export class ProjectCreatePage implements OnInit {
   }
 
   private validateCurrentStep(): boolean {
-    const step1Fields = ['projectCode', 'name'];
-    const step2Fields = ['timeEstimateAmount', 'timeEstimateUnit', 'budget', 'category'];
-
-    let fieldsToValidate: string[] = [];
-    if (this.currentStep() === 1) fieldsToValidate = step1Fields;
-    if (this.currentStep() === 2) fieldsToValidate = step2Fields;
+    // Only step 1 has required fields (projectCode, name)
+    if (this.currentStep() !== 1) return true;
 
     let isValid = true;
-    fieldsToValidate.forEach((field) => {
+    for (const field of ['projectCode', 'name']) {
       const control = this.projectForm.get(field);
       if (control?.invalid) {
         control.markAsTouched();
         this.markFieldTouched(field);
         isValid = false;
       }
-    });
-
+    }
     return isValid;
   }
 
@@ -188,7 +183,12 @@ export class ProjectCreatePage implements OnInit {
     }
 
     const orgId = this.orgContext.getOrgId();
-    const projectData = this.projectForm.getRawValue() as Partial<Project>;
+    const rawValue = this.projectForm.getRawValue();
+    const projectData: Partial<Project> = {
+      ...rawValue,
+      timeEstimateAmount: Number(rawValue.timeEstimateAmount),
+      budget: Number(rawValue.budget),
+    };
     const request$ = this.isEditMode() && this.editingProjectId()
       ? this.projectService.updateProject(orgId, this.editingProjectId()!, projectData)
       : this.projectService.createNewProject(orgId, projectData);

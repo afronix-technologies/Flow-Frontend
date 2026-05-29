@@ -1,6 +1,6 @@
 {
   "/api": {
-    "target": "https://staging.flow.afronix.com:8443",
+    "target": "https://devflow.afronix.com:8443",
     "secure": false,
     "changeOrigin": true,
     "logLevel": "debug"
