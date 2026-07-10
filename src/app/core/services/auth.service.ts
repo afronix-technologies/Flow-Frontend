@@ -9,6 +9,8 @@ import {
   ChangePasswordDto,
   ForgotPasswordDto,
   InviteUserDto,
+  JoinLinkInfo,
+  JoinViaLinkDto,
   LoginDto,
   ManualVerifyDto,
   Organization,
@@ -170,16 +172,16 @@ export class AuthService {
    * Request a password reset email.
    * @param dto Email address
    */
-  forgotPassword(dto: ForgotPasswordDto): Observable<void> {
-    return this.http.post<void>(`${this.apiUrl}/auth/forgot-password`, dto);
+  forgotPassword(dto: ForgotPasswordDto): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.apiUrl}/auth/forgot-password`, dto);
   }
 
   /**
    * Reset password using a token.
    * @param dto Token and new password
    */
-  resetPassword(dto: ResetPasswordDto): Observable<void> {
-    return this.http.post<void>(`${this.apiUrl}/auth/reset-password`, dto);
+  resetPassword(dto: ResetPasswordDto): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.apiUrl}/auth/reset-password`, dto);
   }
 
   // =========================================================================
@@ -245,34 +247,37 @@ export class AuthService {
   }
 
   /**
-   * Accept an invitation using a token.
+   * Accept an invitation using a token. Returns a full auth session, since
+   * the backend logs the new user in immediately on acceptance.
    * @param dto Acceptance details
    */
-  acceptInvitation(dto: AcceptInvitationDto): Observable<void> {
-    return this.http.post<void>(`${this.apiUrl}/invitations/accept`, dto);
+  acceptInvitation(dto: AcceptInvitationDto): Observable<AuthResponseDto> {
+    return this.http.post<AuthResponseDto>(`${this.apiUrl}/invitations/accept`, dto);
   }
 
   /**
    * Generate or refresh the organization join link.
    */
-  generateJoinLink(): Observable<void> {
-    return this.http.post<void>(`${this.apiUrl}/invitations/link/generate`, {});
+  generateJoinLink(): Observable<{ link: string; token: string }> {
+    return this.http.post<{ link: string; token: string }>(`${this.apiUrl}/invitations/link/generate`, {});
   }
 
   /**
-   * Validate a join link.
+   * Validate a join link before showing the join form.
    * @param token Join link token
    */
-  validateJoinLink(token: string): Observable<void> {
-    return this.http.get<void>(`${this.apiUrl}/invitations/link/${token}`);
+  validateJoinLink(token: string): Observable<JoinLinkInfo> {
+    return this.http.get<JoinLinkInfo>(`${this.apiUrl}/invitations/link/${token}`);
   }
 
   /**
-   * Join an organization via a link.
+   * Join an organization via a link. Returns a full auth session, since the
+   * backend creates the user and logs them in immediately on joining.
    * @param token Join link token
+   * @param dto Email, name, and password for the new account
    */
-  joinViaLink(token: string): Observable<void> {
-    return this.http.post<void>(`${this.apiUrl}/invitations/link/${token}/join`, {});
+  joinViaLink(token: string, dto: JoinViaLinkDto): Observable<AuthResponseDto> {
+    return this.http.post<AuthResponseDto>(`${this.apiUrl}/invitations/link/${token}/join`, dto);
   }
 
   // =========================================================================

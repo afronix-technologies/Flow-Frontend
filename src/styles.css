@@ -385,9 +385,9 @@ h6 {
 
   /* Cards and containers */
   .card-base {
-    @apply rounded-xl p-5;
+    @apply rounded-2xl p-5 border;
     background-color: var(--wazi-light-bg-secondary);
-    /* border-color: var(--wazi-border-light); */
+    border-color: var(--wazi-border-light);
   }
 
   .card-hover {

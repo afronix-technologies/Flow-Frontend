@@ -3,22 +3,17 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '@core/services/auth.service';
 import { ToastService } from '@shared/ui/ui-toast/toast';
-import { LucideAngularModule } from 'lucide-angular';
 import { ErrorHandlerService } from '@core/services/error-handler.service';
 
 @Component({
   selector: 'app-auth-callback-page',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule],
+  imports: [CommonModule],
   template: `
-    <div class="min-h-screen flex items-center justify-center bg-slate-50">
-      <div class="text-center space-y-4">
-        <div class="animate-spin text-blue-600">
-          <lucide-icon name="loader-2" class="w-12 h-12"></lucide-icon>
-        </div>
-        <h2 class="text-xl font-semibold text-slate-900">Completing sign in...</h2>
-        <p class="text-slate-500">Please wait while we verify your credentials.</p>
-      </div>
+    <div class="mx-auto w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white p-10 text-center">
+      <i class="pi pi-spin pi-spinner text-3xl text-blue-600"></i>
+      <h2 class="mt-4 text-[1.15rem] font-semibold text-slate-900">Completing sign in...</h2>
+      <p class="mt-1 text-sm text-slate-500">Please wait while we verify your credentials.</p>
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

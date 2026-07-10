@@ -125,7 +125,7 @@ export interface ForgotPasswordDto {
  */
 export interface ResetPasswordDto {
   token: string;
-  newPassword?: string;
+  newPassword: string;
 }
 
 /**
@@ -148,6 +148,24 @@ export interface BulkInviteDto {
  */
 export interface AcceptInvitationDto {
   token: string;
+  firstName: string;
+  lastName: string;
+  password: string;
+}
+
+/**
+ * Response of validating a join link's token, before showing the join form.
+ */
+export interface JoinLinkInfo {
+  organizationName: string;
+  isValid: boolean;
+}
+
+/**
+ * Data Transfer Object for joining an organization via a shareable link/token.
+ */
+export interface JoinViaLinkDto {
+  email: string;
   firstName: string;
   lastName: string;
   password: string;

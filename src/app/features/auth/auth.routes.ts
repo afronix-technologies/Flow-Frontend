@@ -40,6 +40,11 @@ export const AUTH_ROUTES: Routes = [
       { path: 'login', component: LoginPage },
       { path: 'forgot-password', component: ForgotPasswordPage },
       {
+        path: 'reset-password',
+        loadComponent: () =>
+          import('./reset-password-page/reset-password-page').then((m) => m.ResetPasswordPage),
+      },
+      {
         path: 'create-account',
         loadComponent: () =>
           import('./create-account-page/create-account-page').then((m) => m.CreateAccountPage),

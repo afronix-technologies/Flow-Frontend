@@ -1,4 +1,4 @@
-<page-header 
+<page-header
   [breadcrumbs]="['', 'Dashboard', 'Project Calendar']"
   description="Visualize timelines and milestones across your organization." />
 
@@ -9,33 +9,30 @@
   </section>
 
   <!-- Empty State Calendar Placeholder -->
-  <article class="flex flex-col items-center justify-center min-h-[500px] p-12 bg-white rounded-[2rem] border border-slate-100 overflow-hidden relative">
-    
-    <!-- Decorative background elements -->
-    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 via-emerald-500 to-amber-500"></div>
+  <article class="relative flex min-h-[500px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-white p-12">
 
-    <div class="text-center max-w-md space-y-6">
-      <div class="mx-auto w-24 h-24 rounded-full bg-slate-50 flex items-center justify-center text-slate-300 relative">
-        <i class="pi pi-calendar text-4xl"></i>
-        <div class="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-emerald-500 border-4 border-white flex items-center justify-center">
-            <i class="pi pi-check text-[0.6rem] text-white"></i>
+    <div class="max-w-md space-y-6 text-center">
+      <div class="relative mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-blue-50 text-blue-500">
+        <i class="pi pi-calendar text-3xl"></i>
+        <div class="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full border-4 border-white bg-emerald-500">
+          <i class="pi pi-check text-[0.55rem] text-white"></i>
         </div>
       </div>
-      
+
       <div class="space-y-2">
-        <h3 class="text-xl font-bold text-slate-900 tracking-tight">Timeline View Coming Soon</h3>
-        <p class="text-sm text-slate-500 leading-relaxed">
-          We're finalizing the high-performance calendar view. Soon you'll be able to drag-and-drop tasks 
-          and visualize project dependencies in real-time.
+        <h3 class="text-xl font-semibold tracking-tight text-slate-900">Timeline view coming soon</h3>
+        <p class="text-sm leading-relaxed text-slate-500">
+          We're finalizing the calendar view. Soon you'll be able to drag and drop tasks
+          and visualize project dependencies in real time.
         </p>
       </div>
 
-      <div class="pt-4 flex items-center justify-center gap-3">
-        <div class="h-8 w-24 rounded-full bg-slate-50 border border-slate-100 flex items-center justify-center text-xs font-bold text-slate-400 uppercase tracking-widest">
-            April 2026
+      <div class="flex items-center justify-center gap-3 pt-2">
+        <div class="flex h-8 items-center justify-center rounded-full border border-slate-200 bg-slate-50 px-4 text-xs font-semibold text-slate-500">
+          April 2026
         </div>
-        <div class="h-8 w-8 rounded-full bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400">
-            <i class="pi pi-chevron-right text-[0.6rem]"></i>
+        <div class="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-400">
+          <i class="pi pi-chevron-right text-[0.6rem]"></i>
         </div>
       </div>
     </div>

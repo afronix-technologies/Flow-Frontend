@@ -7,7 +7,7 @@ import {
   OnInit,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, ActivatedRoute } from '@angular/router';
+import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import {
   ReactiveFormsModule,
   FormBuilder,
@@ -17,10 +17,10 @@ import {
 } from '@angular/forms';
 import { UiInput } from '@shared/ui/ui-input/ui-input';
 import { UiButton } from '@shared/ui/ui-button/ui-button';
-import { UiAuthHeader } from '@shared/ui/ui-auth-header/ui-auth-header';
 import { ToastService } from '@shared/ui/ui-toast/toast';
-import { LucideAngularModule } from 'lucide-angular';
 import { Title, Meta } from '@angular/platform-browser';
+import { AuthService } from '@core/services/auth.service';
+import { ErrorHandlerService } from '@core/services/error-handler.service';
 import { passwordMatchValidator } from '@shared/validators/password.validator';
 
 function passwordRequirementsValidator(control: AbstractControl): ValidationErrors | null {
@@ -42,14 +42,7 @@ function passwordRequirementsValidator(control: AbstractControl): ValidationErro
 @Component({
   selector: 'app-accept-invite-page',
   standalone: true,
-  imports: [
-    CommonModule,
-    ReactiveFormsModule,
-    UiInput,
-    UiButton,
-    UiAuthHeader,
-    LucideAngularModule,
-  ],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, UiInput, UiButton],
   templateUrl: './accept-invite-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -63,13 +56,14 @@ export class AcceptInvitePage implements OnInit {
       password: ['', [Validators.required, passwordRequirementsValidator]],
       confirmPassword: ['', [Validators.required]],
     },
-    { validators: passwordMatchValidator },
+    { validators: passwordMatchValidator() },
   );
 
   // UI state as signals
   loading = signal(false);
   token = signal('');
   email = signal('');
+  tokenMissing = signal(false);
 
   // Password requirements computed from form value
   passwordRequirements = computed(() => {
@@ -115,9 +109,11 @@ export class AcceptInvitePage implements OnInit {
   private toastService = inject(ToastService);
   private titleService = inject(Title);
   private metaService = inject(Meta);
+  private authService = inject(AuthService);
+  private errorHandler = inject(ErrorHandlerService);
 
   constructor() {
-    this.titleService.setTitle('Join Team - Flow');
+    this.titleService.setTitle('Accept invitation - Flow');
     this.metaService.updateTag({
       name: 'description',
       content: 'Accept your invitation to join a Flow team.',
@@ -125,38 +121,45 @@ export class AcceptInvitePage implements OnInit {
   }
 
   ngOnInit() {
-    // Get token and email from query params
     this.route.queryParams.subscribe((params) => {
       this.token.set(params['token'] || '');
       this.email.set(params['email'] || '');
+      this.tokenMissing.set(!params['token']);
     });
   }
 
   onSubmit() {
+    if (!this.token()) {
+      this.tokenMissing.set(true);
+      return;
+    }
+
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
 
     this.loading.set(true);
-    const formValue = this.form.getRawValue();
+    const { firstName, lastName, password } = this.form.getRawValue();
 
-    // Simulate Backend Call
-    // TODO: Use AuthService to accept invite
-    /*
-    const payload = {
-      token: this.token(),
-      firstName: formValue.firstName,
-      lastName: formValue.lastName,
-    };
-    */
-
-    setTimeout(() => {
-      this.loading.set(false);
-      this.toastService.success('Invitation accepted! Welcome to the team.');
-      // Redirect to onboarding (skipping organization setup since they are joining one)
-      this.router.navigate(['/onboarding/personal-info']);
-    }, 1500);
+    this.authService
+      .acceptInvitation({ token: this.token(), firstName, lastName, password })
+      .subscribe({
+        next: (response) => {
+          this.loading.set(false);
+          this.authService.saveSession(response);
+          this.toastService.success('Invitation accepted! Welcome to the team.');
+          // They're joining an existing org, so skip company-setup onboarding.
+          this.router.navigate(['/dashboard']);
+        },
+        error: (error) => {
+          this.loading.set(false);
+          this.errorHandler.handleHttpError(
+            error,
+            'This invitation link is invalid or has expired.',
+          );
+        },
+      });
   }
 
   get currentYear(): number {
