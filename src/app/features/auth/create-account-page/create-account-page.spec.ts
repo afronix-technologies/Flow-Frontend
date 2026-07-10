@@ -1,13 +1,13 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CreateAccountPage } from './create-account-page';
 import { AuthService } from '@core/services/auth.service';
+import { ErrorHandlerService } from '@core/services/error-handler.service';
 import { ToastService } from '@shared/ui/ui-toast/toast';
 import { Router } from '@angular/router';
 import { Title, Meta } from '@angular/platform-browser';
 import { of, throwError } from 'rxjs';
 import { RegisterDto } from '@core/models/auth.models';
-import { FormsModule } from '@angular/forms';
-import { LucideAngularModule, Check, X, Eye, EyeOff } from 'lucide-angular';
+import { LucideAngularModule, Check, X, Eye, EyeOff, Info } from 'lucide-angular';
 import { ActivatedRoute } from '@angular/router';
 import { vi } from 'vitest';
 
@@ -23,13 +23,15 @@ describe('CreateAccountPage', () => {
   let component: CreateAccountPage;
   let fixture: ComponentFixture<CreateAccountPage>;
   let authServiceSpy: any;
+  let errorHandlerSpy: any;
   let toastServiceSpy: any;
   let routerSpy: any;
   let titleSpy: any;
   let metaSpy: any;
 
   beforeEach(async () => {
-    authServiceSpy = createSpyObj('AuthService', ['register']);
+    authServiceSpy = createSpyObj('AuthService', ['register', 'googleLogin', 'microsoftLogin']);
+    errorHandlerSpy = createSpyObj('ErrorHandlerService', ['handleHttpError']);
     toastServiceSpy = createSpyObj('ToastService', ['success', 'error', 'info']);
     routerSpy = createSpyObj('Router', ['navigate']);
     titleSpy = createSpyObj('Title', ['setTitle']);
@@ -38,11 +40,11 @@ describe('CreateAccountPage', () => {
     await TestBed.configureTestingModule({
       imports: [
         CreateAccountPage,
-        FormsModule,
-        LucideAngularModule.pick({ Check, X, Eye, EyeOff }),
+        LucideAngularModule.pick({ Check, X, Eye, EyeOff, Info }),
       ],
       providers: [
         { provide: AuthService, useValue: authServiceSpy },
+        { provide: ErrorHandlerService, useValue: errorHandlerSpy },
         { provide: ToastService, useValue: toastServiceSpy },
         { provide: Router, useValue: routerSpy },
         { provide: Title, useValue: titleSpy },
@@ -56,107 +58,158 @@ describe('CreateAccountPage', () => {
     fixture.detectChanges();
   });
 
+  function fillStep1(overrides: Partial<{ firstName: string; lastName: string; email: string; companyName: string }> = {}) {
+    component.form.patchValue({
+      firstName: 'John',
+      lastName: 'Doe',
+      email: 'john@example.com',
+      companyName: 'Acme Inc',
+      ...overrides,
+    });
+  }
+
+  function fillStep2(overrides: Partial<{ password: string; confirmPassword: string }> = {}) {
+    component.form.patchValue({
+      password: 'Password123!',
+      confirmPassword: 'Password123!',
+      ...overrides,
+    });
+  }
+
   it('should create', () => {
     expect(component).toBeTruthy();
     expect(titleSpy.setTitle).toHaveBeenCalled();
+    expect(metaSpy.updateTag).toHaveBeenCalled();
   });
 
   describe('Step 1: Account Information', () => {
-    it('should initialize with empty form', () => {
-      expect(component.currentStep).toBe(1);
-      expect(component.firstName).toBe('');
-      expect(component.lastName).toBe('');
-      expect(component.email).toBe('');
-      expect(component.companyName).toBe('');
+    it('should initialize on step 1 with an empty form', () => {
+      expect(component.currentStep()).toBe(1);
+      expect(component.form.value).toEqual({
+        firstName: '',
+        lastName: '',
+        email: '',
+        companyName: '',
+        password: '',
+        confirmPassword: '',
+      });
     });
 
     it('should validate step 1 correctly', () => {
-      // Initially invalid
       expect(component.isStep1Valid()).toBe(false);
 
-      // Fill data
-      component.firstName = 'John';
-      component.lastName = 'Doe';
-      component.email = 'john@example.com';
-      component.companyName = 'Acme Inc';
+      fillStep1();
 
-      // Should be valid now
       expect(component.isStep1Valid()).toBe(true);
     });
 
     it('should show errors when clicking continue with invalid data', () => {
-      component.firstName = '';
       component.nextStep();
       expect(toastServiceSpy.error).toHaveBeenCalled();
     });
 
+    it('should mark step 1 fields as touched when validation fails', () => {
+      component.nextStep();
+      expect(component.form.get('firstName')?.touched).toBe(true);
+      expect(component.form.get('companyName')?.touched).toBe(true);
+    });
+
     it('should navigate to step 2 when data is valid', () => {
-      component.firstName = 'John';
-      component.lastName = 'Doe';
-      component.email = 'john@example.com';
-      component.companyName = 'Acme Inc';
+      fillStep1();
 
       component.nextStep();
 
-      expect(component.currentStep).toBe(2);
+      expect(component.currentStep()).toBe(2);
     });
   });
 
   describe('Step 2: Password', () => {
     beforeEach(() => {
-      // Move to step 2
-      component.firstName = 'John';
-      component.lastName = 'Doe';
-      component.email = 'john@example.com';
-      component.companyName = 'Acme Inc';
-      component.currentStep = 2;
+      fillStep1();
+      component.currentStep.set(2);
     });
 
-    it('should validate password strength', () => {
-      component.password = 'weak';
-      component.validatePassword();
-      expect(component.passwordStrength).toBe('weak');
+    it('should classify password strength', () => {
+      component.form.patchValue({ password: 'weak' });
+      expect(component.passwordStrength()).toBe('weak');
 
-      component.password = 'StrongP@ssw0rd'; // Meets all requirements
-      component.validatePassword();
-      expect(component.passwordStrength).toBe('strong');
-      expect(component.passwordError).toBe('');
+      component.form.patchValue({ password: 'StrongP@ssw0rd' });
+      expect(component.passwordStrength()).toBe('strong');
     });
 
-    it('should validate password match', () => {
-      component.password = 'Password123!';
-      component.confirmPassword = 'Password1234';
-      component.validateConfirmPassword();
-      expect(component.confirmPasswordError).toBeTruthy();
-
-      component.confirmPassword = 'Password123!';
-      component.validateConfirmPassword();
-      expect(component.confirmPasswordError).toBe('');
+    it('should compute individual password requirements', () => {
+      component.form.patchValue({ password: 'StrongP@ssw0rd' });
+      const reqs = component.passwordRequirements();
+      expect(reqs.minLength).toBe(true);
+      expect(reqs.hasUppercase).toBe(true);
+      expect(reqs.hasLowercase).toBe(true);
+      expect(reqs.hasNumber).toBe(true);
+      expect(reqs.hasSpecial).toBe(true);
     });
 
-    it('should succeed step 2 validation with valid data', () => {
-      component.password = 'Password123!';
-      component.confirmPassword = 'Password123!';
-      component.validatePassword(); // Updates requirements
+    it('should flag a password/confirmation mismatch as invalid', () => {
+      fillStep2({ password: 'Password123!', confirmPassword: 'Password1234' });
+      expect(component.isStep2Valid()).toBe(false);
+    });
 
+    it('should succeed step 2 validation with a matching, valid password', () => {
+      fillStep2();
       expect(component.isStep2Valid()).toBe(true);
+    });
+
+    it('should advance to step 3 (submit) once both steps are valid', () => {
+      fillStep2();
+      component.nextStep();
+      expect(component.currentStep()).toBe(3);
+    });
+  });
+
+  describe('Navigation', () => {
+    it('should move back a step with previousStep', () => {
+      component.currentStep.set(2);
+      component.previousStep();
+      expect(component.currentStep()).toBe(1);
+    });
+
+    it('should not go below step 1', () => {
+      component.currentStep.set(1);
+      component.previousStep();
+      expect(component.currentStep()).toBe(1);
+    });
+
+    it('should navigate to /auth/welcome via goBack when on step 1', () => {
+      component.currentStep.set(1);
+      component.goBack();
+      expect(routerSpy.navigate).toHaveBeenCalledWith(['/auth/welcome']);
+    });
+
+    it('should go to the previous step via goBack when past step 1', () => {
+      component.currentStep.set(2);
+      component.goBack();
+      expect(component.currentStep()).toBe(1);
+    });
+
+    it('should allow goToStep to a previous or current step', () => {
+      component.currentStep.set(3);
+      component.goToStep(2);
+      expect(component.currentStep()).toBe(2);
+    });
+
+    it('should not allow goToStep to move forward', () => {
+      component.currentStep.set(1);
+      component.goToStep(3);
+      expect(component.currentStep()).toBe(1);
     });
   });
 
   describe('Submission', () => {
     beforeEach(() => {
-      // Verify everything
-      component.firstName = 'John';
-      component.lastName = 'Doe';
-      component.email = 'john@example.com';
-      component.companyName = 'Acme Inc';
-      component.password = 'Password123!';
-      component.confirmPassword = 'Password123!';
-      component.validatePassword();
-      component.currentStep = 3;
+      fillStep1();
+      fillStep2();
+      component.currentStep.set(3);
     });
 
-    it('should call register on submit', () => {
+    it('should call register with the derived slug on submit', () => {
       authServiceSpy.register.mockReturnValue(of({ description: 'Success' }));
 
       component.onSubmit();
@@ -177,35 +230,76 @@ describe('CreateAccountPage', () => {
       component.onSubmit();
 
       expect(toastServiceSpy.success).toHaveBeenCalled();
-      expect(routerSpy.navigate).toHaveBeenCalledWith(['/auth/verify-email'], expect.any(Object));
+      expect(routerSpy.navigate).toHaveBeenCalledWith(['/auth/verify-email'], {
+        queryParams: { email: 'john@example.com' },
+      });
     });
 
-    it('should handle array errors', () => {
-      const errorResponse = {
-        error: {
-          message: ['firstName is too short', 'lastName is too short'],
-        },
-      };
+    it('should delegate errors to the error handler', () => {
+      const errorResponse = { status: 400 } as any;
       authServiceSpy.register.mockReturnValue(throwError(() => errorResponse));
 
       component.onSubmit();
 
-      expect(toastServiceSpy.error).toHaveBeenCalledWith(
-        'firstName is too short\nlastName is too short',
+      expect(errorHandlerSpy.handleHttpError).toHaveBeenCalledWith(
+        errorResponse,
+        'Registration failed. Please try again.',
+      );
+      expect(component.loading()).toBe(false);
+    });
+
+    it('should refuse to submit and mark all fields touched when the form is invalid', () => {
+      component.form.patchValue({ email: '' });
+
+      component.onSubmit();
+
+      expect(authServiceSpy.register).not.toHaveBeenCalled();
+      expect(component.form.get('email')?.touched).toBe(true);
+    });
+  });
+
+  describe('Social login', () => {
+    it('should redirect to the URL returned by loginWithGoogle', () => {
+      authServiceSpy.googleLogin.mockReturnValue(of({ url: 'https://accounts.google.com/auth' }));
+      const hrefSetter = vi.fn();
+      Object.defineProperty(window, 'location', {
+        configurable: true,
+        value: { get href() { return ''; }, set href(v: string) { hrefSetter(v); } },
+      });
+
+      component.loginWithGoogle();
+
+      expect(hrefSetter).toHaveBeenCalledWith('https://accounts.google.com/auth');
+    });
+
+    it('should delegate googleLogin errors to the error handler', () => {
+      const errorResponse = { status: 500 } as any;
+      authServiceSpy.googleLogin.mockReturnValue(throwError(() => errorResponse));
+
+      component.loginWithGoogle();
+
+      expect(errorHandlerSpy.handleHttpError).toHaveBeenCalledWith(
+        errorResponse,
+        'Failed to initiate Google login',
       );
     });
 
-    it('should handle string errors', () => {
-      const errorResponse = {
-        error: {
-          message: 'Email already exists',
-        },
-      };
-      authServiceSpy.register.mockReturnValue(throwError(() => errorResponse));
+    it('should delegate microsoftLogin errors to the error handler', () => {
+      const errorResponse = { status: 500 } as any;
+      authServiceSpy.microsoftLogin.mockReturnValue(throwError(() => errorResponse));
 
-      component.onSubmit();
+      component.loginWithMicrosoft();
 
-      expect(toastServiceSpy.error).toHaveBeenCalledWith('Email already exists');
+      expect(errorHandlerSpy.handleHttpError).toHaveBeenCalledWith(
+        errorResponse,
+        'Failed to initiate Microsoft login',
+      );
+    });
+  });
+
+  describe('currentYear', () => {
+    it('should return the current calendar year', () => {
+      expect(component.currentYear).toBe(new Date().getFullYear());
     });
   });
 });

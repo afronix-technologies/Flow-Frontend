@@ -2,26 +2,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   ContentChild,
+  Directive,
   TemplateRef,
   input,
   output,
-  computed,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { UiButton } from '@shared/ui/ui-button/ui-button';
-
-/**
- * Reusable slide-over panel — full viewport height, slides in from the right.
- *
- * Usage:
- *   <ui-slide-over [open]="isOpen" title="Panel Title" (closeRequest)="isOpen = false">
- *     <ng-template uiSlideOverContent>
- *       ... your content here ...
- *     </ng-template>
- *   </ui-slide-over>
- */
-
-import { Directive } from '@angular/core';
 
 @Directive({ selector: '[uiSlideOverContent]', standalone: true })
 export class UiSlideOverContent {}
@@ -29,7 +15,7 @@ export class UiSlideOverContent {}
 @Component({
   selector: 'ui-slide-over',
   standalone: true,
-  imports: [NgTemplateOutlet, UiButton],
+  imports: [NgTemplateOutlet],
   template: `
     @if (open()) {
       <!-- Backdrop -->
@@ -44,7 +30,7 @@ export class UiSlideOverContent {}
     <div
       class="slide-over-panel"
       [class.slide-over-panel--open]="open()"
-      [style.width]="panelWidth()"
+      [style.width]="width()"
       role="dialog"
       [attr.aria-modal]="open()"
       [attr.aria-label]="title()"
@@ -86,8 +72,6 @@ export class UiSlideOver {
   width    = input<string>('70%');
 
   closeRequest = output<void>();
-
-  panelWidth = computed(() => this.width());
 
   @ContentChild(UiSlideOverContent, { read: TemplateRef })
   contentTemplate?: TemplateRef<void>;

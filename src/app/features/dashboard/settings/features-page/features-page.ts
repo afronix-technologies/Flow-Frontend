@@ -9,16 +9,11 @@ import { PageHeader } from '@shared/ui/page-header/page-header';
 import { UiButton } from '@shared/ui/ui-button/ui-button';
 import { UiBadge } from '@shared/ui/ui-badge/ui-badge';
 import { UiIcon } from '@shared/ui/ui-icon/ui-icon';
+import { WORKSPACE_CONFIG_LABELS } from '../general-settings-page/general-settings.constants';
 
 const PACK_LABELS: Record<string, string> = {
   'workforce-pack': 'Workforce Pack',
   'time-pack':      'Time Tracking Pack',
-};
-
-const CONFIG_LABELS: Record<string, string> = {
-  'project-management': 'Project Management',
-  'workforce':          'Workforce Management',
-  'time-tracking':      'Time Tracking',
 };
 
 @Component({
@@ -63,14 +58,14 @@ export class FeaturesPage implements OnInit {
     const org = this.auth.getCurrentOrganization();
     if (!org || this.togglingKey()) return;
     this.togglingKey.set(feature.key);
-    this.service.toggleCatalogueFeature(org.id, feature.key, !feature.enabled).subscribe({
+    this.service.toggleFeature(org.id, feature.key, !feature.enabled).subscribe({
       next: updated => {
-        this.all.update(list => list.map(f => f.key === updated.key ? updated : f));
+        this.all.update(list => list.map(f => f.key === updated.key ? { ...f, enabled: updated.enabled } : f));
         this.togglingKey.set(null);
       },
       error: () => this.togglingKey.set(null),
     });
   }
 
-  configLabel(key: string): string { return CONFIG_LABELS[key] ?? key; }
+  configLabel(key: string): string { return WORKSPACE_CONFIG_LABELS[key] ?? key; }
 }

@@ -1,6 +1,6 @@
 # API Issues & Backend Concerns
 
-> Last updated: 2026-05-29  
+> Last updated: 2026-06-14  
 > Base URL: `https://devflow.afronix.com:8443/api/v1`
 
 ---
@@ -11,7 +11,7 @@
 
 ### [BUG-001] GET /organizations/:orgId/workspace — 503 Service Unavailable
 
-**Status:** Open  
+**Status:** Resolved (backend fix deployed)  
 **Severity:** High — blocks core UI on General Settings page
 
 **Endpoint**
@@ -51,9 +51,26 @@ TypeScript model: `OrgWorkspace` — `src/app/core/models/organization-settings.
 
 ---
 
-## MISSING ENDPOINTS — Not yet implemented on backend
+## RESOLVED ENDPOINTS — Implemented by backend (2026-06-14)
 
-The following endpoints are called by the frontend but do not exist yet. All services currently return mock data via `of(...)`.
+All endpoints below are now live. Frontend mocks have been replaced with real HTTP calls.
+
+| Ref | Endpoint | Frontend file |
+|-----|----------|---------------|
+| MISSING-001 | GET /organizations/:orgId/subscription | `billing.service.ts → getSubscription()` |
+| MISSING-002 | POST /organizations/:orgId/subscription | `billing.service.ts → createSubscription()` |
+| MISSING-003 | GET /organizations/:orgId/invoices | `billing.service.ts → getInvoices()` |
+| MISSING-004 | GET /billing/plans | `billing.service.ts → getPlans()` |
+| MISSING-005 | GET /billing/packs | `billing.service.ts → getPublicPacks()` |
+| MISSING-005a | GET /organizations/:orgId/billing/packs | `billing.service.ts → getAvailablePacks()` |
+| MISSING-006 | GET /organizations/:orgId/features/catalogue | `features.service.ts → getCatalogue()` |
+| MISSING-007 | PATCH /organizations/:orgId/features/:featureKey | `features.service.ts → toggleFeature()` |
+| MISSING-008 | POST /organizations/:orgId/subscription/packs/:packId | `billing.service.ts → addRemovePack()` |
+| NEW | GET /organizations/:orgId/billing/payment-config | `billing.service.ts → getPaymentConfig()` |
+
+---
+
+## ARCHIVED — Previous missing endpoint details
 
 ---
 

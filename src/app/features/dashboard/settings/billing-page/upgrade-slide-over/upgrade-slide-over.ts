@@ -1,22 +1,23 @@
 import {
-  ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges,
+  ChangeDetectionStrategy, Component, DestroyRef, EventEmitter, Input, OnChanges,
   Output, SimpleChanges, inject, signal, computed,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators, AbstractControl } from '@angular/forms';
 
 import { UiSlideOver, UiSlideOverContent } from '@shared/ui/ui-slide-over/ui-slide-over';
 import { UiButton } from '@shared/ui/ui-button/ui-button';
 import { UiBadge } from '@shared/ui/ui-badge/ui-badge';
-import { UiIcon } from '@shared/ui/ui-icon/ui-icon';
 import { BillingPlan } from '@core/models/billing.models';
+import { BillingService } from '@core/services/settings/billing.service';
 
 type Step = 'confirm' | 'payment' | 'review';
 
 @Component({
   selector: 'app-upgrade-slide-over',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, UiSlideOver, UiSlideOverContent, UiButton, UiBadge, UiIcon],
+  imports: [CommonModule, ReactiveFormsModule, UiSlideOver, UiSlideOverContent, UiButton, UiBadge],
   templateUrl: './upgrade-slide-over.html',
   styleUrl: './upgrade-slide-over.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,11 +25,14 @@ type Step = 'confirm' | 'payment' | 'review';
 export class UpgradeSlideOver implements OnChanges {
   @Input() open = false;
   @Input() plan: BillingPlan | null = null;
+  @Input() orgId = '';
   @Input() currentSeatCount = 1;
   @Output() closeRequest = new EventEmitter<void>();
   @Output() upgradeConfirmed = new EventEmitter<void>();
 
-  private readonly fb = inject(FormBuilder);
+  private readonly fb             = inject(FormBuilder);
+  private readonly billingService = inject(BillingService);
+  private readonly destroyRef     = inject(DestroyRef);
 
   step = signal<Step>('confirm');
   submitting = signal(false);
@@ -113,13 +117,31 @@ export class UpgradeSlideOver implements OnChanges {
   }
 
   confirm(): void {
+    if (!this.plan || !this.orgId) return;
     this.submitting.set(true);
-    // TODO: call real billing API
-    setTimeout(() => {
-      this.submitting.set(false);
-      this.complete.set(true);
-      this.upgradeConfirmed.emit();
-    }, 1800);
+
+    const payload = {
+      planName:      this.plan.name,
+      seatCount:     this.seats(),
+      billingCycle:  (this.billingForm.get('cycle')?.value ?? 'monthly') as 'monthly' | 'annual',
+      paymentMethod: this.paymentMethod(),
+      ...(this.paymentMethod() === 'card' ? { cardToken: this.billingForm.get('cardNumber')?.value ?? '' } : {}),
+    };
+
+    this.billingService.createSubscription(this.orgId, payload)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: res => {
+          this.submitting.set(false);
+          if (res.redirectUrl) {
+            window.location.href = res.redirectUrl;
+            return;
+          }
+          this.complete.set(true);
+          this.upgradeConfirmed.emit();
+        },
+        error: () => this.submitting.set(false),
+      });
   }
 
   close(): void { this.closeRequest.emit(); }

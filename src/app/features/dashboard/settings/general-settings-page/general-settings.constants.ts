@@ -2,6 +2,31 @@ import { SelectOption } from '@shared/ui/ui-select/ui-select';
 
 // ─── General Config ──────────────────────────────────────────────────────────
 
+export const COUNTRY_OPTIONS: SelectOption[] = [
+  { value: 'NG', label: 'Nigeria' },
+  { value: 'GH', label: 'Ghana' },
+  { value: 'KE', label: 'Kenya' },
+  { value: 'ZA', label: 'South Africa' },
+  { value: 'TZ', label: 'Tanzania' },
+  { value: 'UG', label: 'Uganda' },
+  { value: 'ET', label: 'Ethiopia' },
+  { value: 'RW', label: 'Rwanda' },
+  { value: 'SN', label: 'Senegal' },
+  { value: 'CM', label: 'Cameroon' },
+  { value: 'CI', label: "Côte d'Ivoire" },
+  { value: 'EG', label: 'Egypt' },
+  { value: 'MA', label: 'Morocco' },
+  { value: 'GB', label: 'United Kingdom' },
+  { value: 'US', label: 'United States' },
+  { value: 'CA', label: 'Canada' },
+  { value: 'AU', label: 'Australia' },
+  { value: 'IN', label: 'India' },
+  { value: 'DE', label: 'Germany' },
+  { value: 'FR', label: 'France' },
+  { value: 'AE', label: 'United Arab Emirates' },
+  { value: 'OTHER', label: 'Other' },
+];
+
 export const ROLE_OPTIONS: SelectOption[] = [
   { value: 'CEO', label: 'CEO' },
   { value: 'CTO', label: 'CTO' },
@@ -85,3 +110,11 @@ export const DURATION_UNIT_OPTIONS: SelectOption[] = [
   { value: 'Months', label: 'Months' },
   { value: 'Years', label: 'Years' },
 ];
+
+// ─── Workspace Config Labels ─────────────────────────────────────────────────
+
+export const WORKSPACE_CONFIG_LABELS: Record<string, string> = {
+  'time-tracking':      'Time Tracking',
+  'project-management': 'Project Management',
+  'workforce':          'Workforce Management',
+};

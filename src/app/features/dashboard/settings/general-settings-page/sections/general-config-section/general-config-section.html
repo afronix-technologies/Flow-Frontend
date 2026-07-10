@@ -51,6 +51,13 @@
           <ui-select label="Company Size" placeholder="Select Size" [options]="companySizeOptions" formControlName="companySize" />
         </div>
       </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <ui-select label="Country" placeholder="Select Country" [options]="countryOptions" formControlName="country"
+            hint="Used for compliance, billing, and regional defaults" />
+        </div>
+      </div>
     </form>
 
     <div class="flex items-center gap-3 pt-2">

@@ -1,4 +1,5 @@
 import { Component, ChangeDetectionStrategy, inject, signal, computed } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import {
@@ -81,9 +82,15 @@ export class CreateAccountPage {
   totalSteps = 3;
   steps: Step[] = [1, 2, 3];
 
+  // Reactive mirrors of the form's value/status so computed() signals below
+  // actually recompute as the user types (reading a FormControl directly is
+  // not tracked by Angular's signal graph and would otherwise cache forever).
+  private readonly formValue = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() });
+  private readonly formStatus = toSignal(this.form.statusChanges, { initialValue: this.form.status });
+
   // Password requirements computed from form value
   passwordRequirements = computed(() => {
-    const password = this.form.get('password')?.value || '';
+    const password = this.formValue().password || '';
     return {
       minLength: password.length >= 8,
       hasUppercase: /[A-Z]/.test(password),
@@ -105,6 +112,7 @@ export class CreateAccountPage {
 
   // Step validation computed
   isStep1Valid = computed(() => {
+    this.formStatus();
     const firstName = this.form.get('firstName');
     const lastName = this.form.get('lastName');
     const email = this.form.get('email');
@@ -114,6 +122,7 @@ export class CreateAccountPage {
   });
 
   isStep2Valid = computed(() => {
+    this.formStatus();
     const password = this.form.get('password');
     const confirmPassword = this.form.get('confirmPassword');
 

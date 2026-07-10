@@ -27,6 +27,11 @@ import { UiButton } from '@shared/ui/ui-button/ui-button';
 import { UiTabs, UiTabItem } from '@shared/ui/ui-tabs/ui-tabs';
 import { SelectOption } from '@shared/ui/ui-select/ui-select';
 import { ToastService } from '@shared/ui/ui-toast/toast';
+import {
+  SummaryCardIconSlot,
+  SummaryCardValueSlot,
+  UiSummaryStatCard,
+} from '@shared/ui/ui-summary-stat-card/ui-summary-stat-card';
 import { AddDepartmentModalComponent } from './components/add-department-modal/add-department-modal';
 import { AddMemberModalComponent } from './components/add-member-modal/add-member-modal';
 
@@ -36,7 +41,17 @@ type DepartmentSortMode = 'name' | 'members' | 'projects';
 @Component({
   selector: 'app-departments-page',
   standalone: true,
-  imports: [CommonModule, PageHeader, UiButton, UiTabs, AddDepartmentModalComponent, AddMemberModalComponent],
+  imports: [
+    CommonModule,
+    PageHeader,
+    UiButton,
+    UiTabs,
+    AddDepartmentModalComponent,
+    AddMemberModalComponent,
+    UiSummaryStatCard,
+    SummaryCardIconSlot,
+    SummaryCardValueSlot,
+  ],
   templateUrl: './departments-page.html',
   styleUrl: './departments-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

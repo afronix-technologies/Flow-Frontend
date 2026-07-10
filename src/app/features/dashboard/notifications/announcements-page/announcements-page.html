@@ -1,0 +1,107 @@
+<page-header
+  [breadcrumbs]="['', 'Notifications']"
+  description="Stay on top of activity across your workspace." />
+
+<!-- Header row -->
+<div class="flex items-center justify-between mt-4 mb-3">
+  <div class="flex items-center gap-2">
+    <span class="text-sm font-medium" style="color: var(--wazi-text-light);">
+      {{ unread() > 0 ? unread() + ' unread' : 'All caught up' }}
+    </span>
+  </div>
+  @if (unread() > 0) {
+    <ui-button variant="ghost" size="sm" (click)="markAllRead()">
+      <ui-icon name="pi-check-square" size="xs" /> Mark all as read
+    </ui-button>
+  }
+</div>
+
+<!-- Filter tabs -->
+<div class="notif-tabs">
+  @for (tab of tabs; track tab.id) {
+    <button
+      type="button"
+      class="notif-tab"
+      [class.active]="activeTab() === tab.id"
+      (click)="activeTab.set(tab.id)">
+      <i class="pi text-sm" [class]="tab.icon"></i>
+      {{ tab.label }}
+      @if ((tabUnread()[tab.id] ?? 0) > 0) {
+        <span class="notif-tab-badge">{{ tabUnread()[tab.id] }}</span>
+      }
+    </button>
+  }
+</div>
+
+<!-- Notification list -->
+@if (hasAny()) {
+  <div class="mt-4 space-y-6">
+    @for (group of groups(); track group.label) {
+
+      <div>
+        <p class="notif-group-label">{{ group.label }}</p>
+
+        <div class="notif-list">
+          @for (n of group.items; track n.id) {
+            <div
+              class="notif-row"
+              [class.unread]="!n.read"
+              (click)="markRead(n)">
+
+              <!-- Avatar or category icon -->
+              <div
+                class="notif-icon"
+                [style.background]="categoryMeta(n.category).bg"
+                [style.color]="categoryMeta(n.category).color">
+                @if (n.avatarInitials) {
+                  <span class="notif-avatar-initials"
+                    [style.background]="n.avatarColor ?? categoryMeta(n.category).color">
+                    {{ n.avatarInitials }}
+                  </span>
+                } @else {
+                  <i class="pi text-sm" [class]="categoryMeta(n.category).icon"></i>
+                }
+              </div>
+
+              <!-- Content -->
+              <div class="notif-content">
+                <div class="flex items-start justify-between gap-4">
+                  <p class="notif-title" [class.font-semibold]="!n.read">{{ n.title }}</p>
+                  <div class="flex items-center gap-2 flex-shrink-0">
+                    <span class="notif-time">{{ relativeTime(n.timestamp) }}</span>
+                    @if (!n.read) {
+                      <span class="notif-dot"></span>
+                    }
+                  </div>
+                </div>
+                <p class="notif-body">{{ n.body }}</p>
+                @if (n.actionLabel && n.actionRoute) {
+                  <a
+                    class="notif-action"
+                    [routerLink]="n.actionRoute"
+                    (click)="$event.stopPropagation()">
+                    {{ n.actionLabel }} <i class="pi pi-arrow-right text-[10px]"></i>
+                  </a>
+                }
+              </div>
+
+            </div>
+          }
+        </div>
+      </div>
+
+    }
+  </div>
+
+} @else {
+  <!-- Empty state -->
+  <div class="notif-empty">
+    <div class="notif-empty-icon">
+      <i class="pi pi-inbox text-2xl" style="color: var(--wazi-text-lighter);"></i>
+    </div>
+    <p class="text-sm font-medium" style="color: var(--wazi-text-dark);">Nothing here</p>
+    <p class="text-xs" style="color: var(--wazi-text-light);">
+      No notifications in this category yet.
+    </p>
+  </div>
+}

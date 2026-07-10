@@ -20,6 +20,7 @@ import {
   ROLE_OPTIONS,
   INDUSTRY_OPTIONS,
   COMPANY_SIZE_OPTIONS,
+  COUNTRY_OPTIONS,
 } from '../../general-settings.constants';
 
 @Component({
@@ -30,10 +31,10 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GeneralConfigSection implements OnInit {
-  private fb = inject(FormBuilder);
-  private settingsService = inject(OrganizationSettingsService);
-  private toast = inject(ToastService);
-  private destroyRef = inject(DestroyRef);
+  private readonly fb             = inject(FormBuilder);
+  private readonly settingsService = inject(OrganizationSettingsService);
+  private readonly toast           = inject(ToastService);
+  private readonly destroyRef      = inject(DestroyRef);
 
   logoPreview = signal<string | null>(null);
   saving = signal(false);
@@ -44,11 +45,13 @@ export class GeneralConfigSection implements OnInit {
     role: [''],
     industry: [''],
     companySize: [''],
+    country: [''],
   });
 
   readonly roleOptions = ROLE_OPTIONS;
   readonly industryOptions = INDUSTRY_OPTIONS;
   readonly companySizeOptions = COMPANY_SIZE_OPTIONS;
+  readonly countryOptions = COUNTRY_OPTIONS;
 
   ngOnInit(): void {
     this.settingsService
@@ -61,6 +64,7 @@ export class GeneralConfigSection implements OnInit {
             role: config.role ?? '',
             industry: config.industry ?? '',
             companySize: config.companySize ?? '',
+            country: config.country ?? '',
           });
           if (config.logoUrl) {
             this.logoPreview.set(config.logoUrl);

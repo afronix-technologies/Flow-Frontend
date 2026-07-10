@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, forkJoin, of, switchMap } from 'rxjs';
 
@@ -17,14 +18,31 @@ import { TeamManagementService } from '@core/services/teams/team-management.serv
 import { CreateTeamMemberDto, Department, TeamMember } from '@core/models/team-management.models';
 import { PageHeader } from '@shared/ui/page-header/page-header';
 import { UiButton } from '@shared/ui/ui-button/ui-button';
-import { SelectOption } from '@shared/ui/ui-select/ui-select';
+import { UiSelect, SelectOption } from '@shared/ui/ui-select/ui-select';
+import { UiTabs, UiTabItem } from '@shared/ui/ui-tabs/ui-tabs';
 import { ToastService } from '@shared/ui/ui-toast/toast';
+import {
+  SummaryCardIconSlot,
+  SummaryCardValueSlot,
+  UiSummaryStatCard,
+} from '@shared/ui/ui-summary-stat-card/ui-summary-stat-card';
 import { AddMemberModalComponent } from '../departments-page/components/add-member-modal/add-member-modal';
 
 @Component({
   selector: 'app-employees-page',
   standalone: true,
-  imports: [CommonModule, PageHeader, UiButton, AddMemberModalComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    PageHeader,
+    UiButton,
+    UiSelect,
+    UiTabs,
+    AddMemberModalComponent,
+    UiSummaryStatCard,
+    SummaryCardIconSlot,
+    SummaryCardValueSlot,
+  ],
   templateUrl: './employees-page.html',
   styleUrl: './employees-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -50,6 +68,17 @@ export class EmployeesPage implements OnInit {
   readonly departmentOptions = computed<SelectOption[]>(() =>
     this.departments().map((department) => ({ value: department.id, label: department.name })),
   );
+
+  readonly statusTabs: UiTabItem[] = [
+    { value: 'all', label: 'All' },
+    { value: 'active', label: 'Active' },
+    { value: 'pending_invite', label: 'Pending' },
+  ];
+
+  readonly departmentFilterOptions = computed<SelectOption[]>(() => [
+    { value: 'all', label: 'All Departments' },
+    ...this.departmentOptions(),
+  ]);
 
   readonly visibleEmployees = computed(() => {
     const query = this.searchQuery().trim().toLowerCase();
@@ -168,12 +197,12 @@ export class EmployeesPage implements OnInit {
     this.searchQuery.set((event.target as HTMLInputElement).value);
   }
 
-  setStatusFilter(value: 'all' | 'active' | 'pending_invite' | 'inactive'): void {
-    this.statusFilter.set(value);
+  setStatusFilter(value: string): void {
+    this.statusFilter.set(value as 'all' | 'active' | 'pending_invite' | 'inactive');
   }
 
-  setDepartmentFilter(event: Event): void {
-    this.departmentFilter.set((event.target as HTMLSelectElement).value);
+  setDepartmentFilter(value: string): void {
+    this.departmentFilter.set(value);
   }
 
   initials(value: string): string {

@@ -22,6 +22,33 @@
     </div>
   }
 
+  <section class="grid gap-3 sm:grid-cols-3">
+    <ui-summary-stat-card label="Total Departments">
+      <div summaryCardIcon>
+        <i class="pi pi-th-large text-base"></i>
+      </div>
+      <p summaryCardValue class="text-[1.85rem] font-semibold tracking-tight tabular-nums text-slate-900">
+        {{ departments().length }}
+      </p>
+    </ui-summary-stat-card>
+    <ui-summary-stat-card label="Total Members">
+      <div summaryCardIcon>
+        <i class="pi pi-users text-base"></i>
+      </div>
+      <p summaryCardValue class="text-[1.85rem] font-semibold tracking-tight tabular-nums text-blue-600">
+        {{ totalMembers() }}
+      </p>
+    </ui-summary-stat-card>
+    <ui-summary-stat-card label="Avg Weekly Hours">
+      <div summaryCardIcon>
+        <i class="pi pi-clock text-base"></i>
+      </div>
+      <p summaryCardValue class="text-[1.85rem] font-semibold tracking-tight tabular-nums text-emerald-600">
+        {{ averageWeeklyHours() }}
+      </p>
+    </ui-summary-stat-card>
+  </section>
+
   <section class="rounded-[2rem] bg-white p-4 sm:p-6">
     <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
       <ui-tabs [items]="viewModeTabs()" [activeValue]="viewMode()" (valueChange)="onViewModeChange($event)">

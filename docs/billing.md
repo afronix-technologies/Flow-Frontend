@@ -188,17 +188,134 @@ GET /organizations/{orgId}/invoices
 ```
 Returns array of `Invoice` objects, newest first.
 
-### 7.4 Get plans
+### 7.4 Get all plans
 ```
 GET /billing/plans
 ```
-Returns array of `BillingPlan` objects. Must include `allowedConfigs` per plan — this field drives workspace switching gating on the frontend.
+**Auth:** Public (no token required — plans are shown before login on marketing pages too)
 
-### 7.5 Get available packs
+Returns the complete, ordered list of billing plans. **This is the only source of truth for plan data — nothing is hardcoded on the frontend.**
+
+The response must include everything the UI needs to render the plan comparison, calculate pricing, and gate workspace switching:
+
+```json
+[
+  {
+    "name": "Free",
+    "tagline": "Get started at no cost",
+    "pricePerSeat": 0,
+    "annualDiscount": 0,
+    "seatLimit": 3,
+    "allowedConfigs": ["time-tracking"],
+    "highlights": ["Up to 3 seats", "Time Tracking only", "Community support", "No feature packs"],
+    "order": 0
+  },
+  {
+    "name": "Starter",
+    "tagline": "For small teams getting started",
+    "pricePerSeat": 5,
+    "annualDiscount": 0,
+    "seatLimit": 10,
+    "allowedConfigs": ["time-tracking", "project-management"],
+    "highlights": ["Up to 10 seats", "Time Tracking or Project Management", "Community support", "No feature packs"],
+    "order": 1
+  },
+  {
+    "name": "Professional",
+    "tagline": "For growing teams that need flexibility",
+    "pricePerSeat": 12,
+    "annualDiscount": 0.20,
+    "seatLimit": 50,
+    "allowedConfigs": ["time-tracking", "project-management", "workforce"],
+    "highlights": ["Up to 50 seats", "Any workspace config", "Feature packs à la carte", "Priority support", "Save 20% annually"],
+    "order": 2
+  },
+  {
+    "name": "Enterprise",
+    "tagline": "For large orgs with custom needs",
+    "pricePerSeat": 0,
+    "annualDiscount": 0.20,
+    "seatLimit": null,
+    "allowedConfigs": ["time-tracking", "project-management", "workforce"],
+    "highlights": ["Unlimited seats", "All workspace configs", "All packs included", "SSO & SAML", "Dedicated success manager"],
+    "order": 3
+  }
+]
+```
+
+**Critical fields:**
+- `allowedConfigs` — drives workspace switching gate. If missing or wrong, users on Free will be able to select Workforce config.
+- `order` — frontend uses this to determine upgrade vs downgrade direction. Must be monotonically increasing from Free → Enterprise.
+- `pricePerSeat: 0` on Free means free. `pricePerSeat: 0` on Enterprise means "Custom / Contact Sales" — the frontend distinguishes these by `name`.
+- `seatLimit: null` means unlimited.
+- `annualDiscount` is a decimal fraction (0.20 = 20%). Used to compute savings display and effective monthly cost.
+
+### 7.5 Get all feature packs
 ```
 GET /billing/packs
 ```
-Returns all `FeaturePack` objects. Frontend filters by workspace rank.
+**Auth:** Public (same as plans)
+
+Returns all available feature packs. **Zero pack data is hardcoded on the frontend.** The frontend receives this list and filters it at render time based on the org's current workspace config.
+
+```json
+[
+  {
+    "id": "time-pack",
+    "name": "Time Tracking Pack",
+    "sourceConfig": "time-tracking",
+    "description": "Simple time tracking for accurate payroll and client billing.",
+    "features": [
+      "start_stop_timer",
+      "manual_time_entry",
+      "basic_project_assignment",
+      "weekly_monthly_reports"
+    ],
+    "pricePerSeat": 3,
+    "minimumPlan": "Professional"
+  },
+  {
+    "id": "workforce-pack",
+    "name": "Workforce Pack",
+    "sourceConfig": "workforce",
+    "description": "Comprehensive team oversight with mandatory attendance tracking, shift management, and workforce coordination.",
+    "features": [
+      "attendance_tracking",
+      "leave_management",
+      "shift_scheduling"
+    ],
+    "pricePerSeat": 4,
+    "minimumPlan": "Professional"
+  }
+]
+```
+
+**Critical fields:**
+- `sourceConfig` — the frontend uses this to determine if a pack is already included in the org's current workspace (if `sourceConfig` rank ≤ current workspace rank, the pack is hidden).
+- `features` — must exactly match the feature keys in the catalogue (see 7.7). Any mismatch will cause features to appear as both plan-included and add-on simultaneously.
+- `minimumPlan` — packs should only be purchasable on plans that support them. Frontend enforces this visually; backend must enforce it server-side too.
+
+### 7.5a Get org-specific available packs
+```
+GET /organizations/{orgId}/billing/packs
+```
+**Auth:** Required
+
+Returns only packs that are available to add for this specific org — i.e. packs whose `sourceConfig` is above the org's current workspace config rank, and that are not already active. This is the preferred endpoint for the billing page "Available to add" section, as the backend can apply all the business rules without the frontend needing to filter.
+
+```json
+[
+  {
+    "id": "workforce-pack",
+    "name": "Workforce Pack",
+    "sourceConfig": "workforce",
+    "description": "...",
+    "features": ["attendance_tracking", "leave_management", "shift_scheduling"],
+    "pricePerSeat": 4,
+    "active": false
+  }
+]
+```
 
 ### 7.6 Add / remove feature pack
 ```
@@ -373,16 +490,48 @@ The trust pills shown in the UI ("PCI DSS Level 1", "256-bit TLS", "Card not sto
 
 ---
 
-## 10. Frontend Stubs — Replace When Backend Is Ready
+## 10. Nothing Hardcoded on the Frontend — Full Inventory
 
-| File | Method | What to replace with |
-|------|--------|----------------------|
-| `billing.service.ts` | `getSubscription()` | `this.http.get<OrgSubscription>(...)` |
-| `billing.service.ts` | `getInvoices()` | `this.http.get<Invoice[]>(...)` |
-| `billing.service.ts` | `getAvailablePacks()` | `this.http.get<FeaturePack[]>(...)` — remove client-side rank filter |
-| `billing.service.ts` | `getPlans()` | `this.http.get<BillingPlan[]>(...)` |
-| `features.service.ts` | `getCatalogue()` | `this.http.get<CatalogueFeature[]>(...)` |
-| `features.service.ts` | `toggleCatalogueFeature()` | Merge with `toggleFeature()` — single PATCH endpoint |
-| `upgrade-slide-over.ts` | `confirm()` | `this.billingService.createSubscription(...)` after card tokenisation |
-| `billing.service.ts` | `MOCK_WORKSPACE` constant | Read from `getSubscription()` response `.workspaceConfig` |
-| `features.service.ts` | `MOCK_WORKSPACE` constant | Same — inject `BillingService` and read live subscription |
+Every piece of billing data that is currently hardcoded in the frontend must be removed and served by the backend. The following is the complete inventory.
+
+### 10.1 Data that must move entirely to the backend
+
+| Data | Currently in | Must come from |
+|------|-------------|----------------|
+| Plan definitions (names, prices, seat limits, annual discounts, highlights, taglines) | `BILLING_PLANS` constant in `billing.service.ts` | `GET /billing/plans` |
+| Which workspace configs each plan allows | `allowedConfigs` field in `BILLING_PLANS` | `GET /billing/plans` → `allowedConfigs` |
+| Plan ordering (Free < Starter < Professional < Enterprise) | `planRank` object hardcoded in `billing-page.ts` and `workspace-config-modal.ts` | `GET /billing/plans` → `order` field |
+| Feature pack definitions (names, prices, descriptions, feature key lists) | `AVAILABLE_PACKS` constant in `billing.service.ts` | `GET /billing/packs` |
+| Which pack features belong to which pack | `features[]` array in `AVAILABLE_PACKS` | `GET /billing/packs` → `features[]` |
+| Workspace config hierarchy (which config rank is higher) | `WORKSPACE_RANK` array hardcoded in `billing.service.ts` and `features.service.ts` | Implicit from `GET /billing/plans` → `allowedConfigs` ordering, or explicit from `GET /billing/workspace-configs` |
+| Feature catalogue (all feature keys, names, descriptions, which config they belong to) | `ALL_FEATURES` constant in `features.service.ts` | `GET /organizations/{orgId}/features/catalogue` |
+| Which workspace config the org is currently on | `MOCK_WORKSPACE` constant in `billing.service.ts` and `features.service.ts` | `GET /organizations/{orgId}/subscription` → `workspaceConfig` |
+| Org's current subscription (plan, seats, status, renewal date, active packs) | `MOCK_SUBSCRIPTION` in `billing.service.ts` | `GET /organizations/{orgId}/subscription` |
+| Invoice history | `MOCK_INVOICES` in `billing.service.ts` | `GET /organizations/{orgId}/invoices` |
+
+### 10.2 Logic that must move to the backend
+
+| Logic | Currently done | Must be done |
+|-------|---------------|--------------|
+| Filtering available packs by workspace rank | Client-side in `getAvailablePacks()` using `WORKSPACE_RANK` | Server-side: `GET /organizations/{orgId}/billing/packs` returns only eligible packs |
+| Classifying features as `source: 'plan'` vs `source: 'pack'` | Client-side `buildCatalogue()` in `features.service.ts` | Server-side: catalogue response already has `source` resolved for this org |
+| Determining if a workspace config is locked for the org's plan | Client-side `isLocked()` in `workspace-config-modal.ts` using hardcoded `PLAN_RANK` | Server-side field `locked: true` in the workspace config response, OR frontend derives from `allowedConfigs` from the plan API |
+| Auto-downgrade to Free when manual payment lapses | Not implemented on frontend (just a UI notice) | Entirely server-side scheduled job |
+
+### 10.3 Frontend stubs to replace
+
+| File | What to replace | Replace with |
+|------|----------------|--------------|
+| `billing.service.ts` | `BILLING_PLANS` constant + `getPlans()` returning `of(...)` | `this.http.get<BillingPlan[]>('/billing/plans')` |
+| `billing.service.ts` | `AVAILABLE_PACKS` constant + `getAvailablePacks()` returning `of(...)` | `this.http.get<FeaturePack[]>('/organizations/{orgId}/billing/packs')` — remove client-side filter entirely |
+| `billing.service.ts` | `MOCK_SUBSCRIPTION` + `getSubscription()` | `this.http.get<OrgSubscription>('/organizations/{orgId}/subscription')` |
+| `billing.service.ts` | `MOCK_INVOICES` + `getInvoices()` | `this.http.get<Invoice[]>('/organizations/{orgId}/invoices')` |
+| `billing.service.ts` | `WORKSPACE_RANK` constant | Delete — no longer needed client-side |
+| `billing.service.ts` | `MOCK_WORKSPACE` constant | Delete — read from subscription response |
+| `features.service.ts` | `ALL_FEATURES` constant + `getCatalogue()` | `this.http.get<CatalogueFeature[]>('/organizations/{orgId}/features/catalogue')` |
+| `features.service.ts` | `buildCatalogue()` function | Delete — server returns resolved catalogue |
+| `features.service.ts` | `toggleCatalogueFeature()` mock | Merge into `toggleFeature()` — single `PATCH /organizations/{orgId}/features/{key}` |
+| `features.service.ts` | `MOCK_WORKSPACE` + `WORKSPACE_RANK` constants | Delete |
+| `billing-page.ts` | `planRank` private field | Derive from `order` field in plan API response |
+| `workspace-config-modal.ts` | `PLAN_RANK` constant | Derive from `order` field in plan API response |
+| `upgrade-slide-over.ts` | `confirm()` `setTimeout` stub | `this.http.post('/organizations/{orgId}/subscription', payload)` after card tokenisation |
