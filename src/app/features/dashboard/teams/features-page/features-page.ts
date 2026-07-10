@@ -90,7 +90,7 @@ export class TeamsFeaturesPage implements OnInit {
     this.featuresService.toggleFeature(org.id, feature.key, !feature.enabled).subscribe({
       next: (updated) => {
         this.features.update(list =>
-          list.map(f => f.key === updated.key ? updated : f)
+          list.map(f => f.key === updated.key ? { ...f, enabled: updated.enabled } : f)
         );
         this.togglingKey.set(null);
       },

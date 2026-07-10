@@ -3,7 +3,8 @@
 }
 
 .department-card {
-  background: #f8fafc; /* slate-50 */
+  background: rgba(248, 250, 252, 0.75); /* slate-50, softened */
+  border: 1px solid rgba(226, 232, 240, 0.7);
   min-height: 260px;
 }
 

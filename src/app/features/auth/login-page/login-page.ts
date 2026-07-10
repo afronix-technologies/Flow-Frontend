@@ -4,7 +4,6 @@ import { Router, RouterLink } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { UiInput } from '@shared/ui/ui-input/ui-input';
 import { UiButton } from '@shared/ui/ui-button/ui-button';
-import { UiCard } from '@shared/ui/ui-card/ui-card';
 import { UiDivider } from '@shared/ui/ui-divider/ui-divider';
 import { UiSocialButton } from '@shared/ui/ui-social-button/ui-social-button';
 import { TranslateModule } from '@ngx-translate/core';
@@ -25,7 +24,6 @@ import { environment } from '../../../../environments/environment';
     ReactiveFormsModule,
     UiButton,
     UiInput,
-    UiCard,
     UiDivider,
     UiSocialButton,
     LucideAngularModule,
@@ -37,6 +35,12 @@ import { environment } from '../../../../environments/environment';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoginPage {
+  readonly brandHighlights = [
+    'Time tracking with start/stop and manual entry',
+    'Project and task management for growing teams',
+    'Attendance, shifts, and workforce coordination',
+  ];
+
   // Reactive form
   private fb = inject(FormBuilder);
   form = this.fb.nonNullable.group({

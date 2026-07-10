@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { environment } from '../../../../environments/environment';
 import {
   GeneralConfig,
@@ -9,11 +10,12 @@ import {
   UpdateContactInfoDto,
   RegionalSettings,
   UpdateRegionalSettingsDto,
-  UploadLogoResponse,
+  FileUploadResponse,
 } from '@core/models/organization-settings.models';
 
 @Injectable({ providedIn: 'root' })
 export class OrganizationSettingsService {
+  private readonly apiUrl  = environment.apiUrl;
   private readonly baseUrl = `${environment.apiUrl}/settings`;
   private http = inject(HttpClient);
 
@@ -48,14 +50,19 @@ export class OrganizationSettingsService {
   }
 
   // --- Logo ---
+  // settings-service has no dedicated logo endpoint; we upload via
+  // file-service's generic endpoint and persist the returned URL through
+  // the same PUT /settings/general used for the rest of the form.
 
-  uploadLogo(file: File): Observable<UploadLogoResponse> {
+  uploadLogo(file: File): Observable<string> {
     const formData = new FormData();
-    formData.append('logo', file);
-    return this.http.post<UploadLogoResponse>(`${this.baseUrl}/general/logo`, formData);
+    formData.append('files', file);
+    return this.http
+      .post<FileUploadResponse>(`${this.apiUrl}/files/upload`, formData)
+      .pipe(map(res => res.files[0].url));
   }
 
-  removeLogo(): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/general/logo`);
+  removeLogo(): Observable<GeneralConfig> {
+    return this.updateGeneralConfig({ logoUrl: '' });
   }
 }

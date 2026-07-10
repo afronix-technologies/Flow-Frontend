@@ -23,12 +23,15 @@ export interface FeaturePack {
   description:  string;
   features:     string[];
   pricePerSeat: number;
-  isActive:     boolean;
+  // Backend returns `active`, not `isActive` — see apps/settings-service billing.service.ts toPackPayload().
+  active:       boolean;
+  minimumPlan?: PlanName;
 }
 
 export interface OrgSubscription {
-  id:               string;
-  organizationId:   string;
+  // Backend's toSubscriptionPayload() currently omits id/organizationId/paymentMethod/createdAt/updatedAt.
+  id?:              string;
+  organizationId?:  string;
   planName:         PlanName;
   workspaceConfig:  WorkspaceConfigKey;
   workspaceLabel:   string;
@@ -36,14 +39,14 @@ export interface OrgSubscription {
   seatLimit:        number | null;
   billingCycle:     BillingCycle;
   status:           SubscriptionStatus;
-  paymentMethod:    PaymentMethod;
+  paymentMethod?:   PaymentMethod;
   currentPeriodEnd: string;
   monthlyTotal:     number;
   currency:         string;
   currencySymbol:   string;
   activePacks:      FeaturePack[];
-  createdAt:        string;
-  updatedAt:        string;
+  createdAt?:       string;
+  updatedAt?:       string;
 }
 
 export interface CreateSubscriptionPayload {
@@ -59,14 +62,15 @@ export interface CreateSubscriptionResponse extends OrgSubscription {
 }
 
 export interface Invoice {
-  id:          string;
-  date:        string;
-  description: string;
-  amount:      number;
-  currency:    string;
-  status:      'paid' | 'open' | 'void';
-  pdfUrl?:     string;
-  createdAt?:  string;
+  id:              string;
+  organizationId?: string;
+  date:            string;
+  description:     string;
+  amount:          number;
+  currency:        string;
+  status:          'paid' | 'open' | 'void';
+  pdfUrl?:         string;
+  createdAt?:      string;
 }
 
 export interface CatalogueFeature {

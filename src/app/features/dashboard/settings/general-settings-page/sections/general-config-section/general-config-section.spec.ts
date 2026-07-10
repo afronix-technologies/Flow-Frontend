@@ -5,7 +5,7 @@ import { vi } from 'vitest';
 import { GeneralConfigSection } from './general-config-section';
 import { OrganizationSettingsService } from '@core/services/settings/organization-settings.service';
 import { ToastService } from '@shared/ui/ui-toast/toast';
-import { GeneralConfig, UploadLogoResponse } from '@core/models/organization-settings.models';
+import { GeneralConfig } from '@core/models/organization-settings.models';
 
 describe('GeneralConfigSection', () => {
   let component: GeneralConfigSection;
@@ -22,8 +22,8 @@ describe('GeneralConfigSection', () => {
     settingsSpy = {
       getGeneralConfig: vi.fn().mockReturnValue(of({} as GeneralConfig)),
       updateGeneralConfig: vi.fn().mockReturnValue(of({} as GeneralConfig)),
-      uploadLogo: vi.fn().mockReturnValue(of({ logoUrl: 'https://example.com/logo.png' } as UploadLogoResponse)),
-      removeLogo: vi.fn().mockReturnValue(of(undefined)),
+      uploadLogo: vi.fn().mockReturnValue(of('https://example.com/logo.png')),
+      removeLogo: vi.fn().mockReturnValue(of({} as GeneralConfig)),
     };
     toastSpy = { success: vi.fn(), error: vi.fn(), info: vi.fn() };
   });
@@ -202,7 +202,27 @@ describe('GeneralConfigSection', () => {
       expect(settingsSpy.uploadLogo).toHaveBeenCalledWith(file);
     });
 
-    it('should show an error toast when the logo upload fails', async () => {
+    it('should persist the uploaded logo url via updateGeneralConfig once the upload succeeds', async () => {
+      await createComponent();
+      settingsSpy.uploadLogo.mockReturnValue(of('https://cdn.example.com/logo.png'));
+
+      const file = new File(['content'], 'logo.png', { type: 'image/png' });
+      const input = document.createElement('input');
+      Object.defineProperty(input, 'files', { value: [file] });
+      vi.spyOn(FileReader.prototype, 'readAsDataURL').mockImplementation(function (this: FileReader) {
+        this.onload?.(new Event('load') as ProgressEvent<FileReader>);
+      });
+      component.onLogoSelected({ target: input } as unknown as Event);
+
+      component.save();
+
+      expect(settingsSpy.updateGeneralConfig).toHaveBeenCalledWith(
+        expect.objectContaining({ logoUrl: 'https://cdn.example.com/logo.png' }),
+      );
+      expect(toastSpy.success).toHaveBeenCalledWith('General configuration updated');
+    });
+
+    it('should show an error toast when the logo upload fails, without persisting the form', async () => {
       await createComponent();
       settingsSpy.uploadLogo.mockReturnValue(throwError(() => new Error('fail')));
 
@@ -217,6 +237,8 @@ describe('GeneralConfigSection', () => {
       component.save();
 
       expect(toastSpy.error).toHaveBeenCalledWith('Failed to upload logo');
+      expect(settingsSpy.updateGeneralConfig).not.toHaveBeenCalled();
+      expect(component.saving()).toBe(false);
     });
   });
 });

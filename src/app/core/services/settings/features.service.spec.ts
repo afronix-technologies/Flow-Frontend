@@ -4,7 +4,7 @@ import { provideHttpClient } from '@angular/common/http';
 
 import { FeaturesService } from './features.service';
 import { environment } from '../../../../environments/environment';
-import { OrgFeature } from '@core/models/organization-settings.models';
+import { OrgFeature, OrgFeaturesResponse, ToggleFeatureResponse } from '@core/models/organization-settings.models';
 import { CatalogueFeature } from '@core/models/billing.models';
 
 describe('FeaturesService', () => {
@@ -28,14 +28,15 @@ describe('FeaturesService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('getFeatures should GET the org features', () => {
+  it('getFeatures should GET the org features and unwrap the response envelope', () => {
     const mockFeatures: OrgFeature[] = [{ key: 'k1', name: 'Feature 1', enabled: true }];
+    const mockResponse: OrgFeaturesResponse = { organization_id: 'org_1', features: mockFeatures };
 
     service.getFeatures('org_1').subscribe(features => expect(features).toEqual(mockFeatures));
 
     const req = httpMock.expectOne(`${base}/organizations/org_1/features`);
     expect(req.request.method).toBe('GET');
-    req.flush(mockFeatures);
+    req.flush(mockResponse);
   });
 
   it('getCatalogue should GET the org feature catalogue', () => {
@@ -49,14 +50,14 @@ describe('FeaturesService', () => {
   });
 
   it('toggleFeature should PATCH the enabled state for a feature key', () => {
-    const mockFeature: OrgFeature = { key: 'k1', name: 'Feature 1', enabled: true };
+    const mockResponse: ToggleFeatureResponse = { key: 'k1', enabled: true, enabledAt: '2026-01-01T00:00:00.000Z', enabledBy: 'user_1' };
 
-    service.toggleFeature('org_1', 'k1', true).subscribe(feature => expect(feature).toEqual(mockFeature));
+    service.toggleFeature('org_1', 'k1', true).subscribe(feature => expect(feature).toEqual(mockResponse));
 
     const req = httpMock.expectOne(`${base}/organizations/org_1/features/k1`);
     expect(req.request.method).toBe('PATCH');
     expect(req.request.body).toEqual({ enabled: true });
-    req.flush(mockFeature);
+    req.flush(mockResponse);
   });
 
   it('toggleFeature should send enabled: false when disabling', () => {
@@ -64,6 +65,6 @@ describe('FeaturesService', () => {
 
     const req = httpMock.expectOne(`${base}/organizations/org_1/features/k1`);
     expect(req.request.body).toEqual({ enabled: false });
-    req.flush({ key: 'k1', name: 'Feature 1', enabled: false });
+    req.flush({ key: 'k1', enabled: false, enabledAt: null, enabledBy: 'user_1' });
   });
 });

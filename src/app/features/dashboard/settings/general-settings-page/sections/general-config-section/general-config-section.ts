@@ -105,12 +105,26 @@ export class GeneralConfigSection implements OnInit {
         .uploadLogo(this.logoFile)
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
-          error: () => this.toast.error('Failed to upload logo'),
+          next: (logoUrl) => {
+            this.logoFile = null;
+            this.persistConfig(logoUrl);
+          },
+          error: () => {
+            this.toast.error('Failed to upload logo');
+            this.saving.set(false);
+          },
         });
+      return;
     }
 
+    this.persistConfig();
+  }
+
+  private persistConfig(logoUrl?: string): void {
+    const payload = { ...this.form.value, ...(logoUrl !== undefined ? { logoUrl } : {}) };
+
     this.settingsService
-      .updateGeneralConfig(this.form.value as any)
+      .updateGeneralConfig(payload as any)
       .pipe(
         finalize(() => this.saving.set(false)),
         takeUntilDestroyed(this.destroyRef),

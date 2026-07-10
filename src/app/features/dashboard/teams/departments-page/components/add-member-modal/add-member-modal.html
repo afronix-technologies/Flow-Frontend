@@ -1,12 +1,12 @@
 <p-dialog [(visible)]="visible" [modal]="true" [draggable]="false" [resizable]="false" [dismissableMask]="true"
   [showHeader]="false" appendTo="body"
-  styleClass="member-modal overflow-hidden !rounded-[2.2rem] border border-slate-200 shadow-none"
+  styleClass="member-modal overflow-hidden !rounded-2xl border border-slate-200 shadow-none"
   [style]="{ width: '96vw', maxWidth: '60rem' }" contentStyleClass="!p-0 bg-white"
   maskStyleClass="bg-slate-950/30 backdrop-blur-[3px]" (onHide)="close()">
   <div class="px-6 py-6 space-y-6 sm:px-8">
     <div>
       <div>
-        <h2 class="font-display text-[1.4rem] font-bold text-slate-900">Add New Team Member</h2>
+        <h2 class="font-display text-[1.25rem] font-semibold text-slate-900">Add new team member</h2>
         <p class="mt-1 text-sm text-slate-500 leading-snug">
           Invite a new member to join your team on Wazi.
           @if (departmentName) {
@@ -16,21 +16,23 @@
       </div>
     </div>
 
-    <div class="grid gap-8 lg:grid-cols-[240px_1fr]">
+    <div class="grid gap-8 lg:grid-cols-[200px_1fr]">
       <div class="stepper">
         <div class="step" [class.active]="currentStep() >= 1">
-          <div class="bullet" [class.muted]="currentStep() < 1"><i class="pi pi-check text-xs" [class.text-white]="currentStep() >= 1" [class.text-slate-400]="currentStep() < 1"></i></div>
-          <div>
-            <p class="text-xs uppercase font-semibold" [class.text-slate-500]="currentStep() >= 1" [class.text-slate-400]="currentStep() < 1">Step 1</p>
-            <p class="text-sm font-semibold" [class.text-slate-800]="currentStep() >= 1" [class.text-slate-600]="currentStep() < 1">Basic Information</p>
+          <div class="bullet" [class.muted]="currentStep() < 1">
+            @if (currentStep() > 1) {
+              <i class="pi pi-check" [class.text-white]="currentStep() >= 1"></i>
+            } @else {
+              <span [class.text-white]="currentStep() >= 1" [class.text-slate-400]="currentStep() < 1">1</span>
+            }
           </div>
+          <p class="text-sm font-medium" [class.text-slate-800]="currentStep() >= 1" [class.text-slate-400]="currentStep() < 1">Basic information</p>
         </div>
         <div class="step" [class.active]="currentStep() >= 2">
-          <div class="bullet" [class.muted]="currentStep() < 2"><i class="pi pi-check text-xs" [class.text-white]="currentStep() >= 2" [class.text-slate-400]="currentStep() < 2"></i></div>
-          <div>
-            <p class="text-xs uppercase font-semibold" [class.text-slate-500]="currentStep() >= 2" [class.text-slate-400]="currentStep() < 2">Step 2</p>
-            <p class="text-sm font-semibold" [class.text-slate-800]="currentStep() >= 2" [class.text-slate-600]="currentStep() < 2">Work Details</p>
+          <div class="bullet" [class.muted]="currentStep() < 2">
+            <span [class.text-white]="currentStep() >= 2" [class.text-slate-400]="currentStep() < 2">2</span>
           </div>
+          <p class="text-sm font-medium" [class.text-slate-800]="currentStep() >= 2" [class.text-slate-400]="currentStep() < 2">Work details</p>
         </div>
       </div>
 

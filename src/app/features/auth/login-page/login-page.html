@@ -1,52 +1,90 @@
-<div class="flex flex-col gap-6 w-full max-w-md mx-auto">
-  <div class="text-center space-y-2">
-    <img
-      src="/flow-assets/flow-logo.png"
-      alt="Flow logo"
-      class="mx-auto h-14 w-auto"
-    />
-    <h1 class="text-2xl font-bold tracking-tight text-slate-900">{{ 'AUTH.LOGIN.TITLE' | translate }}</h1>
-    <p class="text-sm text-slate-500">
-      {{ 'AUTH.LOGIN.SUBTITLE' | translate }}
-    </p>
-  </div>
+<div class="w-full max-w-5xl mx-auto">
+  <div class="grid overflow-hidden rounded-2xl border border-slate-200 bg-white lg:grid-cols-[1.05fr_1fr]">
 
-  <ui-card>
-    <div class="space-y-4">
-      <div class="space-y-3">
-        <ui-social-button provider="google" (onClick)="onSocialLogin('google')"></ui-social-button>
-        <ui-social-button marginTop="mt-4" provider="microsoft"
-          (onClick)="onSocialLogin('microsoft')"></ui-social-button>
+    <!-- Brand panel -->
+    <div class="relative hidden flex-col justify-between overflow-hidden bg-slate-900 p-10 text-white lg:flex">
+      <div class="pointer-events-none absolute inset-0 opacity-40" aria-hidden="true">
+        <div class="absolute -left-24 -top-24 h-80 w-80 rounded-full bg-blue-600/30 blur-3xl"></div>
+        <div class="absolute -bottom-32 -right-16 h-96 w-96 rounded-full bg-indigo-500/20 blur-3xl"></div>
       </div>
 
-      <ui-divider label="Or continue with"></ui-divider>
+      <div class="relative z-10 flex items-center gap-2.5">
+        <img src="/flow-assets/flow-logo.png" alt="Flow" class="h-7 w-auto brightness-0 invert" />
+        <span class="text-sm font-semibold tracking-tight text-white/90">Wazi</span>
+      </div>
 
-      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-4">
-        <ui-input label="Email address" type="email" placeholder="name@company.com" [formControlName]="'email'"
-          id="email"></ui-input>
+      <div class="relative z-10 max-w-sm">
+        <h2 class="font-serif-editorial text-[2.5rem] leading-[1.08] tracking-tight text-white">
+          Time, projects, and teams — one place to run them all.
+        </h2>
+        <p class="mt-4 text-[0.9rem] leading-relaxed text-slate-400">
+          Sign in to pick up where your organization left off.
+        </p>
+      </div>
 
-        <div class="space-y-1">
-          <ui-input label="Password" type="password" placeholder="••••••••" [formControlName]="'password'"
-            id="password"></ui-input>
-          <div class="flex justify-end">
-            <a routerLink="/auth/forgot-password"
-              class="text-xs font-medium text-blue-600 hover:text-blue-500 hover:underline">
-              Forgot password?
-            </a>
+      <div class="relative z-10 space-y-3 border-t border-white/10 pt-6">
+        @for (item of brandHighlights; track item) {
+          <div class="flex items-center gap-2.5 text-[0.8125rem] text-slate-300">
+            <i class="pi pi-check text-[11px] text-blue-400"></i>
+            <span>{{ item }}</span>
           </div>
+        }
+      </div>
+    </div>
+
+    <!-- Form panel -->
+    <div class="flex flex-col justify-center p-8 sm:p-12">
+      <div class="mx-auto w-full max-w-sm">
+
+        <div class="mb-8 space-y-1.5">
+          <img
+            src="/flow-assets/flow-logo.png"
+            alt="Flow logo"
+            class="mb-4 h-9 w-auto lg:hidden"
+          />
+          <h1 class="text-[1.5rem] font-semibold tracking-tight text-slate-900">
+            {{ 'AUTH.LOGIN.TITLE' | translate }}
+          </h1>
+          <p class="text-sm text-slate-500">
+            {{ 'AUTH.LOGIN.SUBTITLE' | translate }}
+          </p>
         </div>
 
-        <ui-button type="submit" variant="primary" [fullWidth]="true" [loading]="loading()">
-          Sign in
-        </ui-button>
-      </form>
-    </div>
-  </ui-card>
+        <div class="space-y-3">
+          <ui-social-button provider="google" (onClick)="onSocialLogin('google')"></ui-social-button>
+          <ui-social-button provider="microsoft" (onClick)="onSocialLogin('microsoft')"></ui-social-button>
+        </div>
 
-  <p class="text-center text-sm text-slate-500">
-    Don't have an account?
-    <a routerLink="/auth/signup" class="font-semibold text-blue-600 hover:text-blue-500 hover:underline">
-      Sign up
-    </a>
-  </p>
+        <ui-divider label="Or continue with"></ui-divider>
+
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-4">
+          <ui-input label="Email address" type="email" placeholder="name@company.com" [formControlName]="'email'"
+            id="email"></ui-input>
+
+          <div class="space-y-1">
+            <ui-input label="Password" type="password" placeholder="••••••••" [formControlName]="'password'"
+              id="password"></ui-input>
+            <div class="flex justify-end">
+              <a routerLink="/auth/forgot-password"
+                class="text-xs font-medium text-blue-600 hover:text-blue-500 hover:underline">
+                Forgot password?
+              </a>
+            </div>
+          </div>
+
+          <ui-button type="submit" variant="primary" [fullWidth]="true" [loading]="loading()">
+            Sign in
+          </ui-button>
+        </form>
+
+        <p class="mt-6 text-center text-sm text-slate-500">
+          Don't have an account?
+          <a routerLink="/auth/signup" class="font-semibold text-blue-600 hover:text-blue-500 hover:underline">
+            Sign up
+          </a>
+        </p>
+      </div>
+    </div>
+
+  </div>
 </div>

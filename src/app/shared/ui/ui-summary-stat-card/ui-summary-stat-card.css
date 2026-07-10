@@ -7,8 +7,9 @@
   display: flex;
   min-height: 100%;
   flex-direction: column;
-  border-radius: 1.35rem;
-  background: #ffffff;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(226, 232, 240, 0.7);
   padding: 1rem;
 }
 

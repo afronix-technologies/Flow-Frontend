@@ -48,8 +48,21 @@ export interface UpdateRegionalSettingsDto {
   language?: string;
 }
 
-export interface UploadLogoResponse {
-  logoUrl: string;
+// Shape of POST /files/upload on file-service — reused directly for logo
+// uploads since settings-service has no dedicated logo endpoint.
+export interface FileUploadResponse {
+  success: boolean;
+  files: {
+    id: string;
+    filename: string;
+    originalName: string;
+    mimeType: string;
+    size: number;
+    path: string;
+    url: string;
+    uploadedAt: string;
+    metadata?: unknown;
+  }[];
 }
 
 // ---------------------------------------------------------------------------
@@ -75,5 +88,24 @@ export interface OrgFeature {
   key: string;
   name: string;
   description?: string;
+  package?: string;
+  tier?: string;
   enabled: boolean;
+  enabledAt?: string | null;
+}
+
+// Shape of PATCH .../features/:featureKey — the backend returns a partial
+// projection (no name/description), distinct from the full OrgFeature list item.
+export interface ToggleFeatureResponse {
+  key: string;
+  enabled: boolean;
+  enabledAt: string | null;
+  enabledBy: string;
+}
+
+// Shape of GET .../organizations/:orgId/features — the backend wraps the
+// array in an envelope rather than returning it bare.
+export interface OrgFeaturesResponse {
+  organization_id: string;
+  features: OrgFeature[];
 }
