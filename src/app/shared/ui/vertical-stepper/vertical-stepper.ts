@@ -18,11 +18,7 @@ export interface StepItem {
           <div class="flex flex-col items-center">
             <div
               class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold transition-all duration-300"
-              [ngClass]="{
-                'bg-blue-600 border-blue-600 text-white': $index + 1 === currentStep(),
-                'bg-blue-50 border-blue-200 text-blue-600': $index + 1 < currentStep(),
-                'bg-white border-slate-200 text-slate-400': $index + 1 > currentStep()
-              }"
+              [style]="getIndicatorStyle($index)"
             >
               @if ($index + 1 < currentStep()) {
                 <i class="pi pi-check text-[0.6rem]"></i>
@@ -34,10 +30,7 @@ export interface StepItem {
             @if (!last) {
               <div
                 class="h-10 w-px transition-colors duration-300"
-                [ngClass]="{
-                  'bg-blue-300': $index + 1 < currentStep(),
-                  'bg-slate-200': $index + 1 >= currentStep()
-                }"
+                [style.background-color]="$index + 1 < currentStep() ? 'var(--wazi-accent-blue)' : 'var(--wazi-border-light)'"
               ></div>
             }
           </div>
@@ -45,11 +38,11 @@ export interface StepItem {
           <!-- Step Label Column -->
           <div class="pb-6 pt-0.5">
             <h4 class="text-sm font-semibold tracking-tight"
-                [class.text-slate-900]="$index + 1 <= currentStep()"
-                [class.text-slate-400]="$index + 1 > currentStep()">
+                [style.color]="$index + 1 <= currentStep() ? 'var(--wazi-text-dark)' : 'var(--wazi-text-lighter)'">
               {{ step.label }}
             </h4>
-            <p class="mt-0.5 text-xs" [class.text-slate-500]="$index + 1 <= currentStep()" [class.text-slate-300]="$index + 1 > currentStep()">
+            <p class="mt-0.5 text-xs"
+               [style.color]="$index + 1 <= currentStep() ? 'var(--wazi-text-light)' : 'var(--wazi-text-lighter)'">
               {{ step.title }}
             </p>
           </div>
@@ -67,4 +60,16 @@ export interface StepItem {
 export class VerticalStepper {
   currentStep = input.required<number>();
   steps = input.required<StepItem[]>();
+
+  getIndicatorStyle(index: number): string {
+    const step = index + 1;
+    const current = this.currentStep();
+    if (step === current) {
+      return 'background-color: var(--wazi-accent-blue); border-color: var(--wazi-accent-blue); color: white;';
+    }
+    if (step < current) {
+      return 'background-color: var(--wazi-accent-blue-light); border-color: var(--wazi-accent-blue); color: var(--wazi-accent-blue);';
+    }
+    return 'background-color: var(--wazi-light-bg); border-color: var(--wazi-border-light); color: var(--wazi-text-lighter);';
+  }
 }

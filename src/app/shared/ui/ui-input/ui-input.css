@@ -1,0 +1,25 @@
+@reference '../../../../styles.css';
+
+.wazi-field {
+  background-color: var(--wazi-light-bg-secondary);
+  border-color: var(--wazi-border-light);
+  color: var(--wazi-text-dark);
+}
+
+.wazi-field::placeholder {
+  color: var(--wazi-text-lighter);
+}
+
+.wazi-field:focus {
+  border-color: var(--wazi-accent-blue);
+  box-shadow: 0 0 0 3px var(--wazi-accent-blue-light);
+}
+
+.wazi-field--error {
+  border-color: var(--wazi-status-danger);
+}
+
+.wazi-field--error:focus {
+  border-color: var(--wazi-status-danger);
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+}

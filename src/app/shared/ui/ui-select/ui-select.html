@@ -1,19 +1,19 @@
 <div class="flex flex-col gap-1.5" [class.relative]="true" [class.z-50]="isOpen">
   @if (label()) {
-  <label class="text-sm mt-4 font-medium text-slate-700">
+  <label class="text-sm font-medium" style="color: var(--wazi-text-dark);">
     {{ label() }}
   </label>
   }
 
   <div class="relative">
     <button type="button" (click)="toggleDropdown()" [disabled]="disabled"
-      class="flex h-10 w-full cursor-pointer items-center justify-between rounded-lg border bg-white px-3 py-2 text-sm transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-      [class.border-slate-300]="!error() && !isOpen" [class.border-blue-500]="isOpen && !error()"
-      [class.border-red-500]="!!error()" [class.text-slate-400]="!value" [class.text-slate-900]="!!value"
+      class="wazi-field flex h-10 w-full cursor-pointer items-center justify-between rounded-lg border px-3 py-2 text-sm transition-all duration-200 focus:outline-none"
+      [class.wazi-field--open]="isOpen && !error()"
+      [class.wazi-field--error]="!!error()"
       [class.opacity-50]="disabled" [class.cursor-not-allowed]="disabled">
-      <span class="truncate">{{ value ? selectedLabel : placeholder() }}</span>
+      <span class="truncate" [style.color]="value ? 'var(--wazi-text-dark)' : 'var(--wazi-text-lighter)'">{{ value ? selectedLabel : placeholder() }}</span>
 
-      <svg class="h-4 w-4 text-slate-500 transition-transform duration-200" [class.rotate-180]="isOpen"
+      <svg class="h-4 w-4 shrink-0 transition-transform duration-200" style="color: var(--wazi-text-light);" [class.rotate-180]="isOpen"
         xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
       </svg>
@@ -21,25 +21,26 @@
 
     @if (isOpen) {
     <div @fade
-      class="absolute z-[1000] mt-1 max-h-60 w-full overflow-auto rounded-lg border border-slate-200 bg-white shadow-lg premium-shadow">
+      class="absolute z-[1000] mt-1 max-h-60 w-full overflow-auto rounded-lg border shadow-lg premium-shadow"
+      style="border-color: var(--wazi-border-light); background-color: var(--wazi-light-bg);">
 
       <!-- Search Input -->
-      <div class="sticky top-0 p-2 bg-white border-b border-slate-100">
+      <div class="sticky top-0 p-2 border-b" style="background-color: var(--wazi-light-bg); border-color: var(--wazi-border-light);">
         <input type="text" [(ngModel)]="searchTerm" placeholder="Search..." (click)="$event.stopPropagation()"
-          class="w-full px-2 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500">
+          class="wazi-field w-full px-2 py-1.5 text-sm rounded-md focus:outline-none">
       </div>
 
       @if (filteredOptions.length === 0) {
-      <div class="px-3 py-2 text-sm text-slate-500">
+      <div class="px-3 py-2 text-sm" style="color: var(--wazi-text-light);">
         No options found
       </div>
       }
 
       @for (option of filteredOptions; track option.value) {
       <button type="button" (click)="selectOption(option)"
-        class="w-full px-3 py-2 cursor-pointer text-left text-sm hover:bg-slate-50 transition-colors"
-        [class.bg-blue-50]="option.value === value" [class.text-blue-700]="option.value === value"
-        [class.text-slate-700]="option.value !== value">
+        class="w-full px-3 py-2 cursor-pointer text-left text-sm transition-colors option-row"
+        [class.option-row--active]="option.value === value"
+        [style.color]="option.value === value ? 'var(--wazi-accent-blue)' : 'var(--wazi-text-dark)'">
         {{ option.label }}
       </button>
       }
@@ -48,9 +49,9 @@
   </div>
 
   @if (hint() && !error()) {
-  <p class="text-xs mt-4 text-slate-500">{{ hint() }}</p>
+  <p class="text-xs" style="color: var(--wazi-text-light);">{{ hint() }}</p>
   }
   @if (error()) {
-  <p class="text-xs text-red-600 animate-pulse">{{ error() }}</p>
+  <p class="text-xs animate-pulse" style="color: var(--wazi-status-danger);">{{ error() }}</p>
   }
 </div>

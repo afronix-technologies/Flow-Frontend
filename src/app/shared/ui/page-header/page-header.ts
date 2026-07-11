@@ -6,7 +6,7 @@ import { Component, ChangeDetectionStrategy, input } from '@angular/core';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="py-4">
-      <div class="flex items-center gap-1 text-sm text-slate-500 mb-1">
+      <div class="flex flex-wrap items-center gap-1 text-sm mb-1" style="color: var(--wazi-text-light);">
         @for (crumb of breadcrumbs(); track $index; let last = $last) {
           @if ($index === 0) {
             <span class="inline-flex items-center gap-1">
@@ -14,7 +14,7 @@ import { Component, ChangeDetectionStrategy, input } from '@angular/core';
               {{ crumb }}
             </span>
           } @else if (last) {
-            <span class="text-slate-900 font-medium">{{ crumb }}</span>
+            <span class="font-medium" style="color: var(--wazi-text-dark);">{{ crumb }}</span>
           } @else {
             <span>{{ crumb }}</span>
           }
@@ -24,7 +24,7 @@ import { Component, ChangeDetectionStrategy, input } from '@angular/core';
         }
       </div>
       @if (description()) {
-        <p class="text-sm text-slate-500 mt-1">{{ description() }}</p>
+        <p class="text-sm mt-1" style="color: var(--wazi-text-light);">{{ description() }}</p>
       }
     </div>
   `,

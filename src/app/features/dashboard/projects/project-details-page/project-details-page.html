@@ -91,7 +91,7 @@
       </div>
     </article>
 
-    <section class="grid gap-4 lg:grid-cols-3">
+    <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <ui-summary-stat-card label="Delivery Progress" description="Overall completion">
         <div summaryCardIcon>
           <i class="pi pi-chart-line text-base"></i>
@@ -208,7 +208,7 @@
         </div>
 
         <div class="mt-6 pt-6 border-t" style="border-color: var(--wazi-border-light);">
-          <p class="text-xs font-semibold mb-2" style="color: var(--wazi-text-light);">CAPACITY</p>
+          <p class="label-small mb-2">Capacity</p>
           <p class="text-sm" style="color: var(--wazi-text-dark);">
             {{ taskContributors().length }} active contributor{{ taskContributors().length === 1 ? '' : 's' }}
           </p>

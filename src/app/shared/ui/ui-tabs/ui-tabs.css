@@ -7,9 +7,9 @@
   display: inline-flex;
   gap: 0.125rem;
   padding: 0.125rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--wazi-border-light);
   border-radius: 0.75rem;
-  background: #ffffff;
+  background: var(--wazi-light-bg);
 }
 
 .ui-tabs--full {
@@ -25,7 +25,7 @@
   border: 0;
   border-radius: 0.625rem;
   background: transparent;
-  color: #64748b;
+  color: var(--wazi-text-light);
   padding: 0.5rem 0.75rem;
   font-size: 0.75rem;
   font-weight: 500;
@@ -38,13 +38,13 @@
 }
 
 .ui-tabs__item:hover:not(.ui-tabs__item--active):not(.ui-tabs__item--disabled) {
-  background: #f8fafc;
-  color: #334155;
+  background: var(--wazi-light-bg-secondary);
+  color: var(--wazi-text-dark);
 }
 
 .ui-tabs__item--active {
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: var(--wazi-accent-blue-light);
+  color: var(--wazi-accent-blue-hover);
 }
 
 .ui-tabs__item--disabled {

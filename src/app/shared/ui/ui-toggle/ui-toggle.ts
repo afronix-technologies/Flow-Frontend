@@ -22,10 +22,10 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
       @if (label() || subtitle()) {
       <div class="flex flex-col">
         @if (label()) {
-        <span class="text-sm font-medium text-slate-700">{{ label() }}</span>
+        <span class="text-sm font-medium" style="color: var(--wazi-text-dark);">{{ label() }}</span>
         }
         @if (subtitle()) {
-        <span class="text-xs text-slate-500">{{ subtitle() }}</span>
+        <span class="text-xs" style="color: var(--wazi-text-light);">{{ subtitle() }}</span>
         }
       </div>
       }
@@ -34,9 +34,8 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
         role="switch"
         [attr.aria-checked]="value"
         [attr.aria-label]="label()"
-        class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-        [class.bg-blue-600]="value"
-        [class.bg-slate-300]="!value"
+        class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+        [style.background-color]="value ? 'var(--wazi-accent-blue)' : 'var(--wazi-border-dark)'"
         [class.opacity-50]="disabled"
         [class.cursor-not-allowed]="disabled"
         (click)="toggle()">
