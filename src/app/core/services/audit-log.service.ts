@@ -5,20 +5,34 @@
  * from the backend. Separates business logic from UI concerns.
  */
 
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 import { AuditLogEntry, AuditLogFilter, AuditLogResponse } from '@core/models/audit-log.models';
+import { environment } from '../../../environments/environment';
+
+// The backend wraps every JSON response in this envelope.
+interface ApiEnvelope<T> {
+  success: boolean;
+  data: T;
+}
+
+interface AuditLogPage {
+  entries: AuditLogEntry[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuditLogService {
-  private readonly apiUrl = '/api/v1/audit-logs';
-
-  constructor(private readonly http: HttpClient) {}
+  private readonly http = inject(HttpClient);
+  private readonly apiUrl = `${environment.apiUrl}/audit-logs`;
 
   /**
    * Fetch paginated audit log entries
@@ -41,26 +55,37 @@ export class AuditLogService {
     if (filter?.dateFrom) params = params.set('dateFrom', filter.dateFrom.toISOString());
     if (filter?.dateTo) params = params.set('dateTo', filter.dateTo.toISOString());
 
-    return this.http.get<AuditLogResponse>(this.apiUrl, { params });
+    return this.http.get<ApiEnvelope<AuditLogPage>>(this.apiUrl, { params }).pipe(
+      map(({ data }) => ({
+        entries: data.entries,
+        total: data.total,
+        page: data.page,
+        pageSize: data.pageSize,
+        hasMore: data.page < data.totalPages,
+      })),
+    );
   }
 
   /**
    * Get a single audit log entry by ID
    */
   getEntry(id: string): Observable<AuditLogEntry> {
-    return this.http.get<AuditLogEntry>(`${this.apiUrl}/${id}`);
+    return this.http
+      .get<ApiEnvelope<AuditLogEntry>>(`${this.apiUrl}/${id}`)
+      .pipe(map(({ data }) => data));
   }
 
   /**
    * Export audit logs as CSV
    */
   exportToCSV(filter?: AuditLogFilter): Observable<Blob> {
-    let params = new HttpParams().set('format', 'csv');
+    let params = new HttpParams();
 
     if (filter?.action) params = params.set('action', filter.action);
     if (filter?.actor) params = params.set('actor', filter.actor);
     if (filter?.resourceType) params = params.set('resourceType', filter.resourceType);
     if (filter?.severity) params = params.set('severity', filter.severity);
+    if (filter?.status) params = params.set('status', filter.status);
 
     return this.http.get(`${this.apiUrl}/export`, {
       params,
@@ -72,32 +97,17 @@ export class AuditLogService {
    * Get available actions for dropdown filter
    */
   getAvailableActions(): Observable<string[]> {
-    return of([
-      'CREATE',
-      'UPDATE',
-      'DELETE',
-      'LOGIN',
-      'LOGOUT',
-      'EXPORT',
-      'IMPORT',
-      'PERMISSION_CHANGE',
-      'SETTINGS_CHANGE',
-    ]);
+    return this.http
+      .get<ApiEnvelope<string[]>>(`${this.apiUrl}/available-actions`)
+      .pipe(map(({ data }) => data));
   }
 
   /**
    * Get available resource types for dropdown filter
    */
   getAvailableResourceTypes(): Observable<string[]> {
-    return of([
-      'User',
-      'Project',
-      'Task',
-      'Team',
-      'Department',
-      'Settings',
-      'Integration',
-      'API Key',
-    ]);
+    return this.http
+      .get<ApiEnvelope<string[]>>(`${this.apiUrl}/available-resource-types`)
+      .pipe(map(({ data }) => data));
   }
 }

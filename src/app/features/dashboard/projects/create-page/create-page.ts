@@ -54,7 +54,7 @@ export class ProjectCreatePage implements OnInit {
   isLoadingProject = signal(false);
   isEditMode = signal(false);
   currentStep = signal(1);
-  totalSteps = 3;
+  totalSteps = 4;
   touchedFields = signal<Set<string>>(new Set());
   editingProjectId = signal<string | null>(null);
 
@@ -62,6 +62,7 @@ export class ProjectCreatePage implements OnInit {
     { title: 'Identity', label: 'Basic Information' },
     { title: 'Finance', label: 'Work Details' },
     { title: 'Access', label: 'Access & Permissions' },
+    { title: 'Confirm', label: 'Review & Create' },
   ];
 
   currencyOptions = CURRENCY_OPTIONS;
@@ -106,6 +107,29 @@ export class ProjectCreatePage implements OnInit {
     if (this.currentStep() > 1) {
       this.currentStep.update((step) => step - 1);
     }
+  }
+
+  goToStep(step: number): void {
+    if (step < this.currentStep()) {
+      this.currentStep.set(step);
+    }
+  }
+
+  categoryLabel(): string {
+    const value = this.projectForm.get('category')?.value;
+    return this.categoryOptions.find((option) => option.value === value)?.label ?? value;
+  }
+
+  timeEstimateLabel(): string {
+    const amount = this.projectForm.get('timeEstimateAmount')?.value;
+    const unit = this.projectForm.get('timeEstimateUnit')?.value;
+    return amount ? `${amount} ${unit}` : 'Not set';
+  }
+
+  budgetLabel(): string {
+    const budget = this.projectForm.get('budget')?.value;
+    if (!budget) return 'Not set';
+    return `${this.getSelectedCurrencySymbol()} ${Number(budget).toLocaleString()}`;
   }
 
   get pageTitle(): string {
