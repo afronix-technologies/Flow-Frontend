@@ -211,6 +211,13 @@ export class ProjectOverviewPage implements OnInit {
     return `${this.formatShortDate(project.startDate)} - ${this.formatShortDate(project.endDate)}`;
   }
 
+  healthAccentColor(health: string): string {
+    if (health === 'On Track') return 'var(--wazi-status-success)';
+    if (health === 'At Risk') return 'var(--wazi-status-warning)';
+    if (health === 'Critical') return 'var(--wazi-status-danger)';
+    return 'var(--wazi-border-light)';
+  }
+
   getRelativeActivityLabel(project: Project): string {
     const diffMs = Date.now() - new Date(project.lastActivityAt).getTime();
     const hours = Math.max(1, Math.floor(diffMs / (1000 * 60 * 60)));

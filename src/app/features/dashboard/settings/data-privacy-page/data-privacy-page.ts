@@ -1,20 +1,22 @@
 import { CommonModule } from '@angular/common';
 import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit, DestroyRef } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
 
 import { DataPrivacyService } from '@core/services/data-privacy.service';
-import { AccessLog, ThirdPartyApp, ExportStatus } from '@core/models/data-privacy.models';
+import { AccessLog, ThirdPartyApp, ExportStatus, ConsentSettings } from '@core/models/data-privacy.models';
 import { formatDate } from '@core/utils/date-format.utils';
 import { PageHeader } from '@shared/ui/page-header/page-header';
 import { UiButton } from '@shared/ui/ui-button/ui-button';
 import { UiAlert } from '@shared/ui/ui-alert/ui-alert';
 import { UiTable, UiTableHeader, UiTableRow } from '@shared/ui/ui-table/ui-table';
+import { UiToggle } from '@shared/ui/ui-toggle/ui-toggle';
 
 @Component({
   selector: 'app-data-privacy-page',
   standalone: true,
-  imports: [CommonModule, PageHeader, UiButton, UiAlert, UiTable, UiTableHeader, UiTableRow],
+  imports: [CommonModule, FormsModule, PageHeader, UiButton, UiAlert, UiTable, UiTableHeader, UiTableRow, UiToggle],
   templateUrl: './data-privacy-page.html',
   styleUrl: './data-privacy-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,6 +30,8 @@ export class DataPrivacyPage implements OnInit {
   protected readonly isDeletingData = signal(false);
   protected readonly isLoadingAccessLogs = signal(false);
   protected readonly isLoadingIntegrations = signal(false);
+  protected readonly isLoadingConsent = signal(false);
+  protected readonly isSavingConsent = signal(false);
   protected readonly currentAccessLogPage = signal(1);
   protected readonly pageSize = signal(10);
 
@@ -37,6 +41,12 @@ export class DataPrivacyPage implements OnInit {
   protected readonly thirdPartyApps = signal<ThirdPartyApp[]>([]);
   protected readonly lastDataExportDate = signal<string | null>(null);
   protected readonly dataExportStatuses = signal<ExportStatus[]>([]);
+  protected readonly consent = signal<ConsentSettings>({
+    marketing: false,
+    analytics: false,
+    thirdPartySharing: false,
+    profilingForPersonalization: false,
+  });
 
   // ── Derived State ───────────────────────────────
   protected readonly totalAccessPages = computed(() =>
@@ -75,6 +85,8 @@ export class DataPrivacyPage implements OnInit {
         this.lastDataExportDate.set(exportRes.lastExportDate);
       },
     });
+
+    this.loadConsentSettings();
   }
 
   // ── Event Handlers ──────────────────────────────
@@ -125,6 +137,23 @@ export class DataPrivacyPage implements OnInit {
       });
   }
 
+  protected updateConsent(field: keyof Omit<ConsentSettings, 'updatedAt'>, value: boolean): void {
+    this.consent.update((current) => ({ ...current, [field]: value }));
+  }
+
+  protected saveConsentSettings(): void {
+    this.isSavingConsent.set(true);
+    const { marketing, analytics, thirdPartySharing, profilingForPersonalization } = this.consent();
+
+    this.dataPrivacyService
+      .updateConsentSettings({ marketing, analytics, thirdPartySharing, profilingForPersonalization })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => this.isSavingConsent.set(false),
+        error: () => this.isSavingConsent.set(false),
+      });
+  }
+
   protected nextAccessPage(): void {
     if (this.hasNextAccessPage()) {
       this.currentAccessLogPage.update((p) => p + 1);
@@ -148,15 +177,26 @@ export class DataPrivacyPage implements OnInit {
       read: 'bg-blue-50 text-blue-700',
       write: 'bg-amber-50 text-amber-700',
       admin: 'bg-rose-50 text-rose-700',
+      delete: 'bg-rose-50 text-rose-700',
     };
     return classes[level] ?? 'bg-slate-50 text-slate-600';
   }
 
-  protected getStatusBadgeClass(status: string): string {
+  protected getAccessLogStatusBadgeClass(status: string): string {
     const classes: Record<string, string> = {
-      active: 'bg-emerald-50 text-emerald-700',
+      success: 'bg-emerald-50 text-emerald-700',
+      denied: 'bg-rose-50 text-rose-700',
+    };
+    return classes[status] ?? 'bg-slate-50 text-slate-600';
+  }
+
+  protected getExportStatusBadgeClass(status: string): string {
+    const classes: Record<string, string> = {
+      ready: 'bg-emerald-50 text-emerald-700',
       pending: 'bg-amber-50 text-amber-700',
-      revoked: 'bg-slate-50 text-slate-600',
+      processing: 'bg-amber-50 text-amber-700',
+      expired: 'bg-slate-50 text-slate-600',
+      failed: 'bg-rose-50 text-rose-700',
     };
     return classes[status] ?? 'bg-slate-50 text-slate-600';
   }
@@ -225,5 +265,21 @@ export class DataPrivacyPage implements OnInit {
     return this.dataPrivacyService.getDataExportStatus().pipe(
       takeUntilDestroyed(this.destroyRef)
     );
+  }
+
+  private loadConsentSettings(): void {
+    this.isLoadingConsent.set(true);
+    this.dataPrivacyService
+      .getConsentSettings()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (settings) => {
+          this.consent.set(settings);
+          this.isLoadingConsent.set(false);
+        },
+        error: () => {
+          this.isLoadingConsent.set(false);
+        },
+      });
   }
 }

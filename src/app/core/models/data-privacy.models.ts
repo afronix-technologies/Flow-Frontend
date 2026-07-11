@@ -2,24 +2,32 @@ export interface AccessLog {
   id: string;
   timestamp: string;
   applicationName: string;
-  accessType: 'read' | 'write' | 'admin';
+  accessType: 'read' | 'write' | 'delete';
+  dataCategory?: string;
   ipAddress: string;
-  status: 'active' | 'pending' | 'revoked';
+  status: 'success' | 'denied';
+  changedFields?: string[];
 }
 
 export interface ThirdPartyApp {
   id: string;
+  appId: string;
   name: string;
   logo?: string;
   accessLevel: 'read' | 'write' | 'admin';
+  scope?: string[];
   authorizedAt: string;
+  lastAccessedAt?: string | null;
+  expiresAt?: string | null;
 }
 
 export interface ExportStatus {
   id: string;
-  status: 'pending' | 'processing' | 'completed' | 'failed';
+  status: 'pending' | 'processing' | 'ready' | 'expired' | 'failed';
   createdAt: string;
   downloadUrl?: string;
+  fileSize?: number;
+  format?: 'csv' | 'json';
   expiresAt?: string;
 }
 
@@ -36,4 +44,12 @@ export interface DataExportStatusResponse {
 export interface AccessLogsOptions {
   page?: number;
   pageSize?: number;
+}
+
+export interface ConsentSettings {
+  marketing: boolean;
+  analytics: boolean;
+  thirdPartySharing: boolean;
+  profilingForPersonalization: boolean;
+  updatedAt?: string;
 }

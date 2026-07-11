@@ -25,6 +25,31 @@
   color: var(--wazi-text-light);
 }
 
+.summary-stat-card__icon--blue {
+  background: var(--wazi-accent-blue-light);
+  color: var(--wazi-accent-blue);
+}
+
+.summary-stat-card__icon--green {
+  background: rgba(16, 185, 129, 0.12);
+  color: #047857;
+}
+
+.summary-stat-card__icon--amber {
+  background: rgba(245, 158, 11, 0.14);
+  color: #b45309;
+}
+
+.summary-stat-card__icon--red {
+  background: rgba(239, 68, 68, 0.12);
+  color: #b91c1c;
+}
+
+.summary-stat-card__icon--purple {
+  background: rgba(124, 58, 237, 0.12);
+  color: #6d28d9;
+}
+
 .summary-stat-card__label {
   font-size: 0.75rem;
   font-weight: 500;

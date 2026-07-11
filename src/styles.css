@@ -344,21 +344,23 @@ h6 {
 
   /* Headers */
   .header-primary {
-    font-size: 28px;
+    font-size: 26px;
     font-weight: 600;
+    letter-spacing: -0.02em;
     color: var(--wazi-text-dark);
-    line-height: 1.2;
+    line-height: 1.25;
   }
 
   .header-secondary {
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 600;
+    letter-spacing: -0.01em;
     color: var(--wazi-text-dark);
-    line-height: 1.3;
+    line-height: 1.35;
   }
 
   .header-tertiary {
-    font-size: 15px;
+    font-size: 14.5px;
     font-weight: 600;
     color: var(--wazi-text-dark);
     line-height: 1.4;
@@ -368,6 +370,7 @@ h6 {
   .label-small {
     font-size: 11px;
     font-weight: 600;
+    letter-spacing: 0.02em;
     color: var(--wazi-text-light);
   }
 
@@ -388,6 +391,14 @@ h6 {
     @apply rounded-2xl p-5 border;
     background-color: var(--wazi-light-bg-secondary);
     border-color: var(--wazi-border-light);
+    box-shadow: 0 1px 2px rgba(17, 24, 39, 0.03);
+  }
+
+  .card-elevated {
+    @apply rounded-2xl border;
+    background-color: var(--wazi-light-bg);
+    border-color: var(--wazi-border-light);
+    box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04), 0 12px 32px -16px rgba(17, 24, 39, 0.12);
   }
 
   .card-hover {
@@ -396,29 +407,51 @@ h6 {
 
   .card-hover:hover {
     border-color: var(--wazi-border-dark);
+    box-shadow: 0 1px 2px rgba(17, 24, 39, 0.03), 0 16px 32px -20px rgba(17, 24, 39, 0.18);
+    transform: translateY(-1px);
   }
 
-  /* Badges and status indicators */
+  /* Health/status accent bar — 3px top border reading like a status flag, no shouting fill */
+  .accent-bar {
+    position: relative;
+  }
+
+  .accent-bar::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    border-radius: 999px 999px 0 0;
+    background-color: var(--accent-bar-color, var(--wazi-border-light));
+  }
+
+  /* Badges and status indicators — soft tinted fills, not solid alert pills */
   .badge-base {
-    @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-bold;
+    @apply inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold;
+    background-color: var(--wazi-light-bg-tertiary);
+    color: var(--wazi-text-light);
   }
 
   .badge-success {
-    @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-bold;
-    background-color: var(--wazi-status-success);
-    color: white;
+    @apply inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold;
+    background-color: rgba(16, 185, 129, 0.12);
+    color: #047857;
   }
 
   .badge-warning {
-    @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-bold;
-    background-color: var(--wazi-status-warning);
-    color: white;
+    @apply inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold;
+    background-color: rgba(245, 158, 11, 0.14);
+    color: #b45309;
   }
 
   .badge-danger {
-    @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-bold;
-    background-color: var(--wazi-status-danger);
-    color: white;
+    @apply inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold;
+    background-color: rgba(239, 68, 68, 0.12);
+    color: #b91c1c;
+  }
+
+  .badge-dot {
+    @apply inline-block h-1.5 w-1.5 rounded-full;
   }
 
   /* Buttons */

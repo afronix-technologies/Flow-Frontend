@@ -3,28 +3,18 @@
   description="Manage delivery, track progress, and monitor project health."
 />
 
-<div class="space-y-6 pb-12 mt-4">
+<div class="space-y-8 pb-12 mt-4">
   <!-- Hero Section -->
-  <section class="card-base">
-    <div class="mb-6">
+  <section class="flex flex-col gap-5 pb-6 border-b lg:flex-row lg:items-end lg:justify-between" style="border-color: var(--wazi-border-light);">
+    <div class="max-w-xl">
       <h1 class="header-primary mb-2">Projects Overview</h1>
       <p class="text-sm leading-relaxed" style="color: var(--wazi-text-light);">
         Monitor active projects, track delivery progress, and identify projects needing attention at a glance.
       </p>
     </div>
 
-    <div class="flex flex-wrap items-center justify-between gap-4 pt-5 border-t" style="border-color: var(--wazi-border-light);">
-      <div class="flex flex-wrap items-center gap-3">
-        <!-- Fix #3: period is scoped only to logged-time metric — label it explicitly -->
-        <span class="label-small">Logged time period:</span>
-        <ui-tabs
-          [items]="periodOptions"
-          [activeValue]="selectedPeriod()"
-          (valueChange)="selectedPeriod.set($event)"
-        ></ui-tabs>
-      </div>
-
-      <div class="flex gap-2 flex-wrap justify-end">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:flex-col lg:items-end lg:justify-start lg:gap-2.5">
+      <div class="flex gap-2 flex-wrap sm:justify-end">
         <ui-button variant="outline" size="sm" routerLink="/dashboard/projects/reports">
           <i slot="start" class="pi pi-chart-line"></i> Reports
         </ui-button>
@@ -33,6 +23,16 @@
             <i slot="start" class="pi pi-plus"></i> New Project
           </ui-button>
         }
+      </div>
+
+      <!-- Fix #3: period is scoped only to logged-time metric — label it explicitly -->
+      <div class="flex items-center gap-2">
+        <span class="label-small whitespace-nowrap">Logged time:</span>
+        <ui-tabs
+          [items]="periodOptions"
+          [activeValue]="selectedPeriod()"
+          (valueChange)="selectedPeriod.set($event)"
+        ></ui-tabs>
       </div>
     </div>
   </section>
