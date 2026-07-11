@@ -24,14 +24,14 @@ export type AuditLogSeverity = 'low' | 'medium' | 'high' | 'critical';
 
 export interface AuditLogEntry {
   id: string;
+  organizationId: string;
+  userId: string;
   timestamp: string;
+  actorId: string;
+  actorName: string;
+  actorEmail: string;
+  actorType: string;
   action: AuditLogAction;
-  actor: {
-    id: string;
-    name: string;
-    email: string;
-    role: string;
-  };
   resourceType: string;
   resourceId: string;
   resourceName: string;
@@ -39,13 +39,16 @@ export interface AuditLogEntry {
     field: string;
     oldValue: string | null;
     newValue: string | null;
-  }[];
+  }[] | null;
   ipAddress: string;
   userAgent: string;
   status: 'success' | 'failure';
   errorMessage?: string;
   severity: AuditLogSeverity;
-  metadata?: Record<string, unknown>;
+  description: string;
+  metadata?: Record<string, unknown> | null;
+  retentionUntil: string;
+  createdAt: string;
 }
 
 export interface AuditLogFilter {
