@@ -132,13 +132,6 @@ export class ProjectDetailsPage implements OnInit {
     return 'bg-slate-400';
   }
 
-  healthTone(health: string): 'green' | 'amber' | 'red' | 'neutral' {
-    if (health === 'On Track') return 'green';
-    if (health === 'At Risk') return 'amber';
-    if (health === 'Critical') return 'red';
-    return 'neutral';
-  }
-
   taskStatusClass(status: string): string {
     if (status === 'Done') return 'bg-emerald-50 text-emerald-700';
     if (status === 'In Progress') return 'bg-blue-50 text-blue-700';
