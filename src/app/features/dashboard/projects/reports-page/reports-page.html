@@ -1,17 +1,17 @@
-<page-header 
-  [breadcrumbs]="['', 'Dashboard', 'Projects', 'Project Reports']"
+<page-header
+  [breadcrumbs]="['', 'Dashboard', 'Projects', 'Reports']"
   description="Generate automated insights and audit-ready documentation for your organization." />
 
-<div class="space-y-6 pb-6 mt-4">
+<div class="space-y-4 lg:space-y-5 pb-8">
 
   <!-- Report Configurations -->
-  <div class="grid gap-6 lg:grid-cols-3">
+  <div class="grid gap-4 xl:grid-cols-[minmax(280px,0.9fr)_minmax(0,1.2fr)]">
 
     <!-- Selection Sidebar -->
-    <article class="lg:col-span-1 space-y-4 card-base">
-      <h3 class="label-small">Report Settings</h3>
-      
-      <div class="space-y-4">
+    <article class="rounded-[1.35rem] bg-white p-4">
+      <h3 class="text-xs font-medium text-slate-500 mb-3">Report settings</h3>
+
+      <div class="space-y-3">
         <ui-select
           label="Report Type"
           [options]="reportTypes"
@@ -26,8 +26,8 @@
           (ngModelChange)="selectedProject.set($event)"
         ></ui-select>
 
-        <div class="pt-4">
-          <ui-button variant="primary" size="lg" class="w-full" (click)="generateReport()" [disabled]="isGenerating()">
+        <div class="pt-2">
+          <ui-button variant="primary" size="md" [fullWidth]="true" (click)="generateReport()" [disabled]="isGenerating()">
             <i slot="start" class="pi pi-file-pdf" *ngIf="!isGenerating()"></i>
             <i slot="start" class="pi pi-spin pi-spinner" *ngIf="isGenerating()"></i>
             Generate Report
@@ -37,14 +37,14 @@
     </article>
 
     <!-- Preview / Info Area -->
-    <article class="lg:col-span-2 flex flex-col items-center justify-center p-6 sm:p-12 rounded-2xl border border-dashed" style="background-color: var(--wazi-light-bg-secondary); border-color: var(--wazi-border-light);">
-      <div class="text-center max-w-sm space-y-4">
-        <div class="mx-auto w-16 h-16 rounded-full flex items-center justify-center" style="background-color: var(--wazi-light-bg); color: var(--wazi-text-lighter);">
-          <i class="pi pi-chart-bar text-2xl"></i>
+    <article class="flex flex-col items-center justify-center rounded-[1.35rem] bg-slate-50 p-6 sm:p-10">
+      <div class="text-center max-w-sm space-y-3">
+        <div class="mx-auto w-14 h-14 rounded-full bg-white flex items-center justify-center text-slate-400">
+          <i class="pi pi-chart-bar text-xl"></i>
         </div>
-        <h4 class="header-tertiary">Report Preview</h4>
-        <p class="text-sm" style="color: var(--wazi-text-light);">
-          Select a report type and project scope to generate a detailed summary. 
+        <h4 class="text-sm font-semibold text-slate-900">Report preview</h4>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          Select a report type and project scope to generate a detailed summary.
           The resulting document will be optimized for Wazi's automated insights.
         </p>
       </div>
@@ -53,18 +53,18 @@
   </div>
 
   <!-- Quick Templates -->
-  <section class="space-y-4">
-    <h2 class="header-secondary">Recommended Templates</h2>
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  <section class="space-y-3">
+    <h2 class="text-base font-semibold tracking-tight text-slate-900">Recommended Templates</h2>
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       @for (template of templates; track template.id) {
-        <article class="card-base card-hover p-5 cursor-pointer group">
-          <div class="flex items-start gap-4">
-            <div class="p-3 rounded-lg transition-colors" style="background-color: var(--wazi-light-bg); color: var(--wazi-text-light);">
+        <article class="rounded-[1.35rem] bg-white p-4 cursor-pointer transition-colors hover:bg-slate-50">
+          <div class="flex items-start gap-3">
+            <div class="p-2.5 rounded-lg bg-slate-100 text-slate-500">
               <i [class]="'pi ' + template.icon"></i>
             </div>
-            <div>
-              <h5 class="font-bold" style="color: var(--wazi-text-dark);">{{ template.name }}</h5>
-              <p class="text-xs mt-1" style="color: var(--wazi-text-light);">{{ template.description }}</p>
+            <div class="min-w-0">
+              <h5 class="text-sm font-semibold text-slate-900">{{ template.name }}</h5>
+              <p class="text-xs text-slate-500 mt-0.5">{{ template.description }}</p>
             </div>
           </div>
         </article>
