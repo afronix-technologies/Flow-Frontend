@@ -202,8 +202,8 @@
 }
 
 @theme {
-  --font-sans: 'Figtree', 'Segoe UI', system-ui, sans-serif !important;
-  --font-display: 'Figtree', 'Segoe UI', system-ui, sans-serif !important;
+  --font-sans: 'Inter', 'Segoe UI', system-ui, sans-serif !important;
+  --font-display: 'Inter', 'Segoe UI', system-ui, sans-serif !important;
   /* Editorial serif, used sparingly for hero-style headlines (e.g. auth screens) — not a body/UI font. */
   --font-serif-editorial: 'Instrument Serif', 'Georgia', serif;
   --color-brand-primary: #2563eb;
