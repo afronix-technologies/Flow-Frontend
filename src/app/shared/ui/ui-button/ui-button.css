@@ -99,24 +99,39 @@
     width: 100%;
 }
 
-/* Icon sizing inside button */
-.btn-sm i,
-.btn-sm svg {
+/*
+  Icon sizing inside button.
+  Icons/spinner arrive via <ng-content>, so they carry the PARENT's view-encapsulation
+  attribute, not this component's — a selector like ".btn-sm i" would never match them.
+  Instead we size a wrapper element that IS part of this component's own template; the
+  wrapper's font-size cascades by normal CSS inheritance (unaffected by encapsulation)
+  into whatever icon markup the caller projects.
+*/
+.btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+}
+
+.btn-icon:empty {
+    display: none;
+}
+
+.btn-icon svg,
+.loader-svg {
+    width: 1em;
+    height: 1em;
+}
+
+.btn-sm .btn-icon {
     font-size: 10px;
-    width: 10px;
-    height: 10px;
 }
 
-.btn-md i,
-.btn-md svg {
+.btn-md .btn-icon {
     font-size: 12px;
-    width: 12px;
-    height: 12px;
 }
 
-.btn-lg i,
-.btn-lg svg {
+.btn-lg .btn-icon {
     font-size: 13px;
-    width: 13px;
-    height: 13px;
 }
