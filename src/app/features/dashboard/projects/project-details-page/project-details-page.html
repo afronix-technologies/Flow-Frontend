@@ -44,23 +44,24 @@
   @if (loading()) {
     <div class="h-96 animate-pulse card-base"></div>
   } @else if (project(); as p) {
-    <article class="card-base p-8">
+    <article class="card-base accent-bar p-8 pt-9" [style.--accent-bar-color]="healthAccentColor(p.health)">
       <div class="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
-        <div class="flex-1">
-          <span class="inline-block rounded-full border px-3 py-1 text-[0.7rem] font-semibold" style="border-color: var(--wazi-border-light); background-color: var(--wazi-light-bg-secondary); color: var(--wazi-text-light);">
+        <div class="flex-1 min-w-0">
+          <span class="inline-block rounded-md border px-2.5 py-1 text-[0.7rem] font-semibold" style="border-color: var(--wazi-border-light); background-color: var(--wazi-light-bg-secondary); color: var(--wazi-text-light);">
             {{ p.projectCode }}
           </span>
           <h1 class="header-primary mt-4">{{ p.name }}</h1>
-          <p class="mt-3 text-sm leading-relaxed" style="color: var(--wazi-text-light);">{{ p.description || 'No project description yet.' }}</p>
+          <p class="mt-3 text-sm leading-relaxed max-w-2xl" style="color: var(--wazi-text-light);">{{ p.description || 'No project description yet.' }}</p>
         </div>
 
-        <div class="flex flex-col gap-3">
+        <div class="flex flex-col items-start gap-3 lg:items-end">
           <span class="badge-base"
             [ngClass]="{
               'badge-success': p.health === 'On Track',
               'badge-warning': p.health === 'At Risk',
               'badge-danger': p.health === 'Critical'
             }">
+            <span class="badge-dot" [style.background-color]="healthAccentColor(p.health)"></span>
             {{ p.health }}
           </span>
           <p class="text-xs" style="color: var(--wazi-text-light);">
@@ -92,37 +93,30 @@
     </article>
 
     <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      <ui-summary-stat-card label="Delivery Progress" description="Overall completion">
+      <ui-summary-stat-card label="Delivery Progress" description="Overall completion" tone="blue">
         <div summaryCardIcon>
           <i class="pi pi-chart-line text-base"></i>
         </div>
-        <p summaryCardValue class="text-3xl font-semibold" style="color: var(--wazi-text-dark);">
+        <p summaryCardValue class="text-3xl font-semibold tracking-tight" style="color: var(--wazi-text-dark);">
           {{ p.completionPercentage }}%
         </p>
       </ui-summary-stat-card>
 
-      <ui-summary-stat-card label="Task Completion" [description]="completionCount() + ' of ' + tasks().length + ' done'">
+      <ui-summary-stat-card label="Task Completion" [description]="completionCount() + ' of ' + tasks().length + ' done'" tone="purple">
         <div summaryCardIcon>
           <i class="pi pi-list-check text-base"></i>
         </div>
-        <p summaryCardValue class="text-3xl font-semibold" style="color: var(--wazi-text-dark);">
+        <p summaryCardValue class="text-3xl font-semibold tracking-tight" style="color: var(--wazi-text-dark);">
           {{ getCompletedPercentage() }}%
         </p>
       </ui-summary-stat-card>
 
-      <ui-summary-stat-card label="Health Status" [description]="p.status + ' delivery'">
+      <ui-summary-stat-card label="Health Status" [description]="p.status + ' delivery'" [tone]="healthTone(p.health)">
         <div summaryCardIcon>
           <i class="pi pi-heart text-base"></i>
         </div>
-        <p
-          summaryCardValue
-          class="inline-block text-3xl font-bold"
-          [ngClass]="{
-            'badge-success': p.health === 'On Track',
-            'badge-warning': p.health === 'At Risk',
-            'badge-danger': p.health === 'Critical'
-          }"
-        >
+        <p summaryCardValue class="inline-flex items-center gap-2 text-2xl font-bold" [style.color]="healthAccentColor(p.health)">
+          <span class="badge-dot" [style.background-color]="healthAccentColor(p.health)"></span>
           {{ p.health }}
         </p>
       </ui-summary-stat-card>
@@ -160,21 +154,14 @@
               </div>
             </td>
             <td>
-              @if (task.status !== 'Todo') {
-                <span class="badge-base text-[0.65rem]"
-                  [ngClass]="{
-                    'badge-success': task.status === 'Done',
-                    'badge-warning': task.status === 'In Progress',
-                  }"
-                >
-                  {{ task.status }}
-                </span>
-              } @else {
-                <span class="inline-block px-2 py-0.5 rounded text-xs font-semibold"
-                  style="background-color: var(--wazi-light-bg-secondary); color: var(--wazi-text-light);">
-                  Todo
-                </span>
-              }
+              <span class="badge-base text-[0.65rem]"
+                [ngClass]="{
+                  'badge-success': task.status === 'Done',
+                  'badge-warning': task.status === 'In Progress',
+                }"
+              >
+                {{ task.status }}
+              </span>
             </td>
             <td class="text-xs" style="color: var(--wazi-text-light);">{{ formatDueDate(task.dueDate) }}</td>
           </ng-template>

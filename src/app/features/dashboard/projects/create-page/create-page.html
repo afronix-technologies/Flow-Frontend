@@ -9,9 +9,15 @@
     <!-- Sidebar -->
     <aside class="lg:col-span-1">
       <div class="sticky top-8 space-y-6">
-        <div class="space-y-1.5">
-          <p class="label-small">Step {{ currentStep() }} of {{ totalSteps }}</p>
-          <h2 class="header-secondary">{{ pageTitle }}</h2>
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <p class="label-small">Step {{ currentStep() }} of {{ totalSteps }}</p>
+            <p class="label-small" style="color: var(--wazi-accent-blue);">{{ (currentStep() / totalSteps) * 100 | number:'1.0-0' }}%</p>
+          </div>
+          <div class="h-1 rounded-full overflow-hidden" style="background-color: var(--wazi-border-light);">
+            <div class="h-full rounded-full transition-all duration-300" style="background-color: var(--wazi-accent-blue);" [style.width.%]="(currentStep() / totalSteps) * 100"></div>
+          </div>
+          <h2 class="header-secondary pt-1">{{ pageTitle }}</h2>
         </div>
 
         <ui-vertical-stepper
@@ -42,16 +48,16 @@
     <!-- Form panel -->
     <main class="min-w-0">
       @if (isLoadingProject()) {
-        <div class="card-base h-72 animate-pulse"></div>
+        <div class="card-elevated h-72 animate-pulse"></div>
       } @else {
-        <div class="card-base">
+        <div class="card-elevated p-6 sm:p-8 lg:p-10">
           <form [formGroup]="projectForm" class="space-y-8">
 
             <!-- Step 1: Basic Information -->
             @if (currentStep() === 1) {
               <div class="space-y-8 animate-in fade-in duration-300">
                 <div class="flex items-start gap-3">
-                  <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+                  <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full" style="background-color: var(--wazi-accent-blue-light); color: var(--wazi-accent-blue);">
                     <i class="pi pi-id-card text-sm"></i>
                   </div>
                   <div>
@@ -93,7 +99,7 @@
             @if (currentStep() === 2) {
               <div class="space-y-8 animate-in fade-in duration-300">
                 <div class="flex items-start gap-3">
-                  <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+                  <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full" style="background-color: var(--wazi-accent-blue-light); color: var(--wazi-accent-blue);">
                     <i class="pi pi-wallet text-sm"></i>
                   </div>
                   <div>
@@ -160,7 +166,7 @@
             @if (currentStep() === 3) {
               <div class="space-y-8 animate-in fade-in duration-300">
                 <div class="flex items-start gap-3">
-                  <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+                  <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full" style="background-color: var(--wazi-accent-blue-light); color: var(--wazi-accent-blue);">
                     <i class="pi pi-lock text-sm"></i>
                   </div>
                   <div>
@@ -194,7 +200,7 @@
             @if (currentStep() === 4) {
               <div class="space-y-6 animate-in fade-in duration-300">
                 <div class="flex items-start gap-3">
-                  <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+                  <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full" style="background-color: var(--wazi-accent-blue-light); color: var(--wazi-accent-blue);">
                     <i class="pi pi-check-circle text-sm"></i>
                   </div>
                   <div>

@@ -118,6 +118,20 @@ export class ProjectDetailsPage implements OnInit {
       });
   }
 
+  healthAccentColor(health: string): string {
+    if (health === 'On Track') return 'var(--wazi-status-success)';
+    if (health === 'At Risk') return 'var(--wazi-status-warning)';
+    if (health === 'Critical') return 'var(--wazi-status-danger)';
+    return 'var(--wazi-border-light)';
+  }
+
+  healthTone(health: string): 'green' | 'amber' | 'red' | 'neutral' {
+    if (health === 'On Track') return 'green';
+    if (health === 'At Risk') return 'amber';
+    if (health === 'Critical') return 'red';
+    return 'neutral';
+  }
+
   getBudgetLabel(project: Project): string {
     if (!project.budget || !project.budgetCurrency) return 'Not budgeted';
     return new Intl.NumberFormat('en-NG', {
