@@ -26,26 +26,26 @@
   </section>
 
   <!-- Fix #7: stat cards now read from all tasks, not filtered list -->
-  <section class="grid gap-3 md:grid-cols-3">
+  <section class="grid grid-cols-2 gap-3 md:grid-cols-3">
     <ui-summary-stat-card label="Due This Week" description="Next 7 days — all tasks">
       <div summaryCardIcon>
         <i class="pi pi-calendar text-base"></i>
       </div>
-      <p summaryCardValue class="text-[1.85rem] font-semibold tracking-tight tabular-nums text-slate-900">{{ dueThisWeekCount() }}</p>
+      <p summaryCardValue class="text-xl font-semibold tracking-tight tabular-nums text-slate-900">{{ dueThisWeekCount() }}</p>
     </ui-summary-stat-card>
 
     <ui-summary-stat-card label="Overdue" description="Across all open tasks">
       <div summaryCardIcon>
         <i class="pi pi-exclamation-circle text-base"></i>
       </div>
-      <p summaryCardValue class="text-[1.85rem] font-semibold tracking-tight tabular-nums text-rose-600">{{ overdueCount() }}</p>
+      <p summaryCardValue class="text-xl font-semibold tracking-tight tabular-nums text-rose-600">{{ overdueCount() }}</p>
     </ui-summary-stat-card>
 
     <ui-summary-stat-card label="In Progress" description="Currently underway">
       <div summaryCardIcon>
         <i class="pi pi-spin pi-spinner text-base"></i>
       </div>
-      <p summaryCardValue class="text-[1.85rem] font-semibold tracking-tight tabular-nums text-blue-600">{{ inProgressCount() }}</p>
+      <p summaryCardValue class="text-xl font-semibold tracking-tight tabular-nums text-blue-600">{{ inProgressCount() }}</p>
     </ui-summary-stat-card>
   </section>
 

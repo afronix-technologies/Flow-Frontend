@@ -18,7 +18,7 @@
   </section>
 
   <!-- Metric cards -->
-  <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+  <section class="grid grid-cols-2 gap-3 xl:grid-cols-4">
     @for (metric of metricCards(); track trackById($index, metric)) {
       <ui-summary-stat-card [label]="metric.label">
         <div summaryCardIcon>

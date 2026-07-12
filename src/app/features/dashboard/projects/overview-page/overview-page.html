@@ -68,12 +68,12 @@
 
   <!-- Metrics -->
   @if (canViewProjectMetrics()) {
-    <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <section class="grid grid-cols-2 gap-3 xl:grid-cols-4">
       <ui-summary-stat-card label="Active Projects" description="Across client and internal">
         <div summaryCardIcon>
           <i class="pi pi-briefcase text-base"></i>
         </div>
-        <p summaryCardValue class="text-[1.85rem] font-semibold tracking-tight tabular-nums text-slate-900">
+        <p summaryCardValue class="text-xl font-semibold tracking-tight tabular-nums text-slate-900">
           {{ stats()?.totalProjects || projects().length }}
         </p>
       </ui-summary-stat-card>
@@ -82,7 +82,7 @@
         <div summaryCardIcon>
           <i class="pi pi-check-circle text-base"></i>
         </div>
-        <p summaryCardValue class="text-[1.85rem] font-semibold tracking-tight tabular-nums text-slate-900">
+        <p summaryCardValue class="text-xl font-semibold tracking-tight tabular-nums text-slate-900">
           {{ stats()?.onTrackCount || 0 }}
         </p>
       </ui-summary-stat-card>
@@ -91,7 +91,7 @@
         <div summaryCardIcon>
           <i class="pi pi-exclamation-triangle text-base"></i>
         </div>
-        <p summaryCardValue class="text-[1.85rem] font-semibold tracking-tight tabular-nums text-rose-600">
+        <p summaryCardValue class="text-xl font-semibold tracking-tight tabular-nums text-rose-600">
           {{ (stats()?.atRiskCount || 0) + (stats()?.criticalCount || 0) }}
         </p>
       </ui-summary-stat-card>
@@ -101,7 +101,7 @@
         <div summaryCardIcon>
           <i class="pi pi-clock text-base"></i>
         </div>
-        <p summaryCardValue class="text-[1.85rem] font-semibold tracking-tight tabular-nums text-slate-900">
+        <p summaryCardValue class="text-xl font-semibold tracking-tight tabular-nums text-slate-900">
           {{ internalCapacityHours() | number:'1.0-1' }}h
         </p>
       </ui-summary-stat-card>

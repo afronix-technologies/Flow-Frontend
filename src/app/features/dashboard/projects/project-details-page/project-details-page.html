@@ -87,12 +87,12 @@
       </div>
     </article>
 
-    <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <section class="grid grid-cols-2 gap-3 sm:grid-cols-3">
       <ui-summary-stat-card label="Delivery Progress" description="Overall completion">
         <div summaryCardIcon>
           <i class="pi pi-chart-line text-base"></i>
         </div>
-        <p summaryCardValue class="text-[1.85rem] font-semibold tracking-tight tabular-nums text-slate-900">
+        <p summaryCardValue class="text-xl font-semibold tracking-tight tabular-nums text-slate-900">
           {{ p.completionPercentage }}%
         </p>
       </ui-summary-stat-card>
@@ -101,7 +101,7 @@
         <div summaryCardIcon>
           <i class="pi pi-list-check text-base"></i>
         </div>
-        <p summaryCardValue class="text-[1.85rem] font-semibold tracking-tight tabular-nums text-slate-900">
+        <p summaryCardValue class="text-xl font-semibold tracking-tight tabular-nums text-slate-900">
           {{ getCompletedPercentage() }}%
         </p>
       </ui-summary-stat-card>

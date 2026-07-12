@@ -1,21 +1,25 @@
 <article class="summary-stat-card">
-  @if (hasProjectedIcon()) {
-    <div class="summary-stat-card__icon">
-      <ng-content select="[summaryCardIcon]"></ng-content>
+  <div class="summary-stat-card__row">
+    @if (hasProjectedIcon()) {
+      <div class="summary-stat-card__icon">
+        <ng-content select="[summaryCardIcon]"></ng-content>
+      </div>
+    }
+
+    <div class="summary-stat-card__body">
+      @if (label()) {
+        <p class="summary-stat-card__label">{{ label() }}</p>
+      }
+
+      <div class="summary-stat-card__value">
+        <ng-content select="[summaryCardValue]"></ng-content>
+      </div>
+
+      @if (description()) {
+        <p class="summary-stat-card__description">{{ description() }}</p>
+      }
     </div>
-  }
-
-  @if (label()) {
-    <p class="summary-stat-card__label">{{ label() }}</p>
-  }
-
-  <div class="summary-stat-card__value">
-    <ng-content select="[summaryCardValue]"></ng-content>
   </div>
-
-  @if (description()) {
-    <p class="summary-stat-card__description">{{ description() }}</p>
-  }
 
   <ng-content></ng-content>
 </article>
