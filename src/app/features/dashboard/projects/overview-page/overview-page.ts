@@ -211,11 +211,18 @@ export class ProjectOverviewPage implements OnInit {
     return `${this.formatShortDate(project.startDate)} - ${this.formatShortDate(project.endDate)}`;
   }
 
-  healthAccentColor(health: string): string {
-    if (health === 'On Track') return 'var(--wazi-status-success)';
-    if (health === 'At Risk') return 'var(--wazi-status-warning)';
-    if (health === 'Critical') return 'var(--wazi-status-danger)';
-    return 'var(--wazi-border-light)';
+  healthBadgeClass(health: string): string {
+    if (health === 'On Track') return 'bg-emerald-50 text-emerald-700';
+    if (health === 'At Risk') return 'bg-amber-50 text-amber-700';
+    if (health === 'Critical') return 'bg-rose-50 text-rose-700';
+    return 'bg-slate-100 text-slate-600';
+  }
+
+  healthDotClass(health: string): string {
+    if (health === 'On Track') return 'bg-emerald-500';
+    if (health === 'At Risk') return 'bg-amber-500';
+    if (health === 'Critical') return 'bg-rose-500';
+    return 'bg-slate-400';
   }
 
   getRelativeActivityLabel(project: Project): string {

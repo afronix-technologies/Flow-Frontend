@@ -21,8 +21,6 @@ export class SummaryCardIconSlot {}
 })
 export class SummaryCardValueSlot {}
 
-export type StatCardTone = 'neutral' | 'blue' | 'green' | 'amber' | 'red' | 'purple';
-
 @Component({
   selector: 'ui-summary-stat-card',
   standalone: true,
@@ -36,7 +34,6 @@ export class UiSummaryStatCard implements AfterContentInit {
 
   readonly label = input('');
   readonly description = input('');
-  readonly tone = input<StatCardTone>('neutral');
   readonly hasProjectedIcon = signal(false);
 
   ngAfterContentInit(): void {

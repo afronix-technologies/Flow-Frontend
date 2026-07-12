@@ -7,9 +7,9 @@
   display: flex;
   min-height: 100%;
   flex-direction: column;
-  border-radius: 1rem;
-  background: color-mix(in srgb, var(--wazi-light-bg) 92%, transparent);
-  border: 1px solid var(--wazi-border-light);
+  border-radius: 1.35rem;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(226, 232, 240, 0.7);
   padding: 1rem;
 }
 
@@ -21,39 +21,14 @@
   align-items: center;
   justify-content: center;
   border-radius: 9999px;
-  background: var(--wazi-light-bg-secondary);
-  color: var(--wazi-text-light);
-}
-
-.summary-stat-card__icon--blue {
-  background: var(--wazi-accent-blue-light);
-  color: var(--wazi-accent-blue);
-}
-
-.summary-stat-card__icon--green {
-  background: rgba(16, 185, 129, 0.12);
-  color: #047857;
-}
-
-.summary-stat-card__icon--amber {
-  background: rgba(245, 158, 11, 0.14);
-  color: #b45309;
-}
-
-.summary-stat-card__icon--red {
-  background: rgba(239, 68, 68, 0.12);
-  color: #b91c1c;
-}
-
-.summary-stat-card__icon--purple {
-  background: rgba(124, 58, 237, 0.12);
-  color: #6d28d9;
+  background: #f8fafc;
+  color: #64748b;
 }
 
 .summary-stat-card__label {
   font-size: 0.75rem;
   font-weight: 500;
-  color: var(--wazi-text-light);
+  color: #64748b;
 }
 
 .summary-stat-card__value {
@@ -63,5 +38,5 @@
 .summary-stat-card__description {
   margin-top: 0.5rem;
   font-size: 0.875rem;
-  color: var(--wazi-text-light);
+  color: #64748b;
 }

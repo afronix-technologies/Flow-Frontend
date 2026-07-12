@@ -1,6 +1,6 @@
 <article class="summary-stat-card">
   @if (hasProjectedIcon()) {
-    <div [class]="'summary-stat-card__icon summary-stat-card__icon--' + tone()">
+    <div class="summary-stat-card__icon">
       <ng-content select="[summaryCardIcon]"></ng-content>
     </div>
   }

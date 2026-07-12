@@ -118,11 +118,18 @@ export class ProjectDetailsPage implements OnInit {
       });
   }
 
-  healthAccentColor(health: string): string {
-    if (health === 'On Track') return 'var(--wazi-status-success)';
-    if (health === 'At Risk') return 'var(--wazi-status-warning)';
-    if (health === 'Critical') return 'var(--wazi-status-danger)';
-    return 'var(--wazi-border-light)';
+  healthBadgeClass(health: string): string {
+    if (health === 'On Track') return 'bg-emerald-50 text-emerald-700';
+    if (health === 'At Risk') return 'bg-amber-50 text-amber-700';
+    if (health === 'Critical') return 'bg-rose-50 text-rose-700';
+    return 'bg-slate-100 text-slate-600';
+  }
+
+  healthDotClass(health: string): string {
+    if (health === 'On Track') return 'bg-emerald-500';
+    if (health === 'At Risk') return 'bg-amber-500';
+    if (health === 'Critical') return 'bg-rose-500';
+    return 'bg-slate-400';
   }
 
   healthTone(health: string): 'green' | 'amber' | 'red' | 'neutral' {
@@ -130,6 +137,12 @@ export class ProjectDetailsPage implements OnInit {
     if (health === 'At Risk') return 'amber';
     if (health === 'Critical') return 'red';
     return 'neutral';
+  }
+
+  taskStatusClass(status: string): string {
+    if (status === 'Done') return 'bg-emerald-50 text-emerald-700';
+    if (status === 'In Progress') return 'bg-blue-50 text-blue-700';
+    return 'bg-slate-100 text-slate-600';
   }
 
   getBudgetLabel(project: Project): string {
